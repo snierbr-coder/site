@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNIER · Inspeções BG</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: painel de operação, direto
+   IDEA: o livro de registro de inspeções da base, linha por linha, o mais novo no topo
+   PICTURE: a própria tabela, com a luz de status em cada linha
+   COLOUR and TYPE: azul-marinho SNIER; verde/âmbar/vermelho de status; Space Grotesk e Inter
+   LAYOUT: cabeçalho, resumo, filtros, tabela; detalhe abre embaixo da linha */
+:root{color-scheme:light;--bg:#F2F5F8;--card:#fff;--ink:#0F2A44;--mut:#4B5B6E;--line:#DCE3EA;
+--ok:#1E8E4E;--ok-bg:#E3F4EA;--am:#A86A12;--am-bg:#FDF1DC;--ve:#C62828;--ve-bg:#FBE4E4;--ac:#E8590C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ink);color:#fff;padding:16px max(3vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+header svg{width:42px;height:42px;flex:none}
+header h1{font:700 21px/1.1 "Space Grotesk",sans-serif;margin:0}
+header p{margin:2px 0 0;color:#B9C7D6;font-size:13px}
+.cli{margin-left:auto;text-align:right;font-size:13px;color:#D5DEE8}.cli b{display:block;color:#fff;font-size:15px}
+main{padding:18px max(3vw,16px) 40px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.res div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.res b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif}.res span{font-size:13px;color:var(--mut)}
+.res .v b{color:var(--ok)}.res .a b{color:var(--am)}.res .r b{color:var(--ve)}
+@media(max-width:600px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.filtros{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mut)}
+.filtros select,.filtros input{font:15px Inter,sans-serif;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.filtros button{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.filtros .cont{margin-left:auto;font-size:13px;color:var(--mut);align-self:center}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th{position:sticky;top:0;background:#E9EEF3;text-align:left;font-size:12px;text-transform:none;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.l{cursor:pointer}tr.l:hover td{background:#F7F9FB}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.luz{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.luz::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.VERDE{color:var(--ok);background:var(--ok-bg)}.AMARELO{color:var(--am);background:var(--am-bg)}.VERMELHO{color:var(--ve);background:var(--ve-bg)}
+.rap{display:inline-block;margin-left:6px;font:600 11px Inter,sans-serif;color:var(--ve);background:var(--ve-bg);padding:1px 6px;border-radius:5px}
+.obs{max-width:300px;font-size:13px;color:var(--mut)}
+.mais{font:600 12px Inter,sans-serif;color:var(--ac)}
+tr.x td{background:#FBFCFD;padding:4px 10px 12px 34px}
+.prob{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prob li{display:flex;gap:10px;align-items:center;font-size:14px}
+.prob em{font-style:normal;color:var(--mut)}
+.th{width:48px;height:48px;border-radius:7px;border:1px solid var(--line);background:#E9EEF3;display:grid;place-items:center;position:relative;cursor:zoom-in;padding:0;flex:none;color:var(--mut);text-decoration:none}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.th .pop{display:none;position:absolute;right:calc(100% + 8px);top:-40px;width:260px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:10px;overflow:hidden;background:#fff}
+.th:hover .pop,.th:focus-visible .pop{display:block}
+.pop img{width:100%;height:auto;display:block;border-radius:0}
+.th svg{width:22px;height:22px}
+.th:focus-visible,.filtros :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#lb{position:fixed;inset:0;background:rgba(6,16,28,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:8px}
+#lb button{position:absolute;top:14px;right:14px;font:600 16px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.nota{font-size:12px;color:var(--mut);margin-top:12px}
+.vazio{padding:28px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <a href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><polygon points="100,100 100,4 183.1,52" fill="#F27A33"/><polygon points="100,100 183.1,52 183.1,148" fill="#E8590C"/><polygon points="100,100 183.1,148 100,196" fill="#B4430A"/><polygon points="100,100 100,196 16.9,148" fill="#3D5875"/><polygon points="100,100 16.9,148 16.9,52" fill="#4F6F90"/><polygon points="100,100 16.9,52 100,4" fill="#6B88A6"/></g></svg>
+  <span><h1>Gestão Integrada de Recursos</h1><p>SNIER · Registro de inspeções</p></span></a>
+  <div class="cli"><b>Brasil Gestão · Shopping Vila Velha</b><span id="ger"></span></div>
+</header>
+<main>
+  <div class="res" id="res"></div>
+  <div class="filtros">
+    <label>Equipamento<select id="fEq"><option value="">Todos</option></select></label>
+    <label>Status<select id="fSt"><option value="">Todos</option><option value="VERDE">🟢 Operacional</option><option value="AMARELO">🟡 Com alteração</option><option value="VERMELHO">🔴 Não operacional</option></select></label>
+    <label>Data de<input type="date" id="fD1"></label>
+    <label>até<input type="date" id="fD2"></label>
+    <label>Hora de<input type="time" id="fH1"></label>
+    <label>até<input type="time" id="fH2"></label>
+    <label>Bombeiro<select id="fQ"><option value="">Todos</option></select></label>
+    <button type="button" id="limpa">Limpar filtros</button>
+    <span class="cont" id="cont"></span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Duração</th><th>Checklist</th><th>Nº</th><th>Bombeiro</th><th>Turno</th><th>Status</th><th>Observação</th><th>Foto</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. "Muito rápido" = menos de 3 segundos por item.</p>
+</main>
+<div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
+<script>
+{
+const NOMES={VERDE:'Operacional',AMARELO:'Com alteração',VERMELHO:'Não operacional'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const dtBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const dur=m=>{const s=Math.round(m*60);return s<60?s+' s':Math.floor(s/60)+'min '+String(s%60).padStart(2,'0')+'s'};
+let D,F={},abertos=new Set();
+function abre(src){document.getElementById('lbi').src=src;document.getElementById('lb').classList.add('on');document.getElementById('lbx').focus()}
+document.getElementById('lbx').onclick=()=>document.getElementById('lb').classList.remove('on');
+document.getElementById('lb').onclick=e=>{if(e.target.id==='lb')e.currentTarget.classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('lb').classList.remove('on')});
+function foto(id){
+  if(!id){return el('span')}
+  if(F[id]){const b=el('button','th');b.type='button';b.setAttribute('aria-label','Ampliar foto');const im=el('img');im.src=F[id];im.alt='';const p=el('span','pop');const i2=el('img');i2.src=F[id];i2.alt='';p.append(i2);b.append(im,p);b.onclick=e=>{e.stopPropagation();abre(F[id])};return b}
+  const a=el('a','th');a.href='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';a.target='_blank';a.rel='noopener';a.title='Abrir a foto no Google Drive da BG';a.setAttribute('aria-label','Abrir foto no Google Drive');
+  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>';a.onclick=e=>e.stopPropagation();return a;
+}
+const nomeCk=id=>(D.checklists.find(c=>c.id===id)||{}).nome||id;
+function filtra(){
+  const eq=fEq.value,st=fSt.value,d1=fD1.value,d2=fD2.value,h1=fH1.value,h2=fH2.value,q=fQ.value;
+  return D.inspecoes.filter(i=>{
+    if(eq&&i.parte!==eq)return false;if(st&&i.status!==st)return false;if(q&&i.quem!==q)return false;
+    const d=i.inicio.slice(0,10),h=i.inicio.slice(11,16);
+    if(d1&&d<d1)return false;if(d2&&d>d2)return false;
+    if(h1&&h2&&h1>h2){if(h<h1&&h>h2)return false}else{if(h1&&h<h1)return false;if(h2&&h>h2)return false}
+    return true}).sort((a,b)=>b.fim.localeCompare(a.fim));
+}
+function render(){
+  const L=filtra();
+  const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
+  const r=document.getElementById('res');r.replaceChildren();
+  [['',L.length,'inspeções'],['v',c.VERDE,'operacionais'],['a',c.AMARELO,'com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,t])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,t));r.append(d)});
+  document.getElementById('cont').textContent=L.length+' de '+D.inspecoes.length+' inspeções';
+  const tb=document.getElementById('tb');tb.replaceChildren();
+  if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
+  L.forEach((i,k)=>{
+    const key=i.id+i.parte,tr=el('tr','l');
+    const st=el('td');st.append(el('span','luz '+i.status,NOMES[i.status]));
+    const du=el('td','n',dur(i.min));const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3)du.append(el('span','rap','Muito rápido'));
+    const ob=el('td','obs');const temDet=i.status!=='VERDE'&&i.probs.length;
+    ob.textContent=i.status!=='VERDE'?(i.motivo||(i.probs.length?i.probs.length+' item(ns) com problema':'')):'';
+    if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
+    const fo=el('td');fo.append(foto(i.foto));
+    tr.append(el('td','d',dtBR(i.inicio)),el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)),el('td','d',i.num||''),el('td',null,i.quem),el('td','d',i.turno||''),st,ob,fo);
+    if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
+    tb.append(tr);
+    if(temDet&&abertos.has(key)){
+      const x=el('tr','x'),td=el('td');td.colSpan=11;const ul=el('ul','prob');
+      i.probs.forEach(p=>{const li=el('li');li.append(foto(p.foto));const t=el('span');t.append(document.createTextNode(p.item+' — '+(p.situacao||'')));if(p.descricao)t.append(el('em',null,' “'+p.descricao+'”'));li.append(t);ul.append(li)});
+      td.append(ul);x.append(td);tb.append(x)}
+  });
+}
+const fEq=document.getElementById('fEq'),fSt=document.getElementById('fSt'),fD1=document.getElementById('fD1'),fD2=document.getElementById('fD2'),fH1=document.getElementById('fH1'),fH2=document.getElementById('fH2'),fQ=document.getElementById('fQ');
+[fEq,fSt,fD1,fD2,fH1,fH2,fQ].forEach(e=>e.addEventListener('input',render));
+document.getElementById('limpa').onclick=()=>{[fEq,fSt,fD1,fD2,fH1,fH2,fQ].forEach(e=>e.value='');render()};
+Promise.all([fetch('dados.json',{cache:'no-store'}).then(r=>r.json()),fetch('fotos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,f])=>{
+  D=d;F=f;document.getElementById('ger').textContent='Atualizado em '+D.gerado;
+  D.checklists.forEach(c=>{const o=el('option',null,c.nome);o.value=c.id;fEq.append(o)});
+  [...new Set(D.inspecoes.map(i=>i.quem).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fQ.append(o)});
+  render();
+}).catch(()=>{document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'});
+}
+</script>
+</body>
+</html>
