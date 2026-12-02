@@ -311,7 +311,7 @@ function itens(i){const td=el('td','it');
 // Plano de inspeção do cliente (planilha Mestre: abas Turnos, Checklists e Itens)
 const PLANO={porBombeiro:['BUNKER','RADIO'],
  itens:{BOLSA_AZUL:52,BOLSA_VERMELHA:11,ARMARIO:30,AMB_VEICULO:35,AMB_BAU:34,BUNKER:26,KIT_CRISE:59,KIT_START:23,KIT_BUSCA:5,MACA_SKED:10,KIT_CARROS:4,BUNKER_EXTRA:23,KIT_ALTURA:4,RADIO:8},
- turnos:{T07:{bombeiros:3,ck:'BOLSA_AZUL,BOLSA_VERMELHA,AMB_VEICULO,AMB_BAU,BUNKER,RADIO,KIT_CRISE,KIT_START,KIT_BUSCA,MACA_SKED,KIT_CARROS,BUNKER_EXTRA,KIT_ALTURA'},T10:{bombeiros:2,ck:'ARMARIO,BUNKER,RADIO'},T19:{bombeiros:3,ck:'todos'}}};
+ turnos:{T07:{bombeiros:3,ck:'ARMARIO,BOLSA_AZUL,BOLSA_VERMELHA,AMB_VEICULO,AMB_BAU,BUNKER,RADIO,KIT_CRISE,KIT_START,KIT_BUSCA,MACA_SKED,KIT_CARROS,BUNKER_EXTRA,KIT_ALTURA'},T10:{bombeiros:2,ck:'ARMARIO,BUNKER,RADIO'},T19:{bombeiros:3,ck:'todos'}}};
 const fmt=n=>n.toLocaleString('pt-BR');
 function porDia(){let c=0,it=0;for(const t of Object.values(PLANO.turnos)){const L=t.ck==='todos'?Object.keys(PLANO.itens):t.ck.split(',');L.forEach(k=>{const q=PLANO.porBombeiro.includes(k)?t.bombeiros:1;c+=q;it+=q*PLANO.itens[k]})}return{c,it}}
 const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
