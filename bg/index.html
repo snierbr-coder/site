@@ -59,7 +59,7 @@ tr.x td{background:#FBFCFD;padding:4px 10px 12px 34px}
 .th svg{width:22px;height:22px}
 .th:focus-visible,.filtros :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 #lb{position:fixed;inset:0;background:rgba(6,16,28,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
-#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:8px}
+#lb.on{display:flex}#lb #lbg{right:150px}#lb img{transition:transform .2s}#lb img{max-width:100%;max-height:100%;border-radius:8px}
 #lb button{position:absolute;top:14px;right:14px;font:600 16px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--ink);cursor:pointer}
 .nota{font-size:12px;color:var(--mut);margin-top:12px}
 .vazio{padding:28px;text-align:center;color:var(--mut)}
@@ -166,7 +166,7 @@ document.getElementById('fl').addEventListener('submit',async e=>{
   </table></div>
   <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. "Muito rápido" = menos de 3 segundos por item.</p>
 </main>
-<div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
+<div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbg">↻ Girar</button><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
 <script>
 {
 const NOMES={VERDE:'Operacional',AMARELO:'Com alteração',VERMELHO:'Não operacional'};
@@ -174,15 +174,21 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const dtBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const dur=m=>{const s=Math.round(m*60);return s<60?s+' s':Math.floor(s/60)+'min '+String(s%60).padStart(2,'0')+'s'};
 let D,F={},abertos=new Set();
-function abre(src){document.getElementById('lbi').src=src;document.getElementById('lb').classList.add('on');document.getElementById('lbx').focus()}
+let giro=0;const lbi=()=>document.getElementById('lbi');
+function abre(src){giro=0;lbi().style.transform='';lbi().src=src;document.getElementById('lb').classList.add('on');document.getElementById('lbx').focus()}
+document.getElementById('lbg').onclick=e=>{e.stopPropagation();giro=(giro+90)%360;const i=lbi();const deitada=giro%180!==0;i.style.maxWidth=deitada?'calc(100vh - 48px)':'';i.style.maxHeight=deitada?'calc(100vw - 48px)':'';i.style.transform='rotate('+giro+'deg)'};
 document.getElementById('lbx').onclick=()=>document.getElementById('lb').classList.remove('on');
 document.getElementById('lb').onclick=e=>{if(e.target.id==='lb')e.currentTarget.classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('lb').classList.remove('on')});
+const URL_F=(id,w)=>F[id]||('https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w);
 function foto(id){
   if(!id){return el('span')}
-  if(F[id]){const b=el('button','th');b.type='button';b.setAttribute('aria-label','Ampliar foto');const im=el('img');im.src=F[id];im.alt='';const p=el('span','pop');const i2=el('img');i2.src=F[id];i2.alt='';p.append(i2);b.append(im,p);b.onclick=e=>{e.stopPropagation();abre(F[id])};return b}
-  const a=el('a','th');a.href='https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';a.target='_blank';a.rel='noopener';a.title='Abrir a foto no Google Drive da BG';a.setAttribute('aria-label','Abrir foto no Google Drive');
-  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>';a.onclick=e=>e.stopPropagation();return a;
+  const b=el('button','th');b.type='button';b.setAttribute('aria-label','Ampliar foto');
+  const im=el('img');im.loading='lazy';im.alt='';im.src=URL_F(id,160);
+  const p=el('span','pop');const i2=el('img');i2.alt='';i2.loading='lazy';p.append(i2);
+  b.onmouseenter=()=>{if(!i2.src)i2.src=URL_F(id,800)};
+  im.onerror=()=>{im.remove();p.remove();b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>');b.title='Foto ainda não liberada';b.dataset.falhou='1';b.style.cursor='default'};
+  b.append(im,p);b.onclick=e=>{e.stopPropagation();if(!b.dataset.falhou)abre(URL_F(id,2000))};return b;
 }
 const nomeCk=id=>(D.checklists.find(c=>c.id===id)||{}).nome||id;
 function filtra(){
