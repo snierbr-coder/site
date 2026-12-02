@@ -36,7 +36,8 @@ main{padding:18px max(3vw,16px) 40px}
 .filtros .cont{margin-left:auto;font-size:13px;color:var(--mut);align-self:center}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:980px}
-th{background:#E9EEF3;text-align:left;font-size:12px;text-transform:none;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+:root{--cli:#1F273F;--cli-dest:#FCE61A}
+th{background:var(--cli);text-align:left;font-size:12.5px;text-transform:none;color:#fff;font-weight:600;padding:10px 10px;border-bottom:3px solid var(--cli-dest);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.l{cursor:pointer}tr.l:hover td{background:#F7F9FB}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -132,8 +133,9 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
 thead{position:sticky;top:0;z-index:3}
 .fb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 6px;margin:0 -6px;border-radius:6px;font:inherit;color:inherit}
 .fb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;opacity:.55}
-.fb:hover,.fb:focus-visible{background:#DCE4EC}.fb:focus-visible{outline:3px solid var(--ac)}
-.fb.on{color:var(--ac)}.fb.on svg{fill:var(--ac);stroke:var(--ac);opacity:1}
+.fb:hover,.fb:focus-visible{background:rgba(255,255,255,.14)}.fb:focus-visible{outline:3px solid var(--cli-dest)}
+.fb svg{opacity:.8}
+.fb.on{color:var(--cli-dest)}.fb.on svg{fill:var(--cli-dest);stroke:var(--cli-dest);opacity:1}
 #pop{position:fixed;z-index:60;width:250px;max-height:min(420px,70vh);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);font:14px Inter,sans-serif;color:var(--ink)}
 #pop[hidden]{display:none}
 #pop .pt{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}
