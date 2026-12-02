@@ -23,7 +23,7 @@ header svg{width:42px;height:42px;flex:none}
 header h1{font:700 21px/1.1 "Space Grotesk",sans-serif;margin:0}
 header p{margin:2px 0 0;color:#B9C7D6;font-size:13px}
 .cli{margin-left:auto;text-align:right;font-size:13px;color:#D5DEE8}.cli b{display:block;color:#fff;font-size:15px}
-main{padding:18px max(3vw,16px) 40px}
+main{padding:0 max(3vw,16px) 40px}
 .res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .res div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .res b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif}.res span{font-size:13px;color:var(--mut)}
@@ -131,7 +131,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
 .barra-f .cont{font-size:13px;color:var(--mut)}
 thead{position:sticky;top:0;z-index:3}
 .tw{max-height:calc(100vh - var(--topo,0px) - var(--barra,0px) - 22px);overflow:auto}
-.barra-f{position:sticky;top:var(--topo,0px);z-index:30;background:var(--bg,#F3F5F8);padding:8px 0 0;margin:0 0 6px}
+.barra-f{position:sticky;top:var(--topo,0px);z-index:30;background:var(--bg,#F3F5F8);padding:16px 0 0;margin:0 0 6px}
 .barra-f .abas button{margin-bottom:-1px}
 tr.resumo>td{padding:10px 10px 4px!important;background:#F7F9FB;border-bottom:1px solid var(--line)}
 tr.resumo .painel{margin:0}
@@ -391,6 +391,13 @@ async function carregar(novo){
   finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
 }
 btA.onclick=()=>carregar(true);
+// Rolar o mouse fora da tabela rola a tabela (as abas e os títulos não se mexem).
+addEventListener('wheel',e=>{const tw=document.querySelector('.tw');if(!tw||e.ctrlKey)return;
+  if(e.target.closest('.tw,#pop,.janela,#lb,.faixa-menu ul,.abas,footer'))return;
+  const fim=tw.scrollTop+tw.clientHeight>=tw.scrollHeight-2,topo=tw.scrollTop<=0;
+  if((e.deltaY>0&&fim&&scrollY>=0)||(e.deltaY<0&&topo&&scrollY>0))return;
+  if(scrollY>0&&e.deltaY<0&&!topo){}
+  e.preventDefault();tw.scrollTop+=e.deltaY},{passive:false});
 const jan=document.getElementById('hojeJan'),hb=document.getElementById('hojeBt');
 const fechaJ=()=>{jan.hidden=true;hb.focus()};
 hb.onclick=async()=>{jan.hidden=false;document.getElementById('hojeFecha').focus();document.getElementById('hojeTit').textContent='Situação hoje · buscando os dados mais novos…';await carregar(true)};
