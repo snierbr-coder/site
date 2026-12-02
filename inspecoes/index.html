@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNIER · Registro de Inspeções</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: institucional, direto
+   IDEA: a vitrine dos clientes do SNIER, cada um com a sua porta de entrada
+   PICTURE: o cartão do cliente com a logo como porta (clicável)
+   COLOUR and TYPE: azul-marinho SNIER, cartão branco; Space Grotesk e Inter
+   LAYOUT: menu fixo, título, cartão com logo à esquerda e texto justificado à direita */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#F2F5F8;color:#0F2A44;font:17px/1.6 Inter,system-ui,sans-serif}
+.menu{position:sticky;top:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:#0F2A44;z-index:20}
+.menu a{color:#D5DEE8;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.menu a:hover,.menu a:focus-visible{background:rgba(255,255,255,.1);color:#fff;outline:none}
+.menu a.atual{background:#E8590C;color:#fff}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,56px) 20px 60px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.topo svg{width:40px;height:40px;flex:none}
+h1{font:700 clamp(30px,5vw,44px)/1.1 "Space Grotesk",sans-serif;margin:0}
+.sub{color:#4B5B6E;margin:4px 0 28px}
+h2{font:700 15px Inter,sans-serif;letter-spacing:.5px;color:#4B5B6E;margin:0 0 14px}
+.cliente{background:#fff;border:1px solid #DCE3EA;border-radius:18px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;box-shadow:0 6px 24px rgba(15,42,68,.06)}
+.logo{display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#0F2A44;border:2px solid #DCE3EA;border-radius:14px;padding:26px 18px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.logo:hover,.logo:focus-visible{border-color:#E8590C;box-shadow:0 6px 20px rgba(232,89,12,.18);transform:translateY(-2px);outline:none}
+.logo img{width:100%;height:auto}
+.logo span{font:600 14px Inter,sans-serif;color:#E8590C;display:flex;align-items:center;gap:6px}
+.texto p{margin:0 0 14px;text-align:justify;hyphens:auto}
+.texto .lema{font-weight:600;color:#1F273F;text-align:left;margin:0}
+@media(max-width:760px){.cliente{grid-template-columns:minmax(0,1fr)}.logo{max-width:340px;justify-self:center;width:100%}}
+@media(prefers-reduced-motion:reduce){.logo{transition:none}.logo:hover{transform:none}}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="Menu principal"><a href="/">Início</a><a href="/inspecoes/" class="atual">Registro de Inspeções</a></nav>
+<main>
+  <div class="topo">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#fff" stroke-opacity=".6" stroke-width="2"><polygon points="100,100 100,4 183.1,52" fill="#F27A33"/><polygon points="100,100 183.1,52 183.1,148" fill="#E8590C"/><polygon points="100,100 183.1,148 100,196" fill="#B4430A"/><polygon points="100,100 100,196 16.9,148" fill="#0A1D31"/><polygon points="100,100 16.9,148 16.9,52" fill="#173A5B"/><polygon points="100,100 16.9,52 100,4" fill="#2A5580"/></g></svg>
+    <h1>Registro de Inspeções</h1>
+  </div>
+  <p class="sub">Inspeções dos equipamentos de emergência, enviadas pelas equipes de cada cliente.</p>
+
+  <h2>CLIENTES</h2>
+  <section class="cliente" aria-labelledby="bg-nome">
+    <a class="logo" href="/bg/" aria-label="Entrar na área da Brasil Gestão">
+      <img src="/img/bg-logo-escuro.png" alt="Brasil Gestão" width="900" height="277">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Entrar com login e senha</span>
+    </a>
+    <div class="texto">
+      <h3 id="bg-nome" style="position:absolute;left:-9999px">Brasil Gestão</h3>
+      <p>Fundada em 2004 em Vila Velha, no Espírito Santo, a Brasil Gestão é uma empresa de serviços profissionais dedicada à gestão e à terceirização de mão de obra especializada em saúde, segurança ocupacional e emergências. Atende shoppings, indústrias e eventos de médio e grande porte.</p>
+      <p>O portfólio reúne bombeiros civis e atendimento a emergências; técnicos de enfermagem, enfermeiros e médicos; aluguel de ambulâncias equipadas; treinamentos em segurança, saúde ocupacional e prevenção de incêndios; e serviços de consultoria e auditoria.</p>
+      <p>No Shopping Vila Velha, os bombeiros civis da Brasil Gestão registram as inspeções dos equipamentos de emergência pelo aplicativo Checklist BG. No SNIER, a empresa acompanha esses registros: quem inspecionou, quando, quanto tempo levou e em que estado está cada equipamento.</p>
+      <p class="lema">“Potencializando resultados com excelência e inovação.”</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

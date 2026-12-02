@@ -63,13 +63,58 @@ tr.x td{background:#FBFCFD;padding:4px 10px 12px 34px}
 #lb button{position:absolute;top:14px;right:14px;font:600 16px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--ink);cursor:pointer}
 .nota{font-size:12px;color:var(--mut);margin-top:12px}
 .vazio{padding:28px;text-align:center;color:var(--mut)}
+#trava{position:fixed;inset:0;background:#0F2A44;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+#trava form{background:#fff;border-radius:16px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#trava img{width:200px;height:auto;align-self:center}
+#trava h2{margin:0;font:700 20px "Space Grotesk",sans-serif;text-align:center;color:#0F2A44}
+#trava label{display:flex;flex-direction:column;gap:4px;font:600 13px Inter,sans-serif;color:#4B5B6E}
+#trava input{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid #DCE3EA;border-radius:8px}
+#trava button{font:600 16px Inter,sans-serif;min-height:46px;border:0;border-radius:8px;background:#E8590C;color:#fff;cursor:pointer}
+#trava .erro{color:#C62828;font-size:14px;min-height:20px;margin:0;text-align:center}
+#trava a{font-size:14px;color:#4B5B6E;text-align:center}
+body.travado main{visibility:hidden}
+.voltar{color:#D5DEE8;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px}
 </style>
 </head>
-<body>
+<body class="travado">
+<div id="trava" role="dialog" aria-labelledby="tt">
+  <form id="fl" autocomplete="on">
+    <img src="/img/bg-logo-escuro.png" alt="Brasil Gestão">
+    <h2 id="tt">Área da Brasil Gestão</h2>
+    <label>Usuário<input id="lu" name="usuario" autocomplete="username" required></label>
+    <label>Senha<input id="ls" name="senha" type="password" autocomplete="current-password" required></label>
+    <p class="erro" id="le" aria-live="polite"></p>
+    <button type="submit">Entrar</button>
+    <a href="/inspecoes/">← Voltar para Clientes</a>
+  </form>
+</div>
+<script>
+{
+const H="e55393d5e5f37c1bca462233eb67ff2537fc0c70411eab38dcd44cbd3a7d19db";
+const sha=async t=>{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const m=new TextEncoder().encode(t),K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+let H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const l=m.length,n=((l+9+63)>>6)<<6,p=new Uint8Array(n);p.set(m);p[l]=128;const dv=new DataView(p.buffer);dv.setUint32(n-4,l*8);
+const r=(x,y)=>(x>>>y)|(x<<(32-y)),w=new Uint32Array(64);
+for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0}
+let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])>>>0)}return H.map(v=>v.toString(16).padStart(8,'0')).join('')};
+const ok=()=>{document.getElementById('trava').remove();document.body.classList.remove('travado')};
+let lib=false;try{lib=sessionStorage.getItem('snier-bg')==='1'}catch(e){}
+if(lib){ok()}else{document.body.classList.add('travado');setTimeout(()=>document.getElementById('lu').focus(),50)}
+document.getElementById('fl').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const t=document.getElementById('lu').value.trim().toLowerCase()+':'+document.getElementById('ls').value;
+  const hx=await sha(t);
+  if(hx===H){try{sessionStorage.setItem('snier-bg','1')}catch(e){}ok()}else{document.getElementById('le').textContent='Usuário ou senha incorretos.'}
+});
+}
+</script>
+
 <header>
-  <a href="/"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><polygon points="100,100 100,4 183.1,52" fill="#F27A33"/><polygon points="100,100 183.1,52 183.1,148" fill="#E8590C"/><polygon points="100,100 183.1,148 100,196" fill="#B4430A"/><polygon points="100,100 100,196 16.9,148" fill="#3D5875"/><polygon points="100,100 16.9,148 16.9,52" fill="#4F6F90"/><polygon points="100,100 16.9,52 100,4" fill="#6B88A6"/></g></svg>
+  <a href="/inspecoes/"><svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><polygon points="100,100 100,4 183.1,52" fill="#F27A33"/><polygon points="100,100 183.1,52 183.1,148" fill="#E8590C"/><polygon points="100,100 183.1,148 100,196" fill="#B4430A"/><polygon points="100,100 100,196 16.9,148" fill="#3D5875"/><polygon points="100,100 16.9,148 16.9,52" fill="#4F6F90"/><polygon points="100,100 16.9,52 100,4" fill="#6B88A6"/></g></svg>
   <span><h1>Gestão Integrada de Recursos</h1><p>SNIER · Registro de inspeções</p></span></a>
   <div class="cli"><b>Brasil Gestão · Shopping Vila Velha</b><span id="ger"></span></div>
+  <a class="voltar" href="/inspecoes/">← Clientes</a>
 </header>
 <main>
   <div class="res" id="res"></div>
