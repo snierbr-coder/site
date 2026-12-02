@@ -36,7 +36,7 @@ main{padding:18px max(3vw,16px) 40px}
 .filtros .cont{margin-left:auto;font-size:13px;color:var(--mut);align-self:center}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:980px}
-th{position:sticky;top:0;background:#E9EEF3;text-align:left;font-size:12px;text-transform:none;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#E9EEF3;text-align:left;font-size:12px;text-transform:none;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr.l{cursor:pointer}tr.l:hover td{background:#F7F9FB}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -126,6 +126,14 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
 .rod .base span{display:block;margin-top:4px;font-style:italic}
 @media(max-width:980px){.rod .rod-in{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.rod .rod-in{grid-template-columns:1fr;gap:26px}}
+.barra-f{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.barra-f button{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.barra-f .cont{font-size:13px;color:var(--mut)}
+thead{position:sticky;top:0;z-index:3}
+tr.filt th{background:#F4F7FA;padding:6px 6px 8px;vertical-align:top}
+tr.filt input,tr.filt select{display:block;width:100%;min-width:92px;box-sizing:border-box;font:13px Inter,sans-serif;min-height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+tr.filt input+input{margin-top:4px}
+tr.filt .ativo{border-color:var(--ac);box-shadow:0 0 0 2px rgba(232,89,12,.18)}
 </style>
 </head>
 <body class="travado">
@@ -169,19 +177,21 @@ document.getElementById('fl').addEventListener('submit',async e=>{
 <div class="faixa"><b>Gestão de Recursos Materiais · Brasil Gestão</b><span>Shopping Vila Velha · <span id="ger"></span></span><a href="/recursos-materiais/">← Clientes</a></div>
 <main>
   <div class="res" id="res"></div>
-  <div class="filtros">
-    <label>Equipamento<select id="fEq"><option value="">Todos</option></select></label>
-    <label>Status<select id="fSt"><option value="">Todos</option><option value="VERDE">🟢 Operacional</option><option value="AMARELO">🟡 Com alteração</option><option value="VERMELHO">🔴 Não operacional</option></select></label>
-    <label>Data de<input type="date" id="fD1"></label>
-    <label>até<input type="date" id="fD2"></label>
-    <label>Hora de<input type="time" id="fH1"></label>
-    <label>até<input type="time" id="fH2"></label>
-    <label>Bombeiro<select id="fQ"><option value="">Todos</option></select></label>
-    <button type="button" id="limpa">Limpar filtros</button>
-    <span class="cont" id="cont"></span>
-  </div>
+  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
   <div class="tw"><table>
-    <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Duração</th><th>Checklist</th><th>Nº</th><th>Bombeiro</th><th>Turno</th><th>Status</th><th>Observação</th><th>Foto</th></tr></thead>
+    <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Duração</th><th>Checklist</th><th>Nº</th><th>Bombeiro</th><th>Turno</th><th>Status</th><th>Observação</th><th>Foto</th></tr>
+    <tr class="filt">
+      <th><input type="date" id="fD1" aria-label="Data de" title="De"><input type="date" id="fD2" aria-label="Data até" title="Até"></th>
+      <th><input type="time" id="fH1" aria-label="Início de" title="De"><input type="time" id="fH2" aria-label="Início até" title="Até"></th>
+      <th><input type="time" id="fF1" aria-label="Fim de" title="De"><input type="time" id="fF2" aria-label="Fim até" title="Até"></th>
+      <th><select id="fDu" aria-label="Filtrar duração"><option value="">Todas</option><option value="rap">Muito rápido</option><option value="1">Até 1 min</option><option value="5">1 a 5 min</option><option value="9">Mais de 5 min</option></select></th>
+      <th><select id="fEq" aria-label="Filtrar checklist"><option value="">Todos</option></select></th>
+      <th><select id="fNu" aria-label="Filtrar número"><option value="">Todos</option></select></th>
+      <th><select id="fQ" aria-label="Filtrar bombeiro"><option value="">Todos</option></select></th>
+      <th><select id="fTu" aria-label="Filtrar turno"><option value="">Todos</option></select></th>
+      <th><select id="fSt" aria-label="Filtrar status"><option value="">Todos</option><option value="VERDE">🟢 Operacional</option><option value="AMARELO">🟡 Com alteração</option><option value="VERMELHO">🔴 Não operacional</option></select></th>
+      <th></th><th></th>
+    </tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
   <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. "Muito rápido" = menos de 3 segundos por item.</p>
@@ -212,12 +222,15 @@ function foto(id){
 }
 const nomeCk=id=>(D.checklists.find(c=>c.id===id)||{}).nome||id;
 function filtra(){
-  const eq=fEq.value,st=fSt.value,d1=fD1.value,d2=fD2.value,h1=fH1.value,h2=fH2.value,q=fQ.value;
+  const v=e=>e.value;const eq=v(fEq),st=v(fSt),d1=v(fD1),d2=v(fD2),h1=v(fH1),h2=v(fH2),f1=v(fF1),f2=v(fF2),q=v(fQ),nu=v(fNu),tu=v(fTu),du=v(fDu);
+  const faixa=(h,a,b)=>{if(a&&b&&a>b)return !(h<a&&h>b);if(a&&h<a)return false;if(b&&h>b)return false;return true};
   return D.inspecoes.filter(i=>{
     if(eq&&i.parte!==eq)return false;if(st&&i.status!==st)return false;if(q&&i.quem!==q)return false;
-    const d=i.inicio.slice(0,10),h=i.inicio.slice(11,16);
+    if(nu&&(i.num||'')!==nu)return false;if(tu&&(i.turno||'')!==tu)return false;
+    if(du){const pi=i.n_itens?i.min*60/i.n_itens:99;if(du==='rap'&&!(i.n_itens>=5&&pi<3))return false;if(du==='1'&&i.min>1)return false;if(du==='5'&&(i.min<=1||i.min>5))return false;if(du==='9'&&i.min<=5)return false}
+    const d=i.inicio.slice(0,10);
     if(d1&&d<d1)return false;if(d2&&d>d2)return false;
-    if(h1&&h2&&h1>h2){if(h<h1&&h>h2)return false}else{if(h1&&h<h1)return false;if(h2&&h>h2)return false}
+    if(!faixa(i.inicio.slice(11,16),h1,h2))return false;if(!faixa(i.fim.slice(11,16),f1,f2))return false;
     return true}).sort((a,b)=>b.fim.localeCompare(a.fim));
 }
 function render(){
@@ -245,13 +258,17 @@ function render(){
       td.append(ul);x.append(td);tb.append(x)}
   });
 }
-const fEq=document.getElementById('fEq'),fSt=document.getElementById('fSt'),fD1=document.getElementById('fD1'),fD2=document.getElementById('fD2'),fH1=document.getElementById('fH1'),fH2=document.getElementById('fH2'),fQ=document.getElementById('fQ');
-[fEq,fSt,fD1,fD2,fH1,fH2,fQ].forEach(e=>e.addEventListener('input',render));
-document.getElementById('limpa').onclick=()=>{[fEq,fSt,fD1,fD2,fH1,fH2,fQ].forEach(e=>e.value='');render()};
+const $=id=>document.getElementById(id);
+const fEq=$('fEq'),fSt=$('fSt'),fD1=$('fD1'),fD2=$('fD2'),fH1=$('fH1'),fH2=$('fH2'),fF1=$('fF1'),fF2=$('fF2'),fQ=$('fQ'),fNu=$('fNu'),fTu=$('fTu'),fDu=$('fDu');
+const FS=[fEq,fSt,fD1,fD2,fH1,fH2,fF1,fF2,fQ,fNu,fTu,fDu];
+FS.forEach(e=>{e.addEventListener('input',()=>{e.classList.toggle('ativo',!!e.value);render()});e.addEventListener('click',ev=>ev.stopPropagation())});
+document.getElementById('limpa').onclick=()=>{FS.forEach(e=>{e.value='';e.classList.remove('ativo')});render()};
 Promise.all([fetch('dados.json',{cache:'no-store'}).then(r=>r.json()),fetch('fotos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,f])=>{
   D=d;F=f;document.getElementById('ger').textContent='Atualizado em '+D.gerado;
   D.checklists.forEach(c=>{const o=el('option',null,c.nome);o.value=c.id;fEq.append(o)});
   [...new Set(D.inspecoes.map(i=>i.quem).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fQ.append(o)});
+  [...new Set(D.inspecoes.map(i=>i.num).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fNu.append(o)});
+  [...new Set(D.inspecoes.map(i=>i.turno).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fTu.append(o)});
   render();
 }).catch(()=>{document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'});
 }
