@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNIER · Gestão de Recursos Materiais</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: institucional, direto
+   IDEA: a vitrine dos clientes do SNIER, cada um com a sua porta de entrada
+   PICTURE: o cartão do cliente com a logo como porta (clicável)
+   COLOUR and TYPE: azul-marinho SNIER, cartão branco; Space Grotesk e Inter
+   LAYOUT: menu fixo, título, cartão com logo à esquerda e texto justificado à direita */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#F2F5F8;color:#0F2A44;font:17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,56px) 20px 60px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.topo svg{width:40px;height:40px;flex:none}
+h1{font:700 clamp(30px,5vw,44px)/1.1 "Space Grotesk",sans-serif;margin:0}
+.sub{color:#4B5B6E;margin:4px 0 28px}
+h2{font:700 15px Inter,sans-serif;letter-spacing:.5px;color:#4B5B6E;margin:0 0 14px}
+.cliente{background:#fff;border:1px solid #DCE3EA;border-radius:18px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;box-shadow:0 6px 24px rgba(15,42,68,.06)}
+.logo{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:#0F2A44;border:2px solid #DCE3EA;border-radius:14px;padding:18px 14px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.logo:hover,.logo:focus-visible{border-color:#E8590C;box-shadow:0 6px 20px rgba(232,89,12,.18);transform:translateY(-2px);outline:none}
+.logo img{width:100%;height:auto}
+.logo span{font:600 14px Inter,sans-serif;color:#E8590C;display:flex;align-items:center;gap:6px}
+.texto p{margin:0 0 14px;text-align:justify;hyphens:auto}
+.texto .lema{font-weight:600;color:#1F273F;text-align:left;margin:0}
+@media(max-width:760px){.cliente{grid-template-columns:minmax(0,1fr)}.logo{max-width:240px;justify-self:center;width:100%}}
+@media(prefers-reduced-motion:reduce){.logo{transition:none}.logo:hover{transform:none}}
+
+.cab{position:sticky;top:0;z-index:40;background:#0F2A44;display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);border-bottom:1px solid rgba(255,255,255,.1)}
+.marca-cab{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.marca-cab .mini{width:48px;height:48px;flex:none;overflow:visible}
+.marca-cab b{display:block;font:700 22px/1 "Space Grotesk",sans-serif;letter-spacing:1.5px}
+.marca-cab small{display:block;font:600 11px/1.3 Inter,sans-serif;letter-spacing:.6px;color:#B9C7D6;max-width:230px}
+.mini .destaque{transform:translate(var(--dx),var(--dy));filter:drop-shadow(0 0 5px #FFB27A) drop-shadow(0 0 12px #E8590C);animation:aura 2.4s ease-in-out infinite}
+@keyframes aura{50%{filter:drop-shadow(0 0 2px #FFB27A) drop-shadow(0 0 6px #E8590C)}}
+.btn-menu{margin-left:auto;display:inline-flex;align-items:center;gap:10px;font:600 16px Inter,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+.btn-menu:hover,.btn-menu:focus-visible{border-color:#E8590C;background:rgba(232,89,12,.15);outline:none}
+.btn-menu svg{width:22px;height:22px}
+#menu{position:fixed;inset:0;z-index:60;background:#0F2A44;display:none;flex-direction:column;padding:24px max(6vw,24px) 32px;overflow:auto}
+#menu.aberto{display:flex}
+#menu .fechar{align-self:flex-end;font:600 16px Inter,sans-serif;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+#menu nav{display:flex;flex-direction:column;gap:6px;margin:auto 0;padding:24px 0}
+#menu nav a{font:600 clamp(28px,5vw,44px)/1.2 "Space Grotesk",sans-serif;color:#8FA4BA;text-decoration:none;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#menu nav a:hover,#menu nav a:focus-visible{color:#fff;outline:none}
+#menu nav a.atual{color:#fff}
+#menu nav a.atual::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#E8590C;margin-right:14px;vertical-align:middle}
+#menu .rod{color:#8FA4BA;font:14px Inter,sans-serif}
+@media(max-width:560px){.marca-cab small{display:none}}
+@media(prefers-reduced-motion:reduce){.mini .destaque{animation:none}}
+</style>
+</head>
+<body>
+<header class="cab">
+  <a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon class="destaque" style="--dx:5.0px;--dy:8.7px" points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><span><b>SNIER</b><small>Sistema Nacional Integrado de Emergência e Resgate</small></span></a>
+  <button type="button" class="btn-menu" id="abre-menu" aria-haspopup="dialog" aria-controls="menu">Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <button type="button" class="fechar" id="fecha-menu">Fechar ✕</button>
+  <nav aria-label="Menu principal"><a href="/">Início</a><a href="/recursos-materiais/" class="atual" aria-current="page">Gestão de Recursos Materiais</a></nav>
+  <p class="rod">SNIER · Sistema Nacional Integrado de Emergência e Resgate · snier.com.br</p>
+</div>
+<script>
+{const m=document.getElementById('menu'),a=document.getElementById('abre-menu'),f=document.getElementById('fecha-menu');
+a.onclick=()=>{m.classList.add('aberto');f.focus()};f.onclick=()=>{m.classList.remove('aberto');a.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('aberto')){m.classList.remove('aberto');a.focus()}});}
+</script>
+<main>
+  <h1>Gestão de Recursos Materiais</h1>
+  <p class="sub">Registro das inspeções de veículos, equipamentos e materiais de emergência, enviadas pelas equipes de cada cliente.</p>
+
+  <h2>CLIENTES</h2>
+  <section class="cliente" aria-labelledby="bg-nome">
+    <a class="logo" href="/bg/" aria-label="Entrar na área da Brasil Gestão">
+      <img src="/img/bg-logo-escuro.png" alt="Brasil Gestão" width="900" height="277">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Entrar com login e senha</span>
+    </a>
+    <div class="texto">
+      <h3 id="bg-nome" style="position:absolute;left:-9999px">Brasil Gestão</h3>
+      <p>Fundada em 2004 em Vila Velha (ES), a Brasil Gestão é especializada em gestão e terceirização de mão de obra em saúde, segurança ocupacional e emergências, com bombeiros civis, profissionais de enfermagem e médicos, aluguel de ambulâncias, treinamentos, consultoria e auditoria para shoppings, indústrias e eventos. No Shopping Vila Velha, seus bombeiros civis registram as inspeções dos equipamentos de emergência pelo aplicativo Checklist BG, e aqui no SNIER a empresa acompanha quem inspecionou, quando, quanto tempo levou e em que estado está cada equipamento.</p>
+      <p class="lema">“Potencializando resultados com excelência e inovação.”</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
