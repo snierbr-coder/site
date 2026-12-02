@@ -148,6 +148,9 @@ thead{position:sticky;top:0;z-index:3}
 .bola{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;cursor:help}
 .bola.VERDE{background:#2F9E44}.bola.AMARELO{background:#F2B705}.bola.VERMELHO{background:#E03131}
 td.it{white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help}td.it b{font-weight:700}
+td.du{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.du.rapido{color:#E03131;font-weight:700;cursor:help}
+th.c{text-align:center}
 </style>
 </head>
 <body class="travado">
@@ -193,10 +196,10 @@ document.getElementById('fl').addEventListener('submit',async e=>{
   <div class="res" id="res"></div>
   <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
   <div class="tw"><table>
-    <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ini" aria-haspopup="true" aria-label="Filtrar Início">Início<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="fim" aria-haspopup="true" aria-label="Filtrar Fim">Fim<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
+    <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Início</th><th>Fim</th><th class="c"><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
-  <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. "Muito rápido" = menos de 3 segundos por item.</p>
+  <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. Duração em vermelho = muito rápido (menos de 3 segundos por item).</p>
 </main>
 <div id="pop" role="dialog" aria-label="Filtro" hidden></div>
 <div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbg">↻ Girar</button><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
@@ -275,7 +278,7 @@ function render(){
   L.forEach((i,k)=>{
     const key=i.id+i.parte,tr=el('tr','l');
     const st=el('td');const bo=el('span','bola '+i.status);bo.title=NOMES[i.status];bo.setAttribute('role','img');bo.setAttribute('aria-label',NOMES[i.status]);st.append(bo);
-    const du=el('td','n',dur(i.min));const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3)du.append(el('span','rap','Muito rápido'));
+    const du=el('td','du',dur(i.min));const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3){du.classList.add('rapido');du.title='Muito rápido: menos de 3 segundos por item'}
     const ob=el('td','obs');const temDet=i.status!=='VERDE'&&i.probs.length;
     ob.textContent=i.status!=='VERDE'?(i.motivo||(i.probs.length?i.probs.length+' item(ns) com problema':'')):'';
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
