@@ -106,7 +106,8 @@ body.travado main{visibility:hidden}
 .faixa{position:sticky;top:var(--cab,0px);z-index:35;background:var(--cli,#1F273F);color:#fff;padding:6px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-bottom:3px solid var(--cli-dest,#FCE61A)}
 .faixa .logo-cli{height:30px;width:auto;display:block}
 .faixa b{font:700 16px "Space Grotesk",sans-serif}.faixa span{color:#D9DEE8;font-size:13px}
-.faixa a{margin-left:auto;color:#D5DEE8;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px}
+.faixa .acoes{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.faixa a{color:#D5DEE8;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px}
 
 footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding:0;color:#C9D6E3;background:linear-gradient(180deg,#0F2A44,#0A1E33);font:400 14px/1.55 Inter,system-ui,sans-serif}
 .rod .rod-in{max-width:1280px;margin:0 auto;padding:40px max(3vw,16px) 28px;display:grid;grid-template-columns:1.2fr .9fr .9fr 1.6fr;gap:32px}
@@ -174,6 +175,16 @@ th.c{text-align:center}
 .atualiza:hover{filter:brightness(1.08)}.atualiza:disabled{opacity:.75;cursor:wait}
 .atualiza svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .atualiza.gira svg{animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.hojebt{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:8px;background:var(--cli-dest,#FCE61A);color:var(--cli,#1F273F);font:600 14px Inter,sans-serif;cursor:pointer}
+.hojebt:hover{filter:brightness(1.05)}.hojebt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.janela{position:fixed;inset:0;z-index:80;background:rgba(10,20,35,.55);display:flex;align-items:flex-start;justify-content:center;padding:clamp(70px,14vh,160px) 16px 16px}
+.janela[hidden]{display:none}
+.jcaixa{background:#fff;border-radius:14px;width:min(760px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.jtopo{display:flex;align-items:center;justify-content:space-between;background:var(--cli,#1F273F);color:#fff;padding:12px 16px;border-bottom:3px solid var(--cli-dest,#FCE61A)}
+.jtopo h2{margin:0;font:700 17px "Space Grotesk",sans-serif}
+.jtopo button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:18px}.jtopo button:hover,.jtopo button:focus-visible{background:rgba(255,255,255,.15)}
+.jcaixa .painel{padding:16px 18px;margin:0}.jcaixa .sit{display:block}.jcaixa .sit .lin{margin:0 0 12px}.jcaixa .painel b{font-size:30px}.jcaixa .painel section{border:0;padding:4px}
+.abas .geral{position:sticky;left:0;z-index:1;box-shadow:6px 0 8px -6px rgba(0,0,0,.25)}
 </style>
 </head>
 <body class="travado">
@@ -214,9 +225,9 @@ document.getElementById('fl').addEventListener('submit',async e=>{
   <div class="topo-cab"><a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon class="destaque" style="--dx:5.0px;--dy:8.7px" points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><b>SNIER</b></a><span class="nome-cab">Sistema Nacional Integrado de Emergência e Resgate</span></div>
   <nav class="faixa-menu" aria-label="Páginas do SNIER"><ul><li><a href="/"><svg class="num" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="padding:3px;box-sizing:border-box"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Início</a></li><li><span class="off" aria-disabled="true" title="Em breve">Interrogatório pré-despacho</span></li><li><span class="off" aria-disabled="true" title="Em breve">Instruções pós-despacho</span></li><li><a href="/recursos-materiais/" class="atual" aria-current="page">Gestão de Recursos Materiais</a></li><li><span class="off" aria-disabled="true" title="Em breve">Gestão dos Times de Resgate</span></li><li><span class="off" aria-disabled="true" title="Em breve">Protocolo Nacional (NBER)</span></li><li><span class="off" aria-disabled="true" title="Em breve">Avaliações</span></li></ul></nav>
 </header>
-<div class="faixa"><img class="logo-cli" src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão de Recursos Materiais</b><span>Shopping Vila Velha · <span id="ger"></span></span><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><a href="/recursos-materiais/">← Clientes</a></div>
+<div class="faixa"><img class="logo-cli" src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão de Recursos Materiais</b><span>Shopping Vila Velha · <span id="ger"></span></span><span class="acoes"><button type="button" id="hojeBt" class="hojebt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Inspeções de hoje</button><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><a href="/recursos-materiais/">← Clientes</a></span></div>
+<div id="hojeJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="hojeTit" hidden><div class="jcaixa"><div class="jtopo"><h2 id="hojeTit">Situação hoje</h2><button type="button" id="hojeFecha" aria-label="Fechar">✕</button></div><div class="painel" id="painel"></div></div></div>
 <main>
-  <div class="painel" id="painel"></div>
   <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Meses"></div></div>
   <div class="painel mes" id="mesres"></div>
   <div class="cont" id="cont"></div>
@@ -263,7 +274,7 @@ const COL={
  turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
  st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
-function passa(i,exceto){if(i.inicio.slice(0,7)!==MES)return false;for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
+function passa(i,exceto){if(MES!=='geral'&&i.inicio.slice(0,7)!==MES)return false;for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
 const ajTopo=()=>{const c=document.querySelector('.cab'),f=document.querySelector('.faixa');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);const hc=fixo?c.offsetHeight:0;document.documentElement.style.setProperty('--cab',hc+'px');document.documentElement.style.setProperty('--topo',(hc+(f?f.offsetHeight:0))+'px')};ajTopo();addEventListener('resize',ajTopo);
 const pop=document.getElementById('pop');let popCol=null;
@@ -301,17 +312,26 @@ function porDia(){let c=0,it=0;for(const t of Object.values(PLANO.turnos)){const
 const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const INICIO_PLANO=[2026,10]; // novembro de 2026 (mês 0 = janeiro)
 const ymDe=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-let MES=ymDe(new Date());
+let MES='geral';
 function meses12(){const r=[];for(let k=0;k<12;k++)r.push(new Date(INICIO_PLANO[0],INICIO_PLANO[1]+k,1));return r}
 function abas(){
   const box=document.getElementById('abas');box.replaceChildren();const hoje=ymDe(new Date());
+  const g=el('button','geral','Geral');g.type='button';g.setAttribute('role','tab');g.setAttribute('aria-selected',MES==='geral');g.title='Todas as inspeções, desde o primeiro dia';
+  g.onclick=()=>{MES='geral';for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(g);
   meses12().forEach(m=>{const ym=ymDe(m);const b=el('button',ym>hoje?'fut':null,NOMES_MES[m.getMonth()].slice(0,3).replace(/^./,c=>c.toUpperCase())+'/'+String(m.getFullYear()).slice(2));
     b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',ym===MES);b.title=NOMES_MES[m.getMonth()]+' de '+m.getFullYear();
     b.onclick=()=>{MES=ym;for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(b)});
-  const at=box.querySelector('[aria-selected=true]');if(at)at.scrollIntoView({block:'nearest',inline:'center'});
+  
 }
 function resumoMes(){
   const p=document.getElementById('mesres');p.replaceChildren();const dia=porDia();
+  if(MES==='geral'){const ini=new Date(INICIO_PLANO[0],INICIO_PLANO[1],1),h=new Date();const dias=Math.floor((new Date(h.getFullYear(),h.getMonth(),h.getDate())-ini)/864e5)+1;
+    const L=D.inspecoes;const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+    [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
+      const sec=el('section');sec.append(el('h2',null,t+' · desde 01/11/2026 até hoje'));const l=el('div','lin');
+      [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
+      const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br);p.append(sec)});
+    return}
   const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
   const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
   const sufixo=MES===hoje?' (até agora)':MES>hoje?' (ainda não começou)':'';
@@ -324,7 +344,7 @@ function painel(){
   const p=document.getElementById('painel');p.replaceChildren();
   const ult={};[...D.inspecoes].sort((a,b)=>a.fim.localeCompare(b.fim)).forEach(i=>{ult[i.parte+'|'+(i.num||'')]=i});
   const U=Object.values(ult),c={VERDE:0,AMARELO:0,VERMELHO:0};U.forEach(i=>c[i.status]++);
-  const sec=el('section','sit');sec.append(el('h2',null,'Situação hoje · '+U.length+' equipamentos'));
+  document.getElementById('hojeTit').textContent='Situação hoje · '+U.length+' equipamentos';const sec=el('section','sit');
   const l=el('div','lin');[['v',c.VERDE,'operacionais'],['a',c.AMARELO,'operacionais com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,x));l.append(d)});
   const np=U.reduce((a,i)=>a+i.probs.length,0);sec.append(l,el('div','t',np+' itens com problema na última inspeção de cada equipamento'));p.append(sec);
   abas();resumoMes();
@@ -333,7 +353,7 @@ function render(){
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
-  const tm=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES).length;document.getElementById('cont').textContent=tm?(L.length+' de '+tm+' inspeções neste mês'):'Nenhuma inspeção neste mês.';
+  const tm=D.inspecoes.filter(i=>MES==='geral'||i.inicio.slice(0,7)===MES).length;document.getElementById('cont').textContent=tm?(L.length+' de '+tm+' inspeções'+(MES==='geral'?' (todas)':' neste mês')):'Nenhuma inspeção neste mês.';
   const tb=document.getElementById('tb');tb.replaceChildren();
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
   L.forEach((i,k)=>{
@@ -368,6 +388,11 @@ async function carregar(novo){
   finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
 }
 btA.onclick=()=>carregar(true);
+const jan=document.getElementById('hojeJan'),hb=document.getElementById('hojeBt');
+const fechaJ=()=>{jan.hidden=true;hb.focus()};
+hb.onclick=()=>{jan.hidden=false;document.getElementById('hojeFecha').focus()};
+document.getElementById('hojeFecha').onclick=fechaJ;jan.onclick=e=>{if(e.target===jan)fechaJ()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!jan.hidden)fechaJ()});
 if(document.getElementById('trava'))addEventListener('snier-login',()=>carregar(false),{once:true});else carregar(false);
 }
 </script>
