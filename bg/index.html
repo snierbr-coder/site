@@ -152,7 +152,16 @@ td.it{white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help}td.it b{f
 td.du{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.du.rapido{color:#E03131;font-weight:700;cursor:help}
 th.c{text-align:center}
-.painel{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px;margin-bottom:16px}
+.painel{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+.painel.mes{grid-template-columns:1fr 1fr}.painel.mes section{border-top:3px solid var(--cli,#1F273F)}
+.painel .sit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}.painel .sit h2{margin:0}.painel .sit .lin{margin:0;flex:1;min-width:280px}.painel .sit .t{margin:0}
+.barra-f{flex-wrap:wrap}.abas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0;padding-bottom:2px}
+.abas button{flex:none;font:600 13px Inter,sans-serif;min-height:38px;padding:0 12px;border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:3px solid transparent;background:#fff;color:var(--mut);cursor:pointer;white-space:nowrap}
+.abas button:hover{color:var(--ink);background:#F1F4F8}
+.abas button[aria-selected=true]{background:var(--cli,#1F273F);color:#fff;border-color:var(--cli,#1F273F);border-bottom-color:var(--cli-dest,#FCE61A)}
+.abas button.fut{color:#9AA6B4}
+#cont{font-size:13px;color:var(--mut);margin:0 0 8px}
+@media(max-width:800px){.painel.mes{grid-template-columns:1fr}}
 .painel section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .painel h2{margin:0 0 8px;font:700 13px/1.2 Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
 .painel .lin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
@@ -208,7 +217,9 @@ document.getElementById('fl').addEventListener('submit',async e=>{
 <div class="faixa"><img class="logo-cli" src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão de Recursos Materiais</b><span>Shopping Vila Velha · <span id="ger"></span></span><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><a href="/recursos-materiais/">← Clientes</a></div>
 <main>
   <div class="painel" id="painel"></div>
-  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
+  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Meses"></div></div>
+  <div class="painel mes" id="mesres"></div>
+  <div class="cont" id="cont"></div>
   <div class="tw"><table>
     <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Início</th><th>Fim</th><th class="c"><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
     <tbody id="tb"></tbody>
@@ -252,7 +263,7 @@ const COL={
  turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
  st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
-function passa(i,exceto){for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
+function passa(i,exceto){if(i.inicio.slice(0,7)!==MES)return false;for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
 const ajTopo=()=>{const c=document.querySelector('.cab'),f=document.querySelector('.faixa');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);const hc=fixo?c.offsetHeight:0;document.documentElement.style.setProperty('--cab',hc+'px');document.documentElement.style.setProperty('--topo',(hc+(f?f.offsetHeight:0))+'px')};ajTopo();addEventListener('resize',ajTopo);
 const pop=document.getElementById('pop');let popCol=null;
@@ -287,29 +298,42 @@ const PLANO={porBombeiro:['BUNKER','RADIO'],
  turnos:{T07:{bombeiros:3,ck:'BOLSA_AZUL,BOLSA_VERMELHA,AMB_VEICULO,AMB_BAU,BUNKER,RADIO,KIT_CRISE,KIT_START,KIT_BUSCA,MACA_SKED,KIT_CARROS,BUNKER_EXTRA,KIT_ALTURA'},T10:{bombeiros:2,ck:'ARMARIO,BUNKER,RADIO'},T19:{bombeiros:3,ck:'todos'}}};
 const fmt=n=>n.toLocaleString('pt-BR');
 function porDia(){let c=0,it=0;for(const t of Object.values(PLANO.turnos)){const L=t.ck==='todos'?Object.keys(PLANO.itens):t.ck.split(',');L.forEach(k=>{const q=PLANO.porBombeiro.includes(k)?t.bombeiros:1;c+=q;it+=q*PLANO.itens[k]})}return{c,it}}
+const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const INICIO_PLANO=[2026,10]; // novembro de 2026 (mês 0 = janeiro)
+const ymDe=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+let MES=ymDe(new Date());
+function meses12(){const r=[];for(let k=0;k<12;k++)r.push(new Date(INICIO_PLANO[0],INICIO_PLANO[1]+k,1));return r}
+function abas(){
+  const box=document.getElementById('abas');box.replaceChildren();const hoje=ymDe(new Date());
+  meses12().forEach(m=>{const ym=ymDe(m);const b=el('button',ym>hoje?'fut':null,NOMES_MES[m.getMonth()].slice(0,3).replace(/^./,c=>c.toUpperCase())+'/'+String(m.getFullYear()).slice(2));
+    b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',ym===MES);b.title=NOMES_MES[m.getMonth()]+' de '+m.getFullYear();
+    b.onclick=()=>{MES=ym;for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(b)});
+  const at=box.querySelector('[aria-selected=true]');if(at)at.scrollIntoView({block:'nearest',inline:'center'});
+}
+function resumoMes(){
+  const p=document.getElementById('mesres');p.replaceChildren();const dia=porDia();
+  const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
+  const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+  const sufixo=MES===hoje?' (até agora)':MES>hoje?' (ainda não começou)':'';
+  [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
+    const sec=el('section');sec.append(el('h2',null,t+' · '+NOMES_MES[mm-1]+' de '+y+sufixo));const l=el('div','lin');
+    [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
+    const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br);p.append(sec)});
+}
 function painel(){
-  const p=document.getElementById('painel');p.replaceChildren();const dia=porDia();
-  const hoje=new Date(),MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  const meses=[new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),1)];
-  meses.forEach(m=>{const ym=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');const dias=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
-    const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===ym);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
-    const sec=el('section');sec.append(el('h2',null,MES[m.getMonth()]+' de '+m.getFullYear()+(m.getMonth()===hoje.getMonth()?' (até agora)':'')));
-    [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
-      sec.append(el('div','t',t));const l=el('div','lin');
-      [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
-      const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br)});
-    p.append(sec)});
+  const p=document.getElementById('painel');p.replaceChildren();
   const ult={};[...D.inspecoes].sort((a,b)=>a.fim.localeCompare(b.fim)).forEach(i=>{ult[i.parte+'|'+(i.num||'')]=i});
   const U=Object.values(ult),c={VERDE:0,AMARELO:0,VERMELHO:0};U.forEach(i=>c[i.status]++);
-  const sec=el('section');sec.append(el('h2',null,'Situação hoje · '+U.length+' equipamentos'));
+  const sec=el('section','sit');sec.append(el('h2',null,'Situação hoje · '+U.length+' equipamentos'));
   const l=el('div','lin');[['v',c.VERDE,'operacionais'],['a',c.AMARELO,'operacionais com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,x));l.append(d)});
   const np=U.reduce((a,i)=>a+i.probs.length,0);sec.append(l,el('div','t',np+' itens com problema na última inspeção de cada equipamento'));p.append(sec);
+  abas();resumoMes();
 }
 function render(){
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
-  document.getElementById('cont').textContent=L.length+' de '+D.inspecoes.length+' inspeções';
+  const tm=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES).length;document.getElementById('cont').textContent=tm?(L.length+' de '+tm+' inspeções neste mês'):'Nenhuma inspeção neste mês.';
   const tb=document.getElementById('tb');tb.replaceChildren();
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
   L.forEach((i,k)=>{
