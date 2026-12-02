@@ -48,34 +48,31 @@
   @media(prefers-reduced-motion:reduce){.fatia,.mapa{transition:none}.fatia.ativa{transform:none}}
 
 .cab{position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.cab .topo-cab{background:#0F2A44;display:flex;align-items:center;gap:18px;padding:12px max(3vw,16px)}
-.marca-cab{display:flex;align-items:center;gap:clamp(12px,1.6vw,22px);text-decoration:none;color:#fff}
-.marca-cab .mini{width:clamp(56px,6.5vw,96px);height:clamp(56px,6.5vw,96px);flex:none;overflow:visible}
-.marca-cab b{display:block;font:700 clamp(28px,3.4vw,50px)/1 "Space Grotesk",sans-serif;letter-spacing:2px}
-.marca-cab small{display:block;margin-top:6px;font:600 clamp(12px,1.35vw,19px)/1.3 Inter,sans-serif;letter-spacing:.6px;color:#B9C7D6}
+.cab .topo-cab{background:#0F2A44;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:8px max(3vw,16px)}
+.marca-cab{justify-self:start;display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.marca-cab .mini{width:clamp(44px,4.2vw,60px);height:clamp(44px,4.2vw,60px);flex:none;overflow:visible}
+.marca-cab b{display:block;font:700 clamp(24px,2.4vw,36px)/1 "Space Grotesk",sans-serif;letter-spacing:2px}
+.nome-cab{grid-column:2;text-align:center;font:600 clamp(13px,1.45vw,22px)/1.25 Inter,sans-serif;letter-spacing:.5px;color:#DCE6F0}
 .mini .destaque{transform:translate(var(--dx),var(--dy));filter:drop-shadow(0 0 5px #FFB27A) drop-shadow(0 0 12px #E8590C);animation:aura 2.4s ease-in-out infinite}
 @keyframes aura{50%{filter:drop-shadow(0 0 2px #FFB27A) drop-shadow(0 0 6px #E8590C)}}
 .faixa-menu{background:linear-gradient(90deg,#123A63 0%,#1D5A92 50%,#123A63 100%);border-top:1px solid rgba(255,255,255,.08)}
-.faixa-menu ul{list-style:none;margin:0 auto;padding:4px max(1.5vw,10px);display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(2px,.4vw,6px);max-width:1600px}
-.faixa-menu li{flex:0 1 auto;min-width:0;display:flex}
-.faixa-menu a,.faixa-menu span.off{display:flex;align-items:center;gap:clamp(4px,.5vw,8px);height:100%;min-height:44px;padding:4px clamp(6px,.8vw,12px);font:600 clamp(11.5px,1.05vw,14px)/1.2 Inter,system-ui,sans-serif;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+.faixa-menu ul{list-style:none;margin:0 auto;padding:3px max(1.5vw,10px);display:flex;flex-wrap:nowrap;justify-content:safe center;gap:clamp(0px,.3vw,6px);max-width:1600px;overflow-x:auto;scrollbar-width:none}
+.faixa-menu ul::-webkit-scrollbar{display:none}
+.faixa-menu li{flex:0 0 auto;display:flex}
+.faixa-menu a,.faixa-menu span.off{position:relative;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 clamp(6px,.85vw,14px);font:600 clamp(11px,.9vw,14px)/1 Inter,system-ui,sans-serif;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;transition:transform .15s ease,background .15s ease}
 .faixa-menu a{color:#fff}
-.faixa-menu a:hover,.faixa-menu a:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.faixa-menu a:hover,.faixa-menu a:focus-visible,.faixa-menu span.off:hover{transform:scale(1.18);z-index:2;background:#1F4E7E;box-shadow:0 4px 14px rgba(0,0,0,.35);border-radius:6px;outline:none}
 .faixa-menu a.atual{border-bottom-color:#E8590C;background:rgba(255,255,255,.08)}
-.faixa-menu span.off{color:rgba(255,255,255,.6);cursor:default}
-.faixa-menu .num{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;font-size:11px;background:rgba(255,255,255,.15)}
-.faixa-menu a .num{background:#E8590C}
-.faixa-menu a[href="/"] .num{background:rgba(255,255,255,.15)}.faixa-menu a[href="/"].atual .num{background:#E8590C}
-@media(max-width:1500px){.faixa-menu a,.faixa-menu span.off{white-space:normal;text-align:center;justify-content:center}}
+.faixa-menu span.off{color:rgba(255,255,255,.62);cursor:default}
+.faixa-menu span.off:hover{color:#fff}
+.faixa-menu .num{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.15)}
+.faixa-menu a[href="/"].atual .num{background:#E8590C}
 @media(max-width:720px){
- .faixa-menu ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px 10px 8px}
- .faixa-menu li:first-child{grid-column:1/-1}
- .faixa-menu a,.faixa-menu span.off{white-space:normal;min-height:44px;padding:6px 8px;font-size:12.5px;border-radius:8px;border-bottom:0;background:rgba(255,255,255,.06)}
- .faixa-menu a.atual{background:#E8590C}
- .faixa-menu a.atual .num{background:rgba(255,255,255,.25)}
+ .cab .topo-cab{grid-template-columns:auto 1fr;gap:12px}
+ .nome-cab{text-align:left;font-size:12px}
+ .faixa-menu ul{justify-content:flex-start}
 }
-@media(max-width:560px){.marca-cab small{max-width:220px}}
-@media(prefers-reduced-motion:reduce){.mini .destaque{animation:none}}
+@media(prefers-reduced-motion:reduce){.mini .destaque{animation:none}.faixa-menu a,.faixa-menu span.off{transition:none}}
 
 footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding:0;color:#C9D6E3;background:linear-gradient(180deg,#0F2A44,#0A1E33);font:400 14px/1.55 Inter,system-ui,sans-serif}
 .rod .rod-in{max-width:1280px;margin:0 auto;padding:40px max(3vw,16px) 28px;display:grid;grid-template-columns:1.2fr .9fr .9fr 1.6fr;gap:32px}
@@ -98,7 +95,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
 </head>
 <body>
 <header class="cab">
-  <div class="topo-cab"><a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><span><b>SNIER</b><small>Sistema Nacional Integrado de Emergência e Resgate</small></span></a></div>
+  <div class="topo-cab"><a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><b>SNIER</b></a><span class="nome-cab">Sistema Nacional Integrado de Emergência e Resgate</span></div>
   <nav class="faixa-menu" aria-label="Páginas do SNIER"><ul><li><a href="/" class="atual" aria-current="page"><svg class="num" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="padding:3px;box-sizing:border-box"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Início</a></li><li><span class="off" aria-disabled="true" title="Em breve">Interrogatório pré-despacho</span></li><li><span class="off" aria-disabled="true" title="Em breve">Instruções pós-despacho</span></li><li><a href="/recursos-materiais/">Gestão de Recursos Materiais</a></li><li><span class="off" aria-disabled="true" title="Em breve">Gestão dos Times de Resgate</span></li><li><span class="off" aria-disabled="true" title="Em breve">Protocolo Nacional (NBER)</span></li><li><span class="off" aria-disabled="true" title="Em breve">Avaliações</span></li></ul></nav>
 </header>
 <main>
