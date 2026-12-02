@@ -130,10 +130,24 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
 .barra-f button{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .barra-f .cont{font-size:13px;color:var(--mut)}
 thead{position:sticky;top:0;z-index:3}
-tr.filt th{background:#F4F7FA;padding:6px 6px 8px;vertical-align:top}
-tr.filt input,tr.filt select{display:block;width:100%;min-width:92px;box-sizing:border-box;font:13px Inter,sans-serif;min-height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-tr.filt input+input{margin-top:4px}
-tr.filt .ativo{border-color:var(--ac);box-shadow:0 0 0 2px rgba(232,89,12,.18)}
+.fb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 6px;margin:0 -6px;border-radius:6px;font:inherit;color:inherit}
+.fb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;opacity:.55}
+.fb:hover,.fb:focus-visible{background:#DCE4EC}.fb:focus-visible{outline:3px solid var(--ac)}
+.fb.on{color:var(--ac)}.fb.on svg{fill:var(--ac);stroke:var(--ac);opacity:1}
+#pop{position:fixed;z-index:60;width:250px;max-height:min(420px,70vh);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);font:14px Inter,sans-serif;color:var(--ink)}
+#pop[hidden]{display:none}
+#pop .pt{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}
+#pop .pl{overflow:auto;padding:6px 4px}
+#pop label{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 8px;border-radius:6px;cursor:pointer}
+#pop label:hover{background:#F1F4F8}#pop label small{margin-left:auto;color:var(--mut)}
+#pop label.tudo{font-weight:600;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px}
+#pop input{width:17px;height:17px;accent-color:#E8590C}
+#pop .pb{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#pop .pb button{flex:1;font:600 13px Inter,sans-serif;min-height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+#pop .pb button.ok{background:#E8590C;border-color:#E8590C;color:#fff}
+.bola{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;cursor:help}
+.bola.VERDE{background:#2F9E44}.bola.AMARELO{background:#F2B705}.bola.VERMELHO{background:#E03131}
+td.it{white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help}td.it b{font-weight:700}
 </style>
 </head>
 <body class="travado">
@@ -179,23 +193,12 @@ document.getElementById('fl').addEventListener('submit',async e=>{
   <div class="res" id="res"></div>
   <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
   <div class="tw"><table>
-    <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Duração</th><th>Checklist</th><th>Nº</th><th>Bombeiro</th><th>Turno</th><th>Status</th><th>Observação</th><th>Foto</th></tr>
-    <tr class="filt">
-      <th><input type="date" id="fD1" aria-label="Data de" title="De"><input type="date" id="fD2" aria-label="Data até" title="Até"></th>
-      <th><input type="time" id="fH1" aria-label="Início de" title="De"><input type="time" id="fH2" aria-label="Início até" title="Até"></th>
-      <th><input type="time" id="fF1" aria-label="Fim de" title="De"><input type="time" id="fF2" aria-label="Fim até" title="Até"></th>
-      <th><select id="fDu" aria-label="Filtrar duração"><option value="">Todas</option><option value="rap">Muito rápido</option><option value="1">Até 1 min</option><option value="5">1 a 5 min</option><option value="9">Mais de 5 min</option></select></th>
-      <th><select id="fEq" aria-label="Filtrar checklist"><option value="">Todos</option></select></th>
-      <th><select id="fNu" aria-label="Filtrar número"><option value="">Todos</option></select></th>
-      <th><select id="fQ" aria-label="Filtrar bombeiro"><option value="">Todos</option></select></th>
-      <th><select id="fTu" aria-label="Filtrar turno"><option value="">Todos</option></select></th>
-      <th><select id="fSt" aria-label="Filtrar status"><option value="">Todos</option><option value="VERDE">🟢 Operacional</option><option value="AMARELO">🟡 Com alteração</option><option value="VERMELHO">🔴 Não operacional</option></select></th>
-      <th></th><th></th>
-    </tr></thead>
+    <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ini" aria-haspopup="true" aria-label="Filtrar Início">Início<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="fim" aria-haspopup="true" aria-label="Filtrar Fim">Fim<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
   <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. "Muito rápido" = menos de 3 segundos por item.</p>
 </main>
+<div id="pop" role="dialog" aria-label="Filtro" hidden></div>
 <div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbg">↻ Girar</button><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
 <script>
 {
@@ -221,20 +224,48 @@ function foto(id){
   b.append(im,p);b.onclick=e=>{e.stopPropagation();if(!b.dataset.falhou)abre(URL_F(id,2000))};return b;
 }
 const nomeCk=id=>(D.checklists.find(c=>c.id===id)||{}).nome||id;
-function filtra(){
-  const v=e=>e.value;const eq=v(fEq),st=v(fSt),d1=v(fD1),d2=v(fD2),h1=v(fH1),h2=v(fH2),f1=v(fF1),f2=v(fF2),q=v(fQ),nu=v(fNu),tu=v(fTu),du=v(fDu);
-  const faixa=(h,a,b)=>{if(a&&b&&a>b)return !(h<a&&h>b);if(a&&h<a)return false;if(b&&h>b)return false;return true};
-  return D.inspecoes.filter(i=>{
-    if(eq&&i.parte!==eq)return false;if(st&&i.status!==st)return false;if(q&&i.quem!==q)return false;
-    if(nu&&(i.num||'')!==nu)return false;if(tu&&(i.turno||'')!==tu)return false;
-    if(du){const pi=i.n_itens?i.min*60/i.n_itens:99;if(du==='rap'&&!(i.n_itens>=5&&pi<3))return false;if(du==='1'&&i.min>1)return false;if(du==='5'&&(i.min<=1||i.min>5))return false;if(du==='9'&&i.min<=5)return false}
-    const d=i.inicio.slice(0,10);
-    if(d1&&d<d1)return false;if(d2&&d>d2)return false;
-    if(!faixa(i.inicio.slice(11,16),h1,h2))return false;if(!faixa(i.fim.slice(11,16),f1,f2))return false;
-    return true}).sort((a,b)=>b.fim.localeCompare(a.fim));
+const DURS=['Muito rápido','Até 1 min','1 a 5 min','5 a 15 min','Mais de 15 min'];
+const COL={
+ data:{t:'Data',v:i=>i.inicio.slice(0,10),r:x=>dtBR(x),o:(a,b)=>b.localeCompare(a)},
+ ini:{t:'Início (hora)',v:i=>i.inicio.slice(11,13),r:x=>x+'h',o:(a,b)=>a.localeCompare(b)},
+ fim:{t:'Fim (hora)',v:i=>i.fim.slice(11,13),r:x=>x+'h',o:(a,b)=>a.localeCompare(b)},
+ dur:{t:'Duração',v:i=>{const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3)return DURS[0];return i.min<=1?DURS[1]:i.min<=5?DURS[2]:i.min<=15?DURS[3]:DURS[4]},r:x=>x,o:(a,b)=>DURS.indexOf(a)-DURS.indexOf(b)},
+ ck:{t:'Checklist',v:i=>nomeCk(i.parte),r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
+ quem:{t:'Bombeiro',v:i=>i.quem||'(sem nome)',r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
+ turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
+ st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
+const SEL={};
+function passa(i,exceto){for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
+function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
+const pop=document.getElementById('pop');let popCol=null;
+function fechaPop(){pop.hidden=true;popCol=null}
+function abrePop(btn){
+  const k=btn.dataset.col,c=COL[k];if(popCol===k){fechaPop();return}popCol=k;
+  const cont={};D.inspecoes.filter(i=>passa(i,k)).forEach(i=>{const v=c.v(i);cont[v]=(cont[v]||0)+1});
+  const vals=Object.keys(cont).sort(c.o);const sel=SEL[k]?new Set(SEL[k]):new Set(vals);
+  pop.replaceChildren();pop.append(el('div','pt','Filtrar: '+c.t));
+  const pl=el('div','pl');
+  const lt=el('label','tudo');const ct=el('input');ct.type='checkbox';lt.append(ct,document.createTextNode('Selecionar tudo'));pl.append(lt);
+  const cbs=vals.map(v=>{const l=el('label');const cb=el('input');cb.type='checkbox';cb.checked=sel.has(v);cb.onchange=()=>{cb.checked?sel.add(v):sel.delete(v);sync()};l.append(cb,document.createTextNode(c.r(v)),el('small',null,cont[v]));pl.append(l);return cb});
+  const sync=()=>{ct.checked=sel.size===vals.length;ct.indeterminate=sel.size>0&&sel.size<vals.length};
+  ct.onchange=()=>{vals.forEach((v,j)=>{ct.checked?sel.add(v):sel.delete(v);cbs[j].checked=ct.checked});sync()};sync();
+  const pb=el('div','pb');const bl=el('button',null,'Limpar');bl.type='button';const bo=el('button','ok','Aplicar');bo.type='button';
+  bl.onclick=()=>{delete SEL[k];fechaPop();render()};
+  bo.onclick=()=>{if(sel.size===vals.length)delete SEL[k];else SEL[k]=new Set(sel);fechaPop();render()};
+  pb.append(bl,bo);pop.append(pl,pb);pop.hidden=false;
+  const r=btn.getBoundingClientRect();pop.style.top=Math.min(r.bottom+4,innerHeight-pop.offsetHeight-8)+'px';pop.style.left=Math.max(8,Math.min(r.left,innerWidth-258))+'px';
+  (cbs[0]||bo).focus();
 }
+document.querySelectorAll('.fb').forEach(b=>b.onclick=e=>{e.stopPropagation();abrePop(b)});
+pop.onclick=e=>e.stopPropagation();
+document.addEventListener('click',fechaPop);document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaPop()});
+addEventListener('scroll',()=>{if(!pop.hidden)fechaPop()},{passive:true});
+function itens(i){const td=el('td','it');
+  if(!i.n_itens){const lac=(i.cab||'').match(/Lacre[^|]*/);td.textContent=lac?'Lacre':'—';td.title=lac?lac[0].trim()+' (conferido pelo lacre, sem item a item)':'Sem contagem de itens';return td}
+  const ok=Math.max(0,i.n_itens-i.probs.length);td.append(el('b',null,i.n_itens),document.createTextNode('/'+ok));td.title=i.n_itens+' itens verificados, '+ok+' OK'+(i.probs.length?', '+i.probs.length+' com problema':'');return td}
 function render(){
   const L=filtra();
+  document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
   const r=document.getElementById('res');r.replaceChildren();
   [['',L.length,'inspeções'],['v',c.VERDE,'operacionais'],['a',c.AMARELO,'com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,t])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,t));r.append(d)});
@@ -243,13 +274,13 @@ function render(){
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
   L.forEach((i,k)=>{
     const key=i.id+i.parte,tr=el('tr','l');
-    const st=el('td');st.append(el('span','luz '+i.status,NOMES[i.status]));
+    const st=el('td');const bo=el('span','bola '+i.status);bo.title=NOMES[i.status];bo.setAttribute('role','img');bo.setAttribute('aria-label',NOMES[i.status]);st.append(bo);
     const du=el('td','n',dur(i.min));const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3)du.append(el('span','rap','Muito rápido'));
     const ob=el('td','obs');const temDet=i.status!=='VERDE'&&i.probs.length;
     ob.textContent=i.status!=='VERDE'?(i.motivo||(i.probs.length?i.probs.length+' item(ns) com problema':'')):'';
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
     const fo=el('td');fo.append(foto(i.foto));
-    tr.append(el('td','d',dtBR(i.inicio)),el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)),el('td','d',i.num||''),el('td',null,i.quem),el('td','d',i.turno||''),st,ob,fo);
+    tr.append(el('td','d',dtBR(i.inicio)),el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+(i.num?' '+i.num:'')),itens(i),el('td',null,i.quem),el('td','d',i.turno||''),st,ob,fo);
     if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
     tb.append(tr);
     if(temDet&&abertos.has(key)){
@@ -258,17 +289,9 @@ function render(){
       td.append(ul);x.append(td);tb.append(x)}
   });
 }
-const $=id=>document.getElementById(id);
-const fEq=$('fEq'),fSt=$('fSt'),fD1=$('fD1'),fD2=$('fD2'),fH1=$('fH1'),fH2=$('fH2'),fF1=$('fF1'),fF2=$('fF2'),fQ=$('fQ'),fNu=$('fNu'),fTu=$('fTu'),fDu=$('fDu');
-const FS=[fEq,fSt,fD1,fD2,fH1,fH2,fF1,fF2,fQ,fNu,fTu,fDu];
-FS.forEach(e=>{e.addEventListener('input',()=>{e.classList.toggle('ativo',!!e.value);render()});e.addEventListener('click',ev=>ev.stopPropagation())});
-document.getElementById('limpa').onclick=()=>{FS.forEach(e=>{e.value='';e.classList.remove('ativo')});render()};
+document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];render()};
 Promise.all([fetch('dados.json',{cache:'no-store'}).then(r=>r.json()),fetch('fotos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,f])=>{
   D=d;F=f;document.getElementById('ger').textContent='Atualizado em '+D.gerado;
-  D.checklists.forEach(c=>{const o=el('option',null,c.nome);o.value=c.id;fEq.append(o)});
-  [...new Set(D.inspecoes.map(i=>i.quem).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fQ.append(o)});
-  [...new Set(D.inspecoes.map(i=>i.num).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fNu.append(o)});
-  [...new Set(D.inspecoes.map(i=>i.turno).filter(Boolean))].sort().forEach(n=>{const o=el('option',null,n);o.value=n;fTu.append(o)});
   render();
 }).catch(()=>{document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'});
 }
