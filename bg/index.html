@@ -160,6 +160,10 @@ th.c{text-align:center}
 .painel .falta b{color:var(--ve)}.painel .v b{color:var(--ok)}.painel .a b{color:var(--am)}.painel .r b{color:var(--ve)}
 .barra{height:6px;border-radius:9px;background:#E9EEF3;margin-top:6px;overflow:hidden}.barra i{display:block;height:100%;background:#E8590C}
 @media(max-width:980px){.painel{grid-template-columns:1fr}}
+.atualiza{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#E8590C;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.atualiza:hover{background:#C94B08}.atualiza:disabled{opacity:.75;cursor:wait}
+.atualiza svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.atualiza.gira svg{animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body class="travado">
@@ -184,14 +188,14 @@ const r=(x,y)=>(x>>>y)|(x<<(32-y)),w=new Uint32Array(64);
 for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0}
 let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
 H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])>>>0)}return H.map(v=>v.toString(16).padStart(8,'0')).join('')};
-const ok=()=>{document.getElementById('trava').remove();document.body.classList.remove('travado')};
-let lib=false;try{lib=sessionStorage.getItem('snier-bg')==='1'}catch(e){}
+const ok=()=>{document.getElementById('trava').remove();document.body.classList.remove('travado');window.dispatchEvent(new Event('snier-login'))};
+let lib=false;try{lib=sessionStorage.getItem('snier-bg')==='1'&&!!sessionStorage.getItem('snier-bg-k');window.SNIER_K=sessionStorage.getItem('snier-bg-k')}catch(e){}
 if(lib){ok()}else{document.body.classList.add('travado');setTimeout(()=>document.getElementById('lu').focus(),50)}
 document.getElementById('fl').addEventListener('submit',async e=>{
   e.preventDefault();
   const t=document.getElementById('lu').value.trim().toLowerCase()+':'+document.getElementById('ls').value;
   const hx=await sha(t);
-  if(hx===H){try{sessionStorage.setItem('snier-bg','1')}catch(e){}ok()}else{document.getElementById('le').textContent='Usuário ou senha incorretos.'}
+  if(hx===H){const k=await sha('snier-ponte|'+t);window.SNIER_K=k;try{sessionStorage.setItem('snier-bg','1');sessionStorage.setItem('snier-bg-k',k)}catch(e){}ok()}else{document.getElementById('le').textContent='Usuário ou senha incorretos.'}
 });
 }
 </script>
@@ -200,7 +204,7 @@ document.getElementById('fl').addEventListener('submit',async e=>{
   <div class="topo-cab"><a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon class="destaque" style="--dx:5.0px;--dy:8.7px" points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><b>SNIER</b></a><span class="nome-cab">Sistema Nacional Integrado de Emergência e Resgate</span></div>
   <nav class="faixa-menu" aria-label="Páginas do SNIER"><ul><li><a href="/"><svg class="num" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="padding:3px;box-sizing:border-box"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Início</a></li><li><span class="off" aria-disabled="true" title="Em breve">Interrogatório pré-despacho</span></li><li><span class="off" aria-disabled="true" title="Em breve">Instruções pós-despacho</span></li><li><a href="/recursos-materiais/" class="atual" aria-current="page">Gestão de Recursos Materiais</a></li><li><span class="off" aria-disabled="true" title="Em breve">Gestão dos Times de Resgate</span></li><li><span class="off" aria-disabled="true" title="Em breve">Protocolo Nacional (NBER)</span></li><li><span class="off" aria-disabled="true" title="Em breve">Avaliações</span></li></ul></nav>
 </header>
-<div class="faixa"><b>Gestão de Recursos Materiais · Brasil Gestão</b><span>Shopping Vila Velha · <span id="ger"></span></span><a href="/recursos-materiais/">← Clientes</a></div>
+<div class="faixa"><b>Gestão de Recursos Materiais · Brasil Gestão</b><span>Shopping Vila Velha · <span id="ger"></span></span><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><a href="/recursos-materiais/">← Clientes</a></div>
 <main>
   <div class="painel" id="painel"></div>
   <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
@@ -325,10 +329,21 @@ function render(){
   });
 }
 document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];render()};
-Promise.all([fetch('dados.json',{cache:'no-store'}).then(r=>r.json()),fetch('fotos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,f])=>{
-  D=d;F=f;document.getElementById('ger').textContent='Atualizado em '+D.gerado;
-  painel();render();
-}).catch(()=>{document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'});
+const PONTE='';  // endereço da ponte (Google Apps Script) da Brasil Gestão
+const btA=document.getElementById('atualiza'),ger=document.getElementById('ger');
+let carregando=false;
+async function carregar(novo){
+  if(carregando)return;carregando=true;btA.disabled=true;btA.classList.add('gira');ger.textContent='Atualizando…';
+  try{
+    let d;
+    if(PONTE&&window.SNIER_K){const r=await fetch(PONTE+'?k='+encodeURIComponent(window.SNIER_K)+(novo?'&novo=1&t='+Date.now():''));d=await r.json();if(d.erro)throw new Error(d.erro)}
+    else{d=await fetch('dados.json',{cache:'no-store'}).then(r=>r.json())}
+    D=d;ger.textContent='Atualizado em '+D.gerado;painel();render();
+  }catch(err){ger.textContent='Não foi possível atualizar agora. Tente de novo.';if(!D)document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'}
+  finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
+}
+btA.onclick=()=>carregar(true);
+if(document.getElementById('trava'))addEventListener('snier-login',()=>carregar(false),{once:true});else carregar(false);
 }
 </script>
 <footer class="rod">
