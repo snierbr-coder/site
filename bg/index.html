@@ -103,7 +103,7 @@ body.travado main{visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){.mini .destaque{animation:none}.faixa-menu a,.faixa-menu span.off{transition:none}}
 
-.faixa{background:var(--cli,#1F273F);color:#fff;padding:6px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-bottom:3px solid var(--cli-dest,#FCE61A)}
+.faixa{position:sticky;top:var(--cab,0px);z-index:35;background:var(--cli,#1F273F);color:#fff;padding:6px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-bottom:3px solid var(--cli-dest,#FCE61A)}
 .faixa .logo-cli{height:30px;width:auto;display:block}
 .faixa b{font:700 16px "Space Grotesk",sans-serif}.faixa span{color:#D9DEE8;font-size:13px}
 .faixa a{margin-left:auto;color:#D5DEE8;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px}
@@ -254,7 +254,7 @@ const COL={
 const SEL={};
 function passa(i,exceto){for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
-const ajTopo=()=>{const c=document.querySelector('.cab');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);document.documentElement.style.setProperty('--topo',(fixo?c.offsetHeight:0)+'px')};ajTopo();addEventListener('resize',ajTopo);
+const ajTopo=()=>{const c=document.querySelector('.cab'),f=document.querySelector('.faixa');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);const hc=fixo?c.offsetHeight:0;document.documentElement.style.setProperty('--cab',hc+'px');document.documentElement.style.setProperty('--topo',(hc+(f?f.offsetHeight:0))+'px')};ajTopo();addEventListener('resize',ajTopo);
 const pop=document.getElementById('pop');let popCol=null;
 function fechaPop(){pop.hidden=true;popCol=null}
 function abrePop(btn){
