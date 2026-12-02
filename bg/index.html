@@ -329,15 +329,15 @@ function render(){
   });
 }
 document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];render()};
-const PONTE='';  // endereço da ponte (Google Apps Script) da Brasil Gestão
+const PONTE='https://script.google.com/macros/s/AKfycbyt17sYsNpXWBITopdyk9uukS8vNadcOrPCfcnTKf5YHhyfl8UB8lvDdk_457AcjgkeTw/exec';  // endereço da ponte (Google Apps Script) da Brasil Gestão
 const btA=document.getElementById('atualiza'),ger=document.getElementById('ger');
 let carregando=false;
 async function carregar(novo){
-  if(carregando)return;carregando=true;btA.disabled=true;btA.classList.add('gira');ger.textContent='Atualizando…';
+  if(carregando)return;carregando=true;btA.disabled=true;btA.classList.add('gira');ger.textContent='Buscando os dados mais novos…';
   try{
     let d;
-    if(PONTE&&window.SNIER_K){const r=await fetch(PONTE+'?k='+encodeURIComponent(window.SNIER_K)+(novo?'&novo=1&t='+Date.now():''));d=await r.json();if(d.erro)throw new Error(d.erro)}
-    else{d=await fetch('dados.json',{cache:'no-store'}).then(r=>r.json())}
+    if(!window.SNIER_K)throw new Error('sem login');
+    const r=await fetch(PONTE+'?k='+encodeURIComponent(window.SNIER_K)+(novo?'&novo=1&t='+Date.now():''));d=await r.json();if(d.erro)throw new Error(d.erro);
     D=d;ger.textContent='Atualizado em '+D.gerado;painel();render();
   }catch(err){ger.textContent='Não foi possível atualizar agora. Tente de novo.';if(!D)document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'}
   finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
