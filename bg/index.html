@@ -151,6 +151,15 @@ td.it{white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help}td.it b{f
 td.du{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.du.rapido{color:#E03131;font-weight:700;cursor:help}
 th.c{text-align:center}
+.painel{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px;margin-bottom:16px}
+.painel section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.painel h2{margin:0 0 8px;font:700 13px/1.2 Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.painel .lin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.painel .lin div{min-width:0}.painel b{display:block;font:700 22px/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.painel span{display:block;font-size:12px;color:var(--mut)}.painel .t{font-size:12.5px;font-weight:600;color:var(--ink);margin-top:8px}
+.painel .falta b{color:var(--ve)}.painel .v b{color:var(--ok)}.painel .a b{color:var(--am)}.painel .r b{color:var(--ve)}
+.barra{height:6px;border-radius:9px;background:#E9EEF3;margin-top:6px;overflow:hidden}.barra i{display:block;height:100%;background:#E8590C}
+@media(max-width:980px){.painel{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="travado">
@@ -193,7 +202,7 @@ document.getElementById('fl').addEventListener('submit',async e=>{
 </header>
 <div class="faixa"><b>Gestão de Recursos Materiais · Brasil Gestão</b><span>Shopping Vila Velha · <span id="ger"></span></span><a href="/recursos-materiais/">← Clientes</a></div>
 <main>
-  <div class="res" id="res"></div>
+  <div class="painel" id="painel"></div>
   <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><span class="cont" id="cont"></span></div>
   <div class="tw"><table>
     <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Início</th><th>Fim</th><th class="c"><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
@@ -205,7 +214,7 @@ document.getElementById('fl').addEventListener('submit',async e=>{
 <div id="lb" role="dialog" aria-label="Foto ampliada"><button type="button" id="lbg">↻ Girar</button><button type="button" id="lbx">Fechar ✕</button><img id="lbi" alt="Foto da inspeção"></div>
 <script>
 {
-const NOMES={VERDE:'Operacional',AMARELO:'Com alteração',VERMELHO:'Não operacional'};
+const NOMES={VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional'};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const dtBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const dur=m=>{const s=Math.round(m*60);return s<60?s+' s':Math.floor(s/60)+'min '+String(s%60).padStart(2,'0')+'s'};
@@ -236,7 +245,7 @@ const COL={
  ck:{t:'Checklist',v:i=>nomeCk(i.parte),r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
  quem:{t:'Bombeiro',v:i=>i.quem||'(sem nome)',r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
  turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
- st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
+ st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
 function passa(i,exceto){for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
@@ -266,12 +275,34 @@ addEventListener('scroll',()=>{if(!pop.hidden)fechaPop()},{passive:true});
 function itens(i){const td=el('td','it');
   if(!i.n_itens){const lac=(i.cab||'').match(/Lacre[^|]*/);td.textContent=lac?'Lacre':'—';td.title=lac?lac[0].trim()+' (conferido pelo lacre, sem item a item)':'Sem contagem de itens';return td}
   const ok=Math.max(0,i.n_itens-i.probs.length);td.append(el('b',null,i.n_itens),document.createTextNode('/'+ok));td.title=i.n_itens+' itens verificados, '+ok+' OK'+(i.probs.length?', '+i.probs.length+' com problema':'');return td}
+// Plano de inspeção do cliente (planilha Mestre: abas Turnos, Checklists e Itens)
+const PLANO={porBombeiro:['BUNKER','RADIO'],
+ itens:{BOLSA_AZUL:52,BOLSA_VERMELHA:11,ARMARIO:30,AMB_VEICULO:35,AMB_BAU:34,BUNKER:26,KIT_CRISE:59,KIT_START:23,KIT_BUSCA:5,MACA_SKED:10,KIT_CARROS:4,BUNKER_EXTRA:23,KIT_ALTURA:4,RADIO:8},
+ turnos:{T07:{bombeiros:3,ck:'BOLSA_AZUL,BOLSA_VERMELHA,AMB_VEICULO,AMB_BAU,BUNKER,RADIO,KIT_CRISE,KIT_START,KIT_BUSCA,MACA_SKED,KIT_CARROS,BUNKER_EXTRA,KIT_ALTURA'},T10:{bombeiros:2,ck:'ARMARIO,BUNKER,RADIO'},T19:{bombeiros:3,ck:'todos'}}};
+const fmt=n=>n.toLocaleString('pt-BR');
+function porDia(){let c=0,it=0;for(const t of Object.values(PLANO.turnos)){const L=t.ck==='todos'?Object.keys(PLANO.itens):t.ck.split(',');L.forEach(k=>{const q=PLANO.porBombeiro.includes(k)?t.bombeiros:1;c+=q;it+=q*PLANO.itens[k]})}return{c,it}}
+function painel(){
+  const p=document.getElementById('painel');p.replaceChildren();const dia=porDia();
+  const hoje=new Date(),MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const meses=[new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),1)];
+  meses.forEach(m=>{const ym=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');const dias=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===ym);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+    const sec=el('section');sec.append(el('h2',null,MES[m.getMonth()]+' de '+m.getFullYear()+(m.getMonth()===hoje.getMonth()?' (até agora)':'')));
+    [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
+      sec.append(el('div','t',t));const l=el('div','lin');
+      [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
+      const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br)});
+    p.append(sec)});
+  const ult={};[...D.inspecoes].sort((a,b)=>a.fim.localeCompare(b.fim)).forEach(i=>{ult[i.parte+'|'+(i.num||'')]=i});
+  const U=Object.values(ult),c={VERDE:0,AMARELO:0,VERMELHO:0};U.forEach(i=>c[i.status]++);
+  const sec=el('section');sec.append(el('h2',null,'Situação hoje · '+U.length+' equipamentos'));
+  const l=el('div','lin');[['v',c.VERDE,'operacionais'],['a',c.AMARELO,'operacionais com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,x));l.append(d)});
+  const np=U.reduce((a,i)=>a+i.probs.length,0);sec.append(l,el('div','t',np+' itens com problema na última inspeção de cada equipamento'));p.append(sec);
+}
 function render(){
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
-  const r=document.getElementById('res');r.replaceChildren();
-  [['',L.length,'inspeções'],['v',c.VERDE,'operacionais'],['a',c.AMARELO,'com alteração'],['r',c.VERMELHO,'não operacionais']].forEach(([k,n,t])=>{const d=el('div',k);d.append(el('b',null,n),el('span',null,t));r.append(d)});
   document.getElementById('cont').textContent=L.length+' de '+D.inspecoes.length+' inspeções';
   const tb=document.getElementById('tb');tb.replaceChildren();
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
@@ -295,7 +326,7 @@ function render(){
 document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];render()};
 Promise.all([fetch('dados.json',{cache:'no-store'}).then(r=>r.json()),fetch('fotos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,f])=>{
   D=d;F=f;document.getElementById('ger').textContent='Atualizado em '+D.gerado;
-  render();
+  painel();render();
 }).catch(()=>{document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'});
 }
 </script>
