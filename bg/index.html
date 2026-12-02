@@ -190,6 +190,7 @@ th.c{text-align:center}
 .jtopo button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:18px}.jtopo button:hover,.jtopo button:focus-visible{background:rgba(255,255,255,.15)}
 .jcaixa .painel{padding:16px 18px;margin:0}.jcaixa .sit{display:block}.jcaixa .sit .lin{margin:0 0 12px}.jcaixa .painel b{font-size:30px}.jcaixa .painel section{border:0;padding:4px}
 .abas .geral{position:sticky;left:0;z-index:1;box-shadow:6px 0 8px -6px rgba(0,0,0,.25)}
+tr.resumo .total b{font-size:30px;margin-top:4px}
 </style>
 </head>
 <body class="travado">
@@ -329,12 +330,8 @@ function abas(){
 }
 function resumoMes(){
   const p=document.getElementById('mesres');p.replaceChildren();const dia=porDia();
-  if(MES==='geral'){const ini=new Date(INICIO_PLANO[0],INICIO_PLANO[1],1),h=new Date();const dias=Math.floor((new Date(h.getFullYear(),h.getMonth(),h.getDate())-ini)/864e5)+1;
-    const L=D.inspecoes;const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
-    [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
-      const sec=el('section');sec.append(el('h2',null,t+' · desde 01/11/2026 até hoje'));const l=el('div','lin');
-      [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
-      const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br);p.append(sec)});
+  if(MES==='geral'){const L=D.inspecoes;const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+    [['Checklists realizados',feitos],['Itens inspecionados',itens]].forEach(([t,n])=>{const sec=el('section');sec.append(el('h2',null,t+' · desde o primeiro dia'));const d=el('div','total');d.append(el('b',null,fmt(n)));sec.append(d);p.append(sec)});
     return}
   const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
   const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
