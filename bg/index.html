@@ -279,7 +279,7 @@ const COL={
  turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
  st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
-function passa(i,exceto){if(MES!=='geral'&&i.inicio.slice(0,7)!==MES)return false;for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
+function passa(i,exceto){if(MES!=='geral'&&dataRef(i).slice(0,7)!==MES)return false;for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
 const ajTopo=()=>{const c=document.querySelector('.cab'),f=document.querySelector('.faixa');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);const hc=fixo?c.offsetHeight:0;document.documentElement.style.setProperty('--cab',hc+'px');document.documentElement.style.setProperty('--topo',(hc+(f?f.offsetHeight:0))+'px');const bf=document.querySelector('.barra-f');document.documentElement.style.setProperty('--barra',(bf?bf.offsetHeight+6:0)+'px')};ajTopo();addEventListener('resize',ajTopo);
 const pop=document.getElementById('pop');let popCol=null;
@@ -309,11 +309,19 @@ function itens(i){const td=el('td','it');
   if(!i.n_itens){const lac=(i.cab||'').match(/Lacre[^|]*/);td.textContent=lac?'Lacre':'—';td.title=lac?lac[0].trim()+' (conferido pelo lacre, sem item a item)':'Sem contagem de itens';return td}
   const ok=Math.max(0,i.n_itens-i.probs.length);td.append(el('b',null,i.n_itens),document.createTextNode('/'+ok));td.title=i.n_itens+' itens verificados, '+ok+' OK'+(i.probs.length?', '+i.probs.length+' com problema':'');return td}
 // Plano de inspeção do cliente (planilha Mestre: abas Turnos, Checklists e Itens)
-const PLANO={porBombeiro:['BUNKER','RADIO'],
- itens:{BOLSA_AZUL:52,BOLSA_VERMELHA:11,ARMARIO:30,AMB_VEICULO:35,AMB_BAU:34,BUNKER:26,KIT_CRISE:59,KIT_START:23,KIT_BUSCA:5,MACA_SKED:10,KIT_CARROS:4,BUNKER_EXTRA:23,KIT_ALTURA:4,RADIO:8},
- turnos:{T07:{bombeiros:3,ck:'ARMARIO,BOLSA_AZUL,BOLSA_VERMELHA,AMB_VEICULO,AMB_BAU,BUNKER,RADIO,KIT_CRISE,KIT_START,KIT_BUSCA,MACA_SKED,KIT_CARROS,BUNKER_EXTRA,KIT_ALTURA'},T10:{bombeiros:2,ck:'ARMARIO,BUNKER,RADIO'},T19:{bombeiros:3,ck:'todos'}}};
+// Plano de inspeção da BG, contado por PARTE (Bunker e Proteção Respiratória contam separados),
+// igual aos relatórios do app. Itens = itens ativos de cada parte na planilha Mestre.
+const ITENS={BOLSA_AZUL:52,BOLSA_VERMELHA:11,ARMARIO:30,AMB_VEICULO:35,AMB_BAU:34,KIT_CRISE:59,KIT_START:23,KIT_BUSCA:5,MACA_SKED:10,KIT_CARROS:4,BUNKER_EXTRA:3,PROT_RESP_EXTRA:11,KIT_ALTURA:4,BUNKER:6,PROT_RESP:11,RADIO:8};
+const EQUIP=['BOLSA_AZUL','BOLSA_VERMELHA','ARMARIO','AMB_VEICULO','AMB_BAU','KIT_CRISE','KIT_START','KIT_BUSCA','MACA_SKED','KIT_CARROS','BUNKER_EXTRA','PROT_RESP_EXTRA','KIT_ALTURA'];
+// Desde 02/12/2026: os 3 turnos fazem todos (T07 3 bombeiros, T10 2, T19 3 + os 5 rádios à noite) = 65 por dia.
+// Antes: T07 sem o Armário; T10 só Armário, Bunker e Rádio; T19 todos = 52 por dia.
+const TURNOS_NOVO=[{eq:EQUIP,b:3,r:3},{eq:EQUIP,b:2,r:2},{eq:EQUIP,b:3,r:5}];
+const TURNOS_ANT=[{eq:EQUIP.filter(k=>k!=='ARMARIO'),b:3,r:3},{eq:['ARMARIO'],b:2,r:2},{eq:EQUIP,b:3,r:5}];
 const fmt=n=>n.toLocaleString('pt-BR');
-function porDia(){let c=0,it=0;for(const t of Object.values(PLANO.turnos)){const L=t.ck==='todos'?Object.keys(PLANO.itens):t.ck.split(',');L.forEach(k=>{const q=PLANO.porBombeiro.includes(k)?t.bombeiros:1;c+=q;it+=q*PLANO.itens[k]})}return{c,it}}
+function planoDia(ymd){let c=0,it=0;(ymd>='2026-12-02'?TURNOS_NOVO:TURNOS_ANT).forEach(t=>{c+=t.eq.length+2*t.b+t.r;it+=t.eq.reduce((a,k)=>a+ITENS[k],0)+t.b*(ITENS.BUNKER+ITENS.PROT_RESP)+t.r*ITENS.RADIO});return{c,it}}
+function planoMes(y,mm){const n=new Date(y,mm,0).getDate();let c=0,it=0;for(let d=1;d<=n;d++){const p=planoDia(y+'-'+String(mm).padStart(2,'0')+'-'+String(d).padStart(2,'0'));c+=p.c;it+=p.it}return{c,it}}
+// Data do plantão: o T19 depois da meia-noite conta no dia em que o plantão começou.
+function dataRef(i){if(i.turno==='T19'&&i.inicio.slice(11,13)<'07'){const d=new Date(i.inicio.slice(0,10)+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return i.inicio.slice(0,10)}
 const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const INICIO_PLANO=[2026,10]; // novembro de 2026 (mês 0 = janeiro)
 const ymDe=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -329,14 +337,14 @@ function abas(){
   
 }
 function resumoMes(){
-  const p=document.getElementById('mesres');p.replaceChildren();const dia=porDia();
-  if(MES==='geral'){const L=D.inspecoes;const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+  const p=document.getElementById('mesres');p.replaceChildren();
+  if(MES==='geral'){const L=D.inspecoes;const feitos=L.length,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
     [['Checklists realizados',feitos],['Itens inspecionados',itens]].forEach(([t,n])=>{const sec=el('section');sec.append(el('h2',null,t+' · desde o primeiro dia'));const d=el('div','total');d.append(el('b',null,fmt(n)));sec.append(d);p.append(sec)});
     return}
   const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
-  const L=D.inspecoes.filter(i=>i.inicio.slice(0,7)===MES);const feitos=new Set(L.map(i=>i.id)).size,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
+  const L=D.inspecoes.filter(i=>dataRef(i).slice(0,7)===MES);const feitos=L.length,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);const pm=planoMes(y,mm);
   const sufixo=MES===hoje?' (até agora)':MES>hoje?' (ainda não começou)':'';
-  [['Checklists',dia.c*dias,feitos],['Itens',dia.it*dias,itens]].forEach(([t,prev,fe])=>{
+  [['Checklists',pm.c,feitos],['Itens',pm.it,itens]].forEach(([t,prev,fe])=>{
     const sec=el('section');sec.append(el('h2',null,t+' · '+NOMES_MES[mm-1]+' de '+y+sufixo));const l=el('div','lin');
     [['',prev,'previstos'],['',fe,'realizados'],['falta',Math.max(0,prev-fe),'faltam']].forEach(([k,n,x])=>{const d=el('div',k);d.append(el('b',null,fmt(n)),el('span',null,x));l.append(d)});
     const br=el('div','barra');const bi=el('i');bi.style.width=Math.min(100,prev?fe/prev*100:0)+'%';br.append(bi);br.title=(prev?Math.round(fe/prev*100):0)+'% realizado';sec.append(l,br);p.append(sec)});
