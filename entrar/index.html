@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SNIER · Entrar</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#F2F5F8;color:#0F2A44;font:16px/1.55 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+
+.cab{position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cab .topo-cab{background:#0F2A44;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:6px max(3vw,16px)}
+.marca-cab{justify-self:start;display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.marca-cab .mini{width:clamp(44px,4.2vw,60px);height:clamp(44px,4.2vw,60px);flex:none;overflow:visible}
+.marca-cab b{display:block;font:700 clamp(24px,2.4vw,36px)/1 "Space Grotesk",sans-serif;letter-spacing:2px}
+.nome-cab{grid-column:2;text-align:center;font:600 clamp(13px,1.45vw,22px)/1.25 Inter,sans-serif;letter-spacing:.5px;color:#DCE6F0}
+.mini .destaque{transform:translate(var(--dx),var(--dy));filter:drop-shadow(0 0 5px #FFB27A) drop-shadow(0 0 12px #E8590C);animation:aura 2.4s ease-in-out infinite}
+@keyframes aura{50%{filter:drop-shadow(0 0 2px #FFB27A) drop-shadow(0 0 6px #E8590C)}}
+.faixa-menu{background:linear-gradient(90deg,#123A63 0%,#1D5A92 50%,#123A63 100%);border-top:1px solid rgba(255,255,255,.08)}
+.faixa-menu ul{list-style:none;margin:0 auto;padding:1px max(1.5vw,10px);display:flex;flex-wrap:nowrap;justify-content:safe center;gap:0;max-width:1600px;overflow-x:auto;scrollbar-width:none}
+.faixa-menu ul::-webkit-scrollbar{display:none}
+.faixa-menu li{flex:0 0 auto;display:flex}
+.faixa-menu a,.faixa-menu span.off{position:relative;display:flex;align-items:center;gap:6px;min-height:30px;padding:0 .62em;font:600 clamp(10px,calc((100vw - 80px) / 94),15px)/1 Inter,system-ui,sans-serif;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;transition:transform .15s ease,background .15s ease}
+.faixa-menu a{color:#fff}
+.faixa-menu a:hover,.faixa-menu a:focus-visible,.faixa-menu span.off:hover{transform:scale(1.18);z-index:2;background:#1F4E7E;box-shadow:0 4px 14px rgba(0,0,0,.35);border-radius:6px;outline:none}
+.faixa-menu a.atual{border-bottom-color:#E8590C;background:rgba(255,255,255,.08)}
+.faixa-menu span.off{color:rgba(255,255,255,.62);cursor:default}
+.faixa-menu span.off:hover{color:#fff}
+.faixa-menu .num{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.15)}
+.faixa-menu a[href="/"].atual .num{background:#E8590C}
+@media(max-width:720px){
+ .cab .topo-cab{grid-template-columns:auto 1fr;gap:12px}
+ .nome-cab{text-align:left;font-size:12px}
+ .faixa-menu ul{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.mini .destaque{animation:none}.faixa-menu a,.faixa-menu span.off{transition:none}}
+
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:clamp(28px,6vh,64px) 16px}
+.caixa{background:#fff;border:1px solid #DCE3EA;border-radius:14px;box-shadow:0 10px 30px rgba(15,42,68,.08);width:min(420px,100%);padding:28px 26px}
+.caixa h1{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:0 0 6px}
+.caixa p.sub{margin:0 0 20px;color:#4B5B6E;font-size:14.5px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 14px}
+input{display:block;width:100%;margin-top:6px;font:16px Inter,sans-serif;min-height:46px;padding:10px 12px;border:1px solid #C9D3DD;border-radius:9px;color:#0F2A44;background:#fff}
+input:focus{outline:3px solid rgba(232,89,12,.35);border-color:#E8590C}
+button.prim{width:100%;min-height:48px;border:0;border-radius:10px;background:#E8590C;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;margin-top:4px}
+button.prim:disabled{opacity:.6;cursor:wait}
+button.link{all:unset;cursor:pointer;color:#1D5A92;font-weight:600;font-size:14px;text-decoration:underline;display:inline-block;margin-top:14px;padding:6px 0}
+.msg{min-height:1.4em;font-size:14px;margin:10px 0 0}.msg.erro{color:#C92A2A}.msg.ok{color:#2B8A3E}
+.regras{list-style:none;padding:0;margin:-4px 0 14px;font-size:13.5px}
+.regras li{display:flex;gap:8px;align-items:center;color:#7A8896;margin:3px 0}.regras li::before{content:"○";font-weight:700}
+.regras li.ok{color:#2B8A3E}.regras li.ok::before{content:"✓"}
+[hidden]{display:none!important}
+
+footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding:0;color:#C9D6E3;background:linear-gradient(180deg,#0F2A44,#0A1E33);font:400 14px/1.55 Inter,system-ui,sans-serif}
+.rod .rod-in{max-width:1280px;margin:0 auto;padding:40px max(3vw,16px) 28px;display:grid;grid-template-columns:1.2fr .9fr .9fr 1.6fr;gap:32px}
+.rod h3{margin:0 0 12px;font:700 13px/1.2 Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#fff}
+.rod p{margin:0 0 10px}
+.rod a{color:#fff;text-decoration:none}
+.rod a:hover,.rod a:focus-visible{color:#FFB27A;text-decoration:underline}
+.rod ul{list-style:none;margin:0;padding:0}.rod li{margin:0 0 8px}
+.rod li.off{color:#7F95AB}
+.rod .marca{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rod .marca b{font:700 28px/1 "Space Grotesk",sans-serif;letter-spacing:2px;color:#fff}
+.rod .contato a{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.rod .contato svg{width:22px;height:22px;flex:none}
+.rod .mapa{width:100%;height:190px;border:0;border-radius:10px;display:block;margin-top:10px;background:#183858}
+.rod .base{border-top:1px solid rgba(255,255,255,.1);text-align:center;padding:16px;font-size:12.5px;color:#8FA4BA}
+.rod .base span{display:block;margin-top:4px;font-style:italic}
+@media(max-width:980px){.rod .rod-in{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.rod .rod-in{grid-template-columns:1fr;gap:26px}}
+
+</style>
+</head>
+<body>
+<header class="cab">
+  <div class="topo-cab"><a class="marca-cab" href="/" aria-label="SNIER, página inicial"><svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><b>SNIER</b></a><span class="nome-cab">Sistema Nacional Integrado de Emergência e Resgate</span></div>
+  <nav class="faixa-menu" aria-label="Páginas do SNIER"><ul><li><a href="/"><svg class="num" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="padding:3px;box-sizing:border-box"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Início</a></li><li><span class="off" aria-disabled="true" title="Em breve">Interrogatório pré-despacho</span></li><li><span class="off" aria-disabled="true" title="Em breve">Instruções pós-despacho</span></li><li><a href="/recursos-materiais/">Gestão de Recursos Materiais</a></li><li><span class="off" aria-disabled="true" title="Em breve">Gestão dos Times de Resgate</span></li><li><span class="off" aria-disabled="true" title="Em breve">Protocolo Nacional (NBER)</span></li><li><span class="off" aria-disabled="true" title="Em breve">Avaliações</span></li></ul></nav>
+</header>
+<main>
+  <section class="caixa" id="vEntrar">
+    <h1>Entrar</h1>
+    <p class="sub">Use o e-mail cadastrado e a sua senha.</p>
+    <form id="fEntrar">
+      <label>E-mail<input id="eEmail" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="eSenha" type="password" autocomplete="current-password" required></label>
+      <button class="prim" type="submit">Entrar</button>
+      <p class="msg" id="mEntrar" aria-live="polite"></p>
+    </form>
+    <button class="link" type="button" id="irEsqueci">Esqueci minha senha</button>
+    <p class="sub" style="margin:16px 0 0">Primeiro acesso? Abra o e-mail de convite do SNIER e clique no link <b>"Accept invitation"</b>.</p>
+  </section>
+
+  <section class="caixa" id="vSenha" hidden>
+    <h1 id="tSenha">Crie a sua senha</h1>
+    <p class="sub" id="sSenha">Bem-vindo ao SNIER. Escolha a senha que você vai usar para entrar.</p>
+    <form id="fSenha">
+      <label>Nova senha<input id="nSenha" type="password" autocomplete="new-password" required></label>
+      <ul class="regras" id="regras">
+        <li data-r="tam">Pelo menos 8 caracteres</li>
+        <li data-r="mai">Uma letra maiúscula</li>
+        <li data-r="min">Uma letra minúscula</li>
+        <li data-r="num">Um número</li>
+      </ul>
+      <label>Repita a senha<input id="nSenha2" type="password" autocomplete="new-password" required></label>
+      <button class="prim" type="submit" id="bSenha">Salvar senha e entrar</button>
+      <p class="msg" id="mSenha" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="caixa" id="vEsqueci" hidden>
+    <h1>Esqueci minha senha</h1>
+    <p class="sub">Digite o seu e-mail. Vamos mandar um link para você criar uma senha nova.</p>
+    <form id="fEsqueci">
+      <label>E-mail<input id="rEmail" type="email" autocomplete="username" required></label>
+      <button class="prim" type="submit">Mandar o link</button>
+      <p class="msg" id="mEsqueci" aria-live="polite"></p>
+    </form>
+    <button class="link" type="button" id="voltarEntrar">← Voltar para Entrar</button>
+  </section>
+</main>
+<footer class="rod">
+  <div class="rod-in">
+    <div>
+      <div class="marca"><svg class="mini" style="width:44px;height:44px" viewBox="-14 -14 228 228" aria-hidden="true"><g stroke="#0F2A44" stroke-width="3" stroke-linejoin="round"><polygon points="100,100 100.0,4.0 183.1,52.0" fill="#F27A33"/><polygon points="100,100 183.1,52.0 183.1,148.0" fill="#E8590C"/><polygon points="100,100 183.1,148.0 100.0,196.0" fill="#B4430A"/><polygon points="100,100 100.0,196.0 16.9,148.0" fill="#3D5875"/><polygon points="100,100 16.9,148.0 16.9,52.0" fill="#4F6F90"/><polygon points="100,100 16.9,52.0 100.0,4.0" fill="#6B88A6"/></g></svg><b>SNIER</b></div>
+      <p>Sistema Nacional Integrado de Emergência e Resgate.</p>
+      <p>Sistema privado de gestão de emergências, sem vínculo com órgãos do governo.</p>
+    </div>
+    <div>
+      <h3>Páginas</h3>
+      <ul>
+        <li><a href="/">Início</a></li>
+        <li class="off">Interrogatório pré-despacho</li>
+        <li class="off">Instruções pós-despacho</li>
+        <li><a href="/recursos-materiais/">Gestão de Recursos Materiais</a></li>
+        <li class="off">Gestão dos Times de Resgate</li>
+        <li class="off">Protocolo Nacional (NBER)</li>
+        <li class="off">Avaliações</li>
+      </ul>
+    </div>
+    <div class="contato">
+      <h3>Contato</h3>
+      <ul>
+        <li><a href="mailto:snier.br@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="#FFB27A" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>E-mail</a></li>
+        <li><a href="https://wa.me/5527998181973" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>WhatsApp</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Endereço</h3>
+      <p>Avenida Linhares, 201, Bloco B, Sala 01 – Ulisses Guimarães (Grande Terra Vermelha), Vila Velha – ES, 29124-209<br>Brasil · Planeta Terra · Sistema Solar · Via Láctea</p>
+      <iframe class="mapa" title="Mapa do endereço" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Avenida+Linhares,+201,+Ulisses+Guimar%C3%A3es,+Vila+Velha+-+ES,+29124-209&amp;z=16&amp;output=embed"></iframe>
+      <p style="margin-top:8px"><a href="https://www.google.com/maps?q=Avenida+Linhares,+201,+Ulisses+Guimar%C3%A3es,+Vila+Velha+-+ES,+29124-209" target="_blank" rel="noopener">Abrir no Google Maps ↗</a></p>
+    </div>
+  </div>
+  <div class="base">© 2026 SNIER · snier.com.br</div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const hash=new URLSearchParams(location.hash.slice(1));
+const tipo=hash.get('type');
+const erroLink=hash.get('error_description');
+const volta=new URLSearchParams(location.search).get('volta');
+function mostra(v){['vEntrar','vSenha','vEsqueci'].forEach(id=>$(id).hidden=id!==v);const f=$(v).querySelector('input');if(f)setTimeout(()=>f.focus(),30)}
+function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'erro')}
+async function destino(){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return mostra('vEntrar');
+  const {data:p}=await sb.from('perfis').select('papel,cliente_id,ativo').eq('user_id',user.id).maybeSingle();
+  if(!p||!p.ativo){await sb.auth.signOut();mostra('vEntrar');return msg('mEntrar','Sua conta ainda não foi liberada. Fale com o SNIER.')}
+  if(volta&&volta.startsWith('/'))return location.replace(volta);
+  location.replace(p.papel==='admin'?'/recursos-materiais/':(p.cliente_id==='bg'?'/bg/':'/'));
+}
+// regras da senha, ao vivo
+const R={tam:s=>s.length>=8,mai:s=>/[A-Z]/.test(s),min:s=>/[a-z]/.test(s),num:s=>/[0-9]/.test(s)};
+$('nSenha').addEventListener('input',()=>{const s=$('nSenha').value;document.querySelectorAll('#regras li').forEach(li=>li.classList.toggle('ok',R[li.dataset.r](s)))});
+$('fSenha').addEventListener('submit',async e=>{e.preventDefault();const s=$('nSenha').value;
+  if(!Object.values(R).every(f=>f(s)))return msg('mSenha','A senha ainda não cumpre todas as regras acima.');
+  if(s!==$('nSenha2').value)return msg('mSenha','As duas senhas não são iguais.');
+  $('bSenha').disabled=true;const {error}=await sb.auth.updateUser({password:s});$('bSenha').disabled=false;
+  if(error)return msg('mSenha','Não foi possível salvar: '+(error.message||'tente de novo.'));
+  history.replaceState(null,'',location.pathname+location.search);msg('mSenha','Senha salva! Entrando…',true);destino()});
+$('fEntrar').addEventListener('submit',async e=>{e.preventDefault();msg('mEntrar','');
+  const {error}=await sb.auth.signInWithPassword({email:$('eEmail').value.trim(),password:$('eSenha').value});
+  if(error)return msg('mEntrar','E-mail ou senha incorretos.');destino()});
+$('irEsqueci').onclick=()=>{$('rEmail').value=$('eEmail').value;mostra('vEsqueci')};
+$('voltarEntrar').onclick=()=>mostra('vEntrar');
+$('fEsqueci').addEventListener('submit',async e=>{e.preventDefault();
+  const {error}=await sb.auth.resetPasswordForEmail($('rEmail').value.trim(),{redirectTo:'https://snier.com.br/entrar/'});
+  if(error)return msg('mEsqueci','Não foi possível mandar agora. Tente de novo em alguns minutos.');
+  msg('mEsqueci','Pronto! Se o e-mail estiver cadastrado, o link chega em alguns minutos. Confira também o spam.',true)});
+(async()=>{
+  if(erroLink){mostra('vEntrar');return msg('mEntrar','O link expirou ou já foi usado. Peça um novo ao SNIER ou use "Esqueci minha senha".')}
+  if(tipo==='invite'||tipo==='recovery'){
+    await new Promise(r=>setTimeout(r,400));const {data:{session}}=await sb.auth.getSession();
+    if(!session){mostra('vEntrar');return msg('mEntrar','O link expirou ou já foi usado. Use "Esqueci minha senha".')}
+    if(tipo==='recovery'){$('tSenha').textContent='Crie uma senha nova';$('sSenha').textContent='Escolha a nova senha para entrar no SNIER.'}
+    return mostra('vSenha')}
+  const {data:{session}}=await sb.auth.getSession();if(session)return destino();
+  mostra('vEntrar');
+})();
+})();
+</script>
+</body>
+</html>
