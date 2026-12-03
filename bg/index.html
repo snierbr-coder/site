@@ -195,6 +195,20 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 #trava .tcaixa img{width:180px;max-width:70%;margin:0 auto 10px;display:block}#trava .tcaixa h2{margin:0 0 8px;font:700 20px "Space Grotesk",sans-serif;color:#1F273F}
 #trava .tcaixa p{margin:6px 0;color:#4B5B6E}#trava .tcaixa button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#1F273F;color:#fff;cursor:pointer}
 .faixa .sair{font:600 13px Inter,sans-serif;min-height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:transparent;color:#D5DEE8;cursor:pointer}.faixa .sair:hover{background:rgba(255,255,255,.12)}
+#diario .dfiltros{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;font-size:13.5px}
+.dper{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dper button{font:600 13px Inter,sans-serif;min-height:34px;padding:0 12px;border:0;background:#fff;color:var(--mut);cursor:pointer}
+.dper button+button{border-left:1px solid var(--line)}.dper button.on{background:var(--cli,#1F273F);color:#fff}
+#diario input[type=date],#diario input[type=search]{font:13.5px Inter,sans-serif;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+#diario input[type=search]{flex:1;min-width:200px}
+.dteste{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.dcont{color:var(--mut);font-size:12.5px}
+#dTb td{vertical-align:top;font-size:13.5px}#dTb td.dh{white-space:nowrap}#dTb td.dh small{display:block;color:var(--mut);font-size:12.5px}
+#dTb tr.dl{cursor:pointer}#dTb tr.dl:hover td{background:#F7F9FB}#dTb tr.dx td{background:#F7F9FB;font-size:13px;color:var(--mut)}#dTb tr.dx b{color:var(--ink);font-weight:600}
+.res{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:600;background:#EEF1F4;color:#4B5B6E}
+.res.r{background:#FDECEC;color:#C92A2A}.res.a{background:#FFF4D6;color:#8A5A00}.res.v{background:#E6F6EA;color:#2B8A3E}
+.dvazio{padding:24px;text-align:center;color:var(--mut)}
+.abas .diario{margin-left:6px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body class="travado">
@@ -235,6 +249,21 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
     <tbody id="tbRes"><tr class="resumo"><td colspan="11"><div class="painel mes" id="mesres"></div></td></tr></tbody>
     <tbody id="tb"></tbody>
   </table></div>
+  <section id="diario" hidden>
+    <div class="dfiltros">
+      <span class="dper" role="group" aria-label="Período">
+        <button type="button" data-p="hoje" class="on">Hoje</button><button type="button" data-p="ontem">Ontem</button><button type="button" data-p="todos">Todos</button>
+      </span>
+      <label>de <input type="date" id="dDe"></label><label>até <input type="date" id="dAte"></label>
+      <input type="search" id="dBusca" placeholder="Buscar palavra (ex.: Bunker, escalado)" aria-label="Buscar palavra">
+      <label class="dteste"><input type="checkbox" id="dTeste" checked> Mostrar linhas de teste</label>
+      <span id="dCont" class="dcont"></span>
+    </div>
+    <div class="tw dtw"><table>
+      <thead><tr><th>Data e hora</th><th>Quem pediu</th><th>Tipo</th><th>O que foi pedido</th><th>O que o agente fez</th><th>Resultado</th><th>Observação</th></tr></thead>
+      <tbody id="dTb"></tbody>
+    </table></div>
+  </section>
   <p class="nota">Dados do Checklist BG. Envios de teste e anulados não aparecem. Clique numa linha com 🟡 ou 🔴 para ver os itens com problema. Duração em vermelho = muito rápido (menos de 3 segundos por item).</p>
 </main>
 <div id="pop" role="dialog" aria-label="Filtro" hidden></div>
@@ -325,10 +354,12 @@ function meses12(){const r=[];for(let k=0;k<12;k++)r.push(new Date(INICIO_PLANO[
 function abas(){
   const box=document.getElementById('abas');box.replaceChildren();const hoje=ymDe(new Date());
   const g=el('button','geral','Geral');g.type='button';g.setAttribute('role','tab');g.setAttribute('aria-selected',MES==='geral');g.title='Todas as inspeções, desde o primeiro dia';
-  g.onclick=()=>{MES='geral';for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(g);
+  g.onclick=()=>{MES='geral';mostraDiario();for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(g);
   meses12().forEach(m=>{const ym=ymDe(m);const b=el('button',ym>hoje?'fut':null,NOMES_MES[m.getMonth()].slice(0,3).replace(/^./,c=>c.toUpperCase())+'/'+String(m.getFullYear()).slice(2));
     b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',ym===MES);b.title=NOMES_MES[m.getMonth()]+' de '+m.getFullYear();
-    b.onclick=()=>{MES=ym;for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(b)});
+    b.onclick=()=>{MES=ym;mostraDiario();for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(b)});
+  const dB=el('button','diario','Diário de bordo');dB.type='button';dB.setAttribute('role','tab');dB.setAttribute('aria-selected',MES==='diario');dB.title='Tudo o que o agente fez, recebeu e decidiu';
+  dB.onclick=()=>{MES='diario';abas();mostraDiario();if(!DI)carregarDiario(false)};box.append(dB);
   
 }
 function resumoMes(){
@@ -393,9 +424,41 @@ async function carregar(novo){
   }catch(err){ger.textContent='Não foi possível atualizar agora. Tente de novo.';if(!D)document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'}
   finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
 }
-btA.onclick=()=>carregar(true);
+btA.onclick=()=>{carregar(true);if(MES==='diario')carregarDiario(true)};
+let DI=null,DIERRO=false,DPER='hoje';
+const hojeYMD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ontemYMD=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function mostraDiario(){const on=MES==='diario';document.getElementById('diario').hidden=!on;document.querySelector('.tw:not(.dtw)').hidden=on;document.getElementById('limpa').hidden=on}
+async function carregarDiario(novo){
+  const tb=document.getElementById('dTb');tb.innerHTML='<tr><td colspan="7" class="dvazio">Buscando o diário…</td></tr>';
+  try{const r=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+'&aba=diario'+(novo?'&novo=1&t='+Date.now():''));const d=await r.json();if(d.erro||!Array.isArray(d.linhas))throw new Error(d.erro||'sem dados');DI=d.linhas;DIERRO=false}
+  catch(e){DI=null;DIERRO=true}
+  renderDiario();
+}
+function classeRes(t){t=(t||'').toLowerCase();if(/escal|erro|falh|n[aã]o resolv|recus/.test(t))return 'r';if(/tratand|pendent|aguard|em andamento/.test(t))return 'a';if(/^ok|enviad|feito|conclu|resolvid|entreg/.test(t))return 'v';return ''}
+function renderDiario(){
+  const tb=document.getElementById('dTb');tb.replaceChildren();const cont=document.getElementById('dCont');
+  if(DIERRO||!DI){tb.innerHTML='<tr><td colspan="7" class="dvazio"><b>Diário indisponível no momento.</b> Tente "Atualizar dados" daqui a pouco.</td></tr>';cont.textContent='';return}
+  const de=document.getElementById('dDe').value,ate=document.getElementById('dAte').value,q=document.getElementById('dBusca').value.trim().toLowerCase(),teste=document.getElementById('dTeste').checked;
+  const L=DI.filter(o=>{const d=(o.data_hora||'').slice(0,10);
+    if(DPER==='hoje'&&d!==hojeYMD())return false;if(DPER==='ontem'&&d!==ontemYMD())return false;
+    if(DPER==='intervalo'){if(de&&d<de)return false;if(ate&&d>ate)return false}
+    if(!teste&&/^s/i.test(o.teste||''))return false;
+    if(q&&!Object.values(o).join(' ').toLowerCase().includes(q))return false;return true});
+  cont.textContent=L.length+' de '+DI.length+' registros';
+  if(!L.length){tb.innerHTML='<tr><td colspan="7" class="dvazio">Nenhum registro neste período.</td></tr>';return}
+  L.forEach(o=>{const tr=el('tr','dl');const dh=el('td','dh',dtBR(o.data_hora));dh.append(el('small',null,(o.data_hora||'').slice(11,16)));
+    const rs=el('td');if(o.resultado)rs.append(el('span','res '+classeRes(o.resultado),o.resultado));
+    tr.append(dh,el('td',null,o.quem_pediu),el('td',null,o.tipo),el('td',null,o.o_que_foi_pedido),el('td',null,o.o_que_o_agente_fez),rs,el('td',null,o.observacao));
+    tr.onclick=()=>{const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dx')){nx.remove();return}
+      const x=el('tr','dx');const td=el('td');td.colSpan=7;[['Canal',o.canal],['Contrato',o.contrato],['Justificativa',o.justificativa],['Teste',o.teste]].forEach(([k,v])=>{const sp=el('span');sp.append(el('b',null,k+': '),document.createTextNode((v||'—')+'   '));td.append(sp)});x.append(td);tr.after(x)};
+    tb.append(tr)});
+}
+document.querySelectorAll('.dper button').forEach(b=>b.onclick=()=>{DPER=b.dataset.p;document.querySelectorAll('.dper button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('dDe').value='';document.getElementById('dAte').value='';renderDiario()});
+['dDe','dAte'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{DPER='intervalo';document.querySelectorAll('.dper button').forEach(x=>x.classList.remove('on'));renderDiario()}));
+document.getElementById('dBusca').addEventListener('input',renderDiario);document.getElementById('dTeste').addEventListener('change',renderDiario);
 // Rolar o mouse fora da tabela rola a tabela (as abas e os títulos não se mexem).
-addEventListener('wheel',e=>{const tw=document.querySelector('.tw');if(!tw||e.ctrlKey)return;
+addEventListener('wheel',e=>{const tw=[...document.querySelectorAll('.tw')].find(t=>t.offsetParent);if(!tw||e.ctrlKey)return;
   if(e.target.closest('.tw,#pop,.janela,#lb,.faixa-menu ul,.abas,footer'))return;
   const fim=tw.scrollTop+tw.clientHeight>=tw.scrollHeight-2,topo=tw.scrollTop<=0;
   if((e.deltaY>0&&fim&&scrollY>=0)||(e.deltaY<0&&topo&&scrollY>0))return;
