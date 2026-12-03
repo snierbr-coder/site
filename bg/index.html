@@ -358,6 +358,9 @@ function painel(){
   const np=U.reduce((a,i)=>a+i.probs.length,0);sec.append(l,el('div','t',np+' itens com problema na última inspeção de cada equipamento'));p.append(sec);
   abas();resumoMes();
 }
+// Rádio: identificado pelos 4 últimos caracteres do S/N. O app grava 01 a 05; aqui vira o S/N.
+const SN_RADIO={'01':'J368','02':'00P7','03':'6096','04':'032S','05':'03N2'};
+function idEquip(i){if(!i.num)return '';if(i.parte==='RADIO'){const sn=SN_RADIO[i.num]||(/^[0-9A-Z]{4}$/i.test(i.num)?i.num.toUpperCase():null);return sn?' '+sn:' '+i.num+' (numeração antiga)'}return ' '+i.num}
 function render(){
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
@@ -372,7 +375,7 @@ function render(){
     ob.textContent=i.status!=='VERDE'?(i.motivo||(i.probs.length?i.probs.length+' item(ns) com problema':'')):'';
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
     const fo=el('td');fo.append(foto(i.foto));
-    tr.append(el('td','d',dtBR(i.inicio)),el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+(i.num?' '+i.num:'')),itens(i),el('td',null,i.quem),el('td','d',i.turno||''),st,ob,fo);
+    tr.append(el('td','d',dtBR(i.inicio)),el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),itens(i),el('td',null,i.quem),el('td','d',i.turno||''),st,ob,fo);
     if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
     tb.append(tr);
     if(temDet&&abertos.has(key)){
