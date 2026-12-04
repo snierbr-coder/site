@@ -462,12 +462,15 @@ btA.onclick=()=>{carregar(true);carregarDiario(true)};
 const hojeYMD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ontemYMD=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let DS={},DSERR={},DSUB='registro';
-const LIM_MSG=null; // limite gratuito de mensagens por mês (a definir com o projeto do agente)
+const LIM_MSG=1000; // Meta: 1.000 mensagens de SERVIÇO entregues grátis por mês (texto livre/botões dentro da janela de 24 h). Modelos são cobrados à parte.
 const MESES_PT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 function contaMes(){const el_=document.getElementById('dMes');const w=DS.whatsapp;if(!w){el_.textContent='';return}
   const d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-  const n=w.filter(o=>o.direcao==='enviada'&&o.status!=='erro'&&(o.data_hora||'').slice(0,7)===ym).length;
-  el_.textContent=MESES_PT[d.getMonth()]+': '+n+(LIM_MSG?'/'+LIM_MSG:' enviadas')+(LIM_MSG?'':' (limite a definir)');el_.title='Mensagens enviadas pela agente neste mês'+(LIM_MSG?', do limite gratuito de '+LIM_MSG:'')}
+  const entregue=o=>o.entrega==='delivered'||o.entrega==='read';
+  const mes=w.filter(o=>o.direcao==='enviada'&&entregue(o)&&(o.data_hora||'').slice(0,7)===ym);
+  const serv=mes.filter(o=>o.tipo==='text'||o.tipo==='interactive').length,mod=mes.filter(o=>o.tipo==='template').length;
+  el_.textContent=MESES_PT[d.getMonth()]+': '+serv+'/'+LIM_MSG;
+  el_.title='Mensagens de serviço entregues neste mês, do limite gratuito de '+LIM_MSG+' (texto livre e botões). Modelos entregues no mês, cobrados à parte: '+mod+'.'}
 const DFONTE={registro:'diario',mensagens:'whatsapp',relatorios:'whatsapp',emails:'emails'};
 const DCOL={
  registro:['Data e hora','Quem pediu','Tipo','O que foi pedido','O que o agente fez','Resultado','Observação'],
@@ -519,7 +522,7 @@ function renderDiario(){
     else{tr=el('tr','dl');
       const env=o.direcao==='enviada';const sd=el('td');sd.append(el('span','res '+(env?'env':'rec'),env?'Enviada':'Recebida'));
       const ms=el('td','msg');ms.append(el('div','cl',o.texto||''));
-      const en=el('td');if(env&&o.status)en.append(el('span','res '+classeRes(o.status),o.status));
+      const en=el('td');if(env){const E={read:['Lida','v'],delivered:['Entregue','v'],sent:['Enviada','a'],failed:['Não entregue','r']};let t=E[o.entrega];if(!t)t=o.status==='erro'?['Recusada','r']:['Aguardando','a'];en.append(el('span','res '+t[1],t[0]))}
       tr.append(dhCel(o.data_hora),sd,el('td',null,o.nome),ms,en,el('td',null,({text:'Texto',template:'Modelo',document:'Documento',interactive:'Botões',audio:'Áudio',image:'Imagem',contacts:'Contato',reaction:'Reação'})[o.tipo]||o.tipo));
       tr.onclick=()=>{tr.classList.toggle('ab');const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dx')){nx.remove();return}
         if(o.observacao){const x=el('tr','dx');const td=el('td');td.colSpan=NC;td.append(el('b',null,'Observação: '),document.createTextNode(o.observacao));x.append(td);tr.after(x)}}}
