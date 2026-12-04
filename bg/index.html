@@ -468,9 +468,9 @@ function contaMes(){const el_=document.getElementById('dMes');const w=DS.whatsap
   const d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   const entregue=o=>o.entrega==='delivered'||o.entrega==='read';
   const mes=w.filter(o=>o.direcao==='enviada'&&entregue(o)&&(o.data_hora||'').slice(0,7)===ym);
-  const serv=mes.filter(o=>o.tipo==='text'||o.tipo==='interactive').length,mod=mes.filter(o=>o.tipo==='template').length;
+  const serv=mes.filter(o=>o.tipo!=='template').length,mod=mes.filter(o=>o.tipo==='template').length;
   el_.textContent=MESES_PT[d.getMonth()]+': '+serv+'/'+LIM_MSG;
-  el_.title='Mensagens de serviço entregues neste mês, do limite gratuito de '+LIM_MSG+' (texto livre e botões). Modelos entregues no mês, cobrados à parte: '+mod+'.'}
+  el_.title='Mensagens de serviço entregues neste mês, do limite gratuito de '+LIM_MSG+' (tudo o que não é modelo: texto, botões, documento). Modelos entregues no mês, cobrados à parte: '+mod+'.'}
 const DFONTE={registro:'diario',mensagens:'whatsapp',relatorios:'whatsapp',emails:'emails'};
 const DCOL={
  registro:['Data e hora','Quem pediu','Tipo','O que foi pedido','O que o agente fez','Resultado','Observação'],
