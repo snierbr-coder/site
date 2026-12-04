@@ -202,7 +202,7 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .dfiltros input[type=date],.dfiltros input[type=search]{font:13.5px Inter,sans-serif;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
 .dfiltros input[type=search]{flex:1;min-width:200px;max-width:420px}
 .dteste-l{margin:0 0 8px;font-size:13.5px}
-.dteste{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.dcont{color:var(--mut);font-size:12.5px}
+.dteste{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.dcont{color:var(--mut);font-size:12.5px}.dmes{font-weight:600;color:var(--ink);margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}[hidden].dmes{display:none!important}
 .dtw table{table-layout:fixed;width:100%;min-width:1080px}.dtw.t-reg th:nth-child(1){width:96px}.dtw.t-reg th:nth-child(2){width:128px}.dtw.t-reg th:nth-child(3){width:100px}.dtw.t-reg th:nth-child(4){width:auto}.dtw.t-reg th:nth-child(5){width:240px}.dtw.t-reg th:nth-child(6){width:118px}.dtw.t-reg th:nth-child(7){width:auto}#dTb td{overflow-wrap:anywhere;hyphens:auto}#dTb td.qp small{display:block;color:var(--mut);font-size:12px}#dTb td{vertical-align:top;font-size:13.5px}#dTb td.dh{white-space:nowrap}#dTb td.dh small{display:block;color:var(--mut);font-size:12.5px}
 .dtw.t-msg th:nth-child(1),.dtw.t-mail th:nth-child(1){width:96px}
 .dtw.t-msg th:nth-child(2){width:96px}.dtw.t-msg th:nth-child(3){width:170px}.dtw.t-msg th:nth-child(4){width:auto}.dtw.t-msg th:nth-child(5){width:110px}.dtw.t-msg th:nth-child(6){width:96px}
@@ -280,7 +280,7 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
 <div class="faixa"><img class="logo-cli" src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão de Recursos Materiais</b><span>Shopping Vila Velha · <span id="ger"></span></span><span class="acoes"><button type="button" id="hojeBt" class="hojebt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Inspeções de hoje</button><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><a href="/recursos-materiais/">← Clientes</a><button type="button" class="sair" onclick="snierSair()">Sair</button></span></div>
 <div id="hojeJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="hojeTit" hidden><div class="jcaixa"><div class="jtopo"><h2 id="hojeTit">Situação hoje</h2><button type="button" id="hojeFecha" aria-label="Fechar">✕</button></div><div class="painel" id="painel"></div></div></div>
 <main>
-  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Meses"></div><div class="dfiltros"><span class="dper" role="group" aria-label="Período"><button type="button" data-p="todos" class="on">Todos</button><button type="button" data-p="hoje">Hoje</button><button type="button" data-p="ontem">Ontem</button></span><label>de <input type="date" id="dDe"></label><label>até <input type="date" id="dAte"></label><input type="search" id="dBusca" placeholder="Buscar palavra (ex.: Bunker, Rádio, escalado)" aria-label="Buscar palavra"><span id="dCont" class="dcont"></span></div></div>
+  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Meses"></div><div class="dfiltros"><span class="dper" role="group" aria-label="Período"><button type="button" data-p="todos" class="on">Todos</button><button type="button" data-p="hoje">Hoje</button><button type="button" data-p="ontem">Ontem</button></span><label>de <input type="date" id="dDe"></label><label>até <input type="date" id="dAte"></label><input type="search" id="dBusca" placeholder="Buscar palavra (ex.: Bunker, Rádio, escalado)" aria-label="Buscar palavra"><span id="dCont" class="dcont"></span><span id="dMes" class="dcont dmes"></span></div></div>
   <div class="tw"><table>
     <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Início</th><th>Fim</th><th class="c"><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
     <tbody id="tbRes"><tr class="resumo"><td colspan="11"><div class="painel mes" id="mesres"></div></td></tr></tbody>
@@ -462,6 +462,12 @@ btA.onclick=()=>{carregar(true);carregarDiario(true)};
 const hojeYMD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ontemYMD=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let DS={},DSERR={},DSUB='registro';
+const LIM_MSG=null; // limite gratuito de mensagens por mês (a definir com o projeto do agente)
+const MESES_PT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function contaMes(){const el_=document.getElementById('dMes');const w=DS.whatsapp;if(!w){el_.textContent='';return}
+  const d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const n=w.filter(o=>o.direcao==='enviada'&&o.status!=='erro'&&(o.data_hora||'').slice(0,7)===ym).length;
+  el_.textContent=MESES_PT[d.getMonth()]+': '+n+(LIM_MSG?'/'+LIM_MSG:' enviadas')+(LIM_MSG?'':' (limite a definir)');el_.title='Mensagens enviadas pela agente neste mês'+(LIM_MSG?', do limite gratuito de '+LIM_MSG:'')}
 const DFONTE={registro:'diario',mensagens:'whatsapp',relatorios:'whatsapp',emails:'emails'};
 const DCOL={
  registro:['Data e hora','Quem pediu','Tipo','O que foi pedido','O que o agente fez','Resultado','Observação'],
@@ -470,7 +476,7 @@ const DCOL={
  emails:['Recebido em','Nome','E-mail','Situação','Decidido por','Decidido em','Código enviado em','Observação']};
 const DCLS={registro:'t-reg',mensagens:'t-msg',relatorios:'t-msg',emails:'t-mail'};
 const DUN={registro:['registro','registros'],mensagens:['mensagem','mensagens'],relatorios:['relatório','relatórios'],emails:['e-mail','e-mails']};
-function mostraDiario(){const on=MES==='diario';document.getElementById('diario').hidden=!on;document.querySelector('.tw:not(.dtw)').hidden=on;if(!on&&D)render()}
+function mostraDiario(){const on=MES==='diario';document.getElementById('dMes').hidden=!on;document.getElementById('diario').hidden=!on;document.querySelector('.tw:not(.dtw)').hidden=on;if(!on&&D)render()}
 function refiltra(){if(MES==='diario')renderDiario();else if(D)render()}
 async function carregarDiario(novo){
   const f=DFONTE[DSUB],sub=DSUB;
@@ -478,6 +484,8 @@ async function carregarDiario(novo){
   try{const r=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+'&aba='+f+(novo?'&novo=1&t='+Date.now():''));const d=await r.json();if(d.erro||!Array.isArray(d.linhas))throw new Error(d.erro||'sem dados');DS[f]=d.linhas;DSERR[f]=false}
   catch(e){DS[f]=null;DSERR[f]=true}
   if(sub===DSUB)renderDiario();
+  if(f!=='whatsapp'){try{const r=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+'&aba=whatsapp'+(novo?'&novo=1&t='+Date.now():''));const d=await r.json();if(Array.isArray(d.linhas))DS.whatsapp=d.linhas}catch(e){}}
+  contaMes();
 }
 function classeRes(t){t=(t||'').toLowerCase();if(/escal|erro|falh|n[aã]o resolv|recus|negad|bloque/.test(t))return 'r';if(/tratand|pendent|aguard|em andamento|an[aá]lise/.test(t))return 'a';if(/^ok|enviad|feito|conclu|resolvid|entreg|aceit|aprovad|liberad/.test(t))return 'v';return ''}
 function renderDiario(){
