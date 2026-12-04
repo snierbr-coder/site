@@ -466,7 +466,6 @@ function renderDiario(){
   const q=buscaQ();
   const L=DI.filter(o=>{const d=(o.data_hora||'').slice(0,10);
     if(!noPeriodo(d))return false;
-    if(/^s/i.test(o.teste||''))return false;
     if(q&&!semAc(Object.values(o).join(' ')).includes(q))return false;return true});
   if(MES==='diario')cont.textContent=L.length+(L.length===1?' registro':' registros');
   if(!L.length){tb.innerHTML='<tr><td colspan="7" class="dvazio">Nenhum registro neste período.</td></tr>';return}
