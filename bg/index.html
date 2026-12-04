@@ -251,7 +251,6 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
     <tbody id="tb"></tbody>
   </table></div>
   <section id="diario" hidden>
-    <div class="dteste-l"><label class="dteste"><input type="checkbox" id="dTeste" checked> Mostrar linhas de teste</label></div>
     <div class="tw dtw"><table>
       <thead><tr><th>Data e hora</th><th>Quem pediu</th><th>Tipo</th><th>O que foi pedido</th><th>O que o agente fez</th><th>Resultado</th><th>Observação</th></tr></thead>
       <tbody id="dTb"></tbody>
@@ -438,24 +437,24 @@ function classeRes(t){t=(t||'').toLowerCase();if(/escal|erro|falh|n[aã]o resolv
 function renderDiario(){
   const tb=document.getElementById('dTb');tb.replaceChildren();const cont=document.getElementById('dCont');
   if(DIERRO||!DI){tb.innerHTML='<tr><td colspan="7" class="dvazio"><b>Diário indisponível no momento.</b> Tente "Atualizar dados" daqui a pouco.</td></tr>';cont.textContent='';return}
-  const q=buscaQ(),teste=document.getElementById('dTeste').checked;
+  const q=buscaQ();
   const L=DI.filter(o=>{const d=(o.data_hora||'').slice(0,10);
     if(!noPeriodo(d))return false;
-    if(!teste&&/^s/i.test(o.teste||''))return false;
+    if(/^s/i.test(o.teste||''))return false;
     if(q&&!semAc(Object.values(o).join(' ')).includes(q))return false;return true});
-  cont.textContent=L.length+' de '+DI.length+' registros';
+  cont.textContent=L.length+(L.length===1?' registro':' registros');
   if(!L.length){tb.innerHTML='<tr><td colspan="7" class="dvazio">Nenhum registro neste período.</td></tr>';return}
   L.forEach(o=>{const tr=el('tr','dl');const dh=el('td','dh',dtBR(o.data_hora));dh.append(el('small',null,(o.data_hora||'').slice(11,16)));
     const rs=el('td');if(o.resultado)rs.append(el('span','res '+classeRes(o.resultado),o.resultado));
     const qp=el('td','qp');{const t=String(o.quem_pediu||''),k=t.indexOf('@');if(k>0){qp.append(document.createTextNode(t.slice(0,k)),el('small',null,t.slice(k)))}else qp.textContent=t}
     tr.append(dh,qp,el('td',null,o.tipo),el('td',null,o.o_que_foi_pedido),el('td',null,o.o_que_o_agente_fez),rs,el('td',null,o.observacao));
     tr.onclick=()=>{const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('dx')){nx.remove();return}
-      const x=el('tr','dx');const td=el('td');td.colSpan=7;[['Canal',o.canal],['Contrato',o.contrato],['Justificativa',o.justificativa],['Teste',o.teste]].forEach(([k,v])=>{const sp=el('span');sp.append(el('b',null,k+': '),document.createTextNode((v||'—')+'   '));td.append(sp)});x.append(td);tr.after(x)};
+      const x=el('tr','dx');const td=el('td');td.colSpan=7;[['Canal',o.canal],['Contrato',o.contrato],['Justificativa',o.justificativa]].forEach(([k,v])=>{const sp=el('span');sp.append(el('b',null,k+': '),document.createTextNode((v||'—')+'   '));td.append(sp)});x.append(td);tr.after(x)};
     tb.append(tr)});
 }
 document.querySelectorAll('.dper button').forEach(b=>b.onclick=()=>{DPER=b.dataset.p;document.querySelectorAll('.dper button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('dDe').value='';document.getElementById('dAte').value='';refiltra()});
 ['dDe','dAte'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{DPER='intervalo';document.querySelectorAll('.dper button').forEach(x=>x.classList.remove('on'));refiltra()}));
-document.getElementById('dBusca').addEventListener('input',refiltra);document.getElementById('dTeste').addEventListener('change',renderDiario);
+document.getElementById('dBusca').addEventListener('input',refiltra);
 // Rolar o mouse fora da tabela rola a tabela (as abas e os títulos não se mexem).
 addEventListener('wheel',e=>{const tw=[...document.querySelectorAll('.tw')].find(t=>t.offsetParent);if(!tw||e.ctrlKey)return;
   if(e.target.closest('.tw,#pop,.janela,#lb,.faixa-menu ul,.abas,footer'))return;
