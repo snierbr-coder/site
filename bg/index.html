@@ -329,7 +329,7 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
 <div class="faixa"><img class="logo-cli" src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão de Recursos Materiais</b><span>Shopping Vila Velha · <span id="ger"></span></span><span class="acoes"><button type="button" id="hojeBt" class="hojebt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Inspeções de hoje</button><button type="button" id="atualiza" class="atualiza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Atualizar dados</button><span class="usr" id="usr" hidden><button type="button" id="usrBt" class="usrbt" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><small>Logado como</small><b id="usrNome"></b></span><i aria-hidden="true">▾</i></button><span class="usrmenu" id="usrMenu" hidden><span class="usrinfo"><b id="usrNome2"></b><span id="usrMail"></span></span><button type="button" onclick="snierSair()">Sair</button></span></span></span></div>
 <div id="hojeJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="hojeTit" hidden><div class="jcaixa"><div class="jtopo"><h2 id="hojeTit">Situação hoje</h2><button type="button" id="hojeFecha" aria-label="Fechar">✕</button></div><div class="painel" id="painel"></div></div></div>
 <main>
-  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Seções"></div><div class="dfiltros"><label>de <input type="date" id="dDe"></label><label>até <input type="date" id="dAte"></label><label>Mês <select id="dMesSel" aria-label="Filtrar por mês"><option value="">Todos</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label><label>Ano <select id="dAnoSel" aria-label="Filtrar por ano"><option value="">Todos</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select></label><input type="search" id="dBusca" placeholder="Buscar palavra (ex.: Bunker, Rádio, pendente)" aria-label="Buscar palavra"><span id="dCont" class="dcont"></span><span id="dMes" class="dcont dmes"></span></div></div>
+  <div class="barra-f"><button type="button" id="limpa">Limpar filtros</button><div class="abas" id="abas" role="tablist" aria-label="Seções"></div><div class="dfiltros"><span class="dper" role="group" aria-label="Período"><button type="button" data-p="todos" class="on">Todos</button><button type="button" data-p="hoje">Hoje</button><button type="button" data-p="ontem">Ontem</button></span><label>de <input type="date" id="dDe"></label><label>até <input type="date" id="dAte"></label><label>Mês <select id="dMesSel" aria-label="Filtrar por mês"><option value="">Todos</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label><label>Ano <select id="dAnoSel" aria-label="Filtrar por ano"><option value="">Todos</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select></label><input type="search" id="dBusca" placeholder="Buscar palavra (ex.: Bunker, Rádio, pendente)" aria-label="Buscar palavra"><span id="dCont" class="dcont"></span><span id="dMes" class="dcont dmes"></span></div></div>
   <div class="tw"><table>
     <thead><tr><th><button type="button" class="fb" data-col="data" aria-haspopup="true" aria-label="Filtrar Data">Data<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Início</th><th>Fim</th><th class="c"><button type="button" class="fb" data-col="dur" aria-haspopup="true" aria-label="Filtrar Duração">Duração<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="ck" aria-haspopup="true" aria-label="Filtrar Checklist">Checklist<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="turno" aria-haspopup="true" aria-label="Filtrar Turno">Turno<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th title="Itens verificados / itens OK">Itens</th><th><button type="button" class="fb" data-col="quem" aria-haspopup="true" aria-label="Filtrar Bombeiro">Bombeiro<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th><button type="button" class="fb" data-col="st" aria-haspopup="true" aria-label="Filtrar Status">Status<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button></th><th>Observação</th><th>Foto</th></tr></thead>
     <tbody id="tbRes"><tr class="resumo"><td colspan="11"><div class="painel mes" id="mesres"></div></td></tr></tbody>
@@ -383,7 +383,7 @@ const COL={
  st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
 const semAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function noPeriodo(d){const de=document.getElementById('dDe').value,ate=document.getElementById('dAte').value,mm=document.getElementById('dMesSel').value,aa=document.getElementById('dAnoSel').value;if(de&&d<de)return false;if(ate&&d>ate)return false;if(mm&&d.slice(5,7)!==mm)return false;if(aa&&d.slice(0,4)!==aa)return false;return true}
+function noPeriodo(d){if(DPER==='hoje')return d===hojeYMD();if(DPER==='ontem')return d===ontemYMD();const de=document.getElementById('dDe').value,ate=document.getElementById('dAte').value,mm=document.getElementById('dMesSel').value,aa=document.getElementById('dAnoSel').value;if(de&&d<de)return false;if(ate&&d>ate)return false;if(mm&&d.slice(5,7)!==mm)return false;if(aa&&d.slice(0,4)!==aa)return false;return true}
 const buscaQ=()=>semAc(document.getElementById('dBusca').value.trim());
 function textoInsp(i){return semAc([nomeCk(i.parte)+idEquip(i),i.quem,i.turno,i.motivo,({VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional'})[i.status],...(i.probs||[]).map(p=>p.item+' '+(p.situacao||'')+' '+(p.descricao||''))].join(' '))}
 function passa(i,exceto){if(MES!=='geral'&&dataRef(i).slice(0,7)!==MES)return false;if(!noPeriodo(dataRef(i).slice(0,10)))return false;{const q=buscaQ();if(q&&!textoInsp(i).includes(q))return false}for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
@@ -444,10 +444,12 @@ function abas(){
   dB.onclick=()=>{MES='diario';abas();mostraDiario();carregarDiario(true)};box.append(dB);
   
 }
+function totais(L){const a=document.getElementById('totCk'),b=document.getElementById('totIt');if(!a||!b)return;a.textContent=fmt(L.length);b.textContent=fmt(L.reduce((x,i)=>x+(i.n_itens||0),0))}
 function resumoMes(){
   const p=document.getElementById('mesres');p.replaceChildren();if(MES!=='geral')return;
-  if(MES==='geral'){const L=D.inspecoes;const feitos=L.length,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);
-    [['Checklists realizados',feitos],['Itens inspecionados',itens]].forEach(([t,n])=>{const sec=el('section');sec.append(el('h2',null,t+' · desde o primeiro dia'));const d=el('div','total');d.append(el('b',null,fmt(n)));sec.append(d);p.append(sec)});
+  if(MES==='geral'){
+    [['Total de checklists realizados','totCk'],['Total de itens inspecionados','totIt']].forEach(([t,id])=>{const sec=el('section');sec.append(el('h2',null,t));const d=el('div','total');const bb=el('b',null,'0');bb.id=id;d.append(bb);sec.append(d);p.append(sec)});
+    totais(filtra());
     return}
   const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
   const L=D.inspecoes.filter(i=>dataRef(i).slice(0,7)===MES);const feitos=L.length,itens=L.reduce((a,i)=>a+(i.n_itens||0),0);const pm=planoMes(y,mm);
@@ -474,7 +476,7 @@ function render(){
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const c={VERDE:0,AMARELO:0,VERMELHO:0};L.forEach(i=>c[i.status]++);
   const tb=document.getElementById('tb');tb.replaceChildren();
-  if(MES!=='diario')document.getElementById('dCont').textContent=L.length+(L.length===1?' inspeção':' inspeções');
+  if(MES==='geral')totais(L);
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=11;tr.append(td);tb.append(tr);return}
   L.forEach((i,k)=>{
     const key=i.id+i.parte,tr=el('tr','l');
@@ -494,7 +496,7 @@ function render(){
       td.append(ul);x.append(td);tb.append(x)}
   });
 }
-document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];['dDe','dAte','dBusca','dMesSel','dAnoSel'].forEach(id=>document.getElementById(id).value='');refiltra()};
+document.getElementById('limpa').onclick=()=>{for(const k in SEL)delete SEL[k];DPER='todos';document.querySelectorAll('.dper button').forEach(x=>x.classList.toggle('on',x.dataset.p==='todos'));['dDe','dAte','dBusca','dMesSel','dAnoSel'].forEach(id=>document.getElementById(id).value='');refiltra()};
 const PONTE='https://script.google.com/macros/s/AKfycbyt17sYsNpXWBITopdyk9uukS8vNadcOrPCfcnTKf5YHhyfl8UB8lvDdk_457AcjgkeTw/exec';  // endereço da ponte (Google Apps Script) da Brasil Gestão
 const btA=document.getElementById('atualiza'),ger=document.getElementById('ger');
 let carregando=false;
@@ -579,7 +581,8 @@ function renderDiario(){
     tb.append(tr)});
 }
 document.querySelectorAll('.dsub button').forEach(b=>b.onclick=()=>{DSUB=b.dataset.s;document.querySelectorAll('.dsub button').forEach(x=>x.classList.toggle('on',x===b));renderDiario();carregarDiario(true)});
-['dDe','dAte','dMesSel','dAnoSel'].forEach(id=>document.getElementById(id).addEventListener('input',refiltra));
+document.querySelectorAll('.dper button').forEach(b=>b.onclick=()=>{DPER=b.dataset.p;document.querySelectorAll('.dper button').forEach(x=>x.classList.toggle('on',x===b));['dDe','dAte','dMesSel','dAnoSel'].forEach(id=>document.getElementById(id).value='');refiltra()});
+['dDe','dAte','dMesSel','dAnoSel'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{DPER='intervalo';document.querySelectorAll('.dper button').forEach(x=>x.classList.remove('on'));refiltra()}));
 document.getElementById('dBusca').addEventListener('input',refiltra);
 // Rolar o mouse fora da tabela rola a tabela (as abas e os títulos não se mexem).
 addEventListener('wheel',e=>{const tw=[...document.querySelectorAll('.tw')].find(t=>t.offsetParent);if(!tw||e.ctrlKey)return;
