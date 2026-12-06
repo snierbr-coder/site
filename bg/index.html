@@ -528,7 +528,7 @@ const DCOL={
  emails:['Recebido em','Nome','E-mail','Situação','Decidido por','Decidido em','Código enviado em','Observação']};
 const DCLS={registro:'t-reg',mensagens:'t-msg',relatorios:'t-msg',emails:'t-mail'};
 const DUN={registro:['registro','registros'],mensagens:['mensagem','mensagens'],relatorios:['relatório','relatórios'],emails:['e-mail','e-mails']};
-function mostraDiario(){const on=MES==='diario',cl=MES==='clientes';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display=on?'':'none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=!cl;document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
+function mostraDiario(){const on=MES==='diario',cl=MES==='clientes';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=!cl;document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
 function refiltra(){if(MES==='diario')renderDiario();else if(D)render()}
 async function carregarDiario(novo){
   const f=DFONTE[DSUB],sub=DSUB;
