@@ -379,13 +379,13 @@ const COL={
  dur:{t:'Duração',v:i=>{const pi=i.n_itens?i.min*60/i.n_itens:99;if(i.n_itens>=5&&pi<3)return DURS[0];return i.min<=1?DURS[1]:i.min<=5?DURS[2]:i.min<=15?DURS[3]:DURS[4]},r:x=>x,o:(a,b)=>DURS.indexOf(a)-DURS.indexOf(b)},
  ck:{t:'Checklist',v:i=>nomeCk(i.parte),r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
  quem:{t:'Bombeiro',v:i=>i.quem||'(sem nome)',r:x=>x,o:(a,b)=>a.localeCompare(b,'pt')},
- turno:{t:'Turno',v:i=>i.turno||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
+ turno:{t:'Turno',v:i=>turnoNome(i)||'(sem turno)',r:x=>x,o:(a,b)=>a.localeCompare(b)},
  st:{t:'Status',v:i=>i.status,r:x=>({VERDE:'🟢 Operacional',AMARELO:'🟡 Operacional com alteração',VERMELHO:'🔴 Não operacional'})[x]||x,o:(a,b)=>['VERDE','AMARELO','VERMELHO'].indexOf(a)-['VERDE','AMARELO','VERMELHO'].indexOf(b)}};
 const SEL={};
 const semAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function noPeriodo(d){if(DPER==='hoje')return d===hojeYMD();if(DPER==='ontem')return d===ontemYMD();const de=document.getElementById('dDe').value,ate=document.getElementById('dAte').value,mm=document.getElementById('dMesSel').value,aa=document.getElementById('dAnoSel').value;if(de&&d<de)return false;if(ate&&d>ate)return false;if(mm&&d.slice(5,7)!==mm)return false;if(aa&&d.slice(0,4)!==aa)return false;return true}
 const buscaQ=()=>semAc(document.getElementById('dBusca').value.trim());
-function textoInsp(i){return semAc([nomeCk(i.parte)+idEquip(i),i.quem,i.turno,i.motivo,({VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional'})[i.status],...(i.probs||[]).map(p=>p.item+' '+(p.situacao||'')+' '+(p.descricao||''))].join(' '))}
+function textoInsp(i){return semAc([nomeCk(i.parte)+idEquip(i),i.quem,turnoNome(i),i.motivo,({VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional'})[i.status],...(i.probs||[]).map(p=>p.item+' '+(p.situacao||'')+' '+(p.descricao||''))].join(' '))}
 function passa(i,exceto){if(MES!=='geral'&&dataRef(i).slice(0,7)!==MES)return false;if(!noPeriodo(dataRef(i).slice(0,10)))return false;{const q=buscaQ();if(q&&!textoInsp(i).includes(q))return false}for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 function filtra(){return D.inspecoes.filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
 const ajTopo=()=>{const c=document.querySelector('.cab'),f=document.querySelector('.faixa');const fixo=c&&['sticky','fixed'].includes(getComputedStyle(c).position);const hc=typeof cabAlt==='function'?cabAlt():(fixo?c.offsetHeight:0);document.documentElement.style.setProperty('--cab',hc+'px');document.documentElement.style.setProperty('--topo',(hc+(f?f.offsetHeight:0))+'px');const bf=document.querySelector('.barra-f');document.documentElement.style.setProperty('--barra',(bf?bf.offsetHeight+6:0)+'px')};ajTopo();addEventListener('resize',ajTopo);
@@ -428,6 +428,8 @@ const fmt=n=>n.toLocaleString('pt-BR');
 function planoDia(ymd){let c=0,it=0;(ymd>='2026-12-02'?TURNOS_NOVO:TURNOS_ANT).forEach(t=>{c+=t.eq.length+2*t.b+t.r;it+=t.eq.reduce((a,k)=>a+ITENS[k],0)+t.b*(ITENS.BUNKER+ITENS.PROT_RESP)+t.r*ITENS.RADIO});return{c,it}}
 function planoMes(y,mm){const n=new Date(y,mm,0).getDate();let c=0,it=0;for(let d=1;d<=n;d++){const p=planoDia(y+'-'+String(mm).padStart(2,'0')+'-'+String(d).padStart(2,'0'));c+=p.c;it+=p.it}return{c,it}}
 // Data do plantão: o T19 depois da meia-noite conta no dia em que o plantão começou.
+let ESC={};
+function turnoNome(i){const t=i.turno||'';const m=/^T(\d\d)$/.exec(t);if(!m)return t;const e=ESC[dataRef(i).slice(0,10)];const eq=e&&(m[1]==='19'?e.noite:e.dia);if(!eq)return t;return eq.charAt(0)+eq.slice(1).toLowerCase()+' '+m[1]}
 function dataRef(i){if(i.turno==='T19'&&i.inicio.slice(11,13)<'07'){const d=new Date(i.inicio.slice(0,10)+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return i.inicio.slice(0,10)}
 const NOMES_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const INICIO_PLANO=[2026,10]; // novembro de 2026 (mês 0 = janeiro)
@@ -487,7 +489,7 @@ function render(){
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
     const fo=el('td');fo.append(foto(i.foto));
     const dc=el('td','d',dtBR(i.inicio));{const dr=dataRef(i);if(dr!==i.inicio.slice(0,10)){const sm=el('small','plt','plantão de '+dr.slice(8,10)+'/'+dr.slice(5,7));sm.title='Plantão que começou em '+dtBR(dr)+' e passou da meia-noite: conta no dia '+dtBR(dr);dc.append(sm)}}
-    tr.append(dc,el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',i.turno||''),itens(i),el('td',null,i.quem),st,ob,fo);
+    tr.append(dc,el('td','d',i.inicio.slice(11,16)),el('td','d',i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',turnoNome(i)),itens(i),el('td',null,i.quem),st,ob,fo);
     if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
     tb.append(tr);
     if(temDet&&abertos.has(key)){
@@ -507,6 +509,7 @@ async function carregar(novo){
     if(!window.SNIER_K)throw new Error('sem login');
     const r=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+(novo?'&novo=1&t='+Date.now():''));d=await r.json();if(d.erro)throw new Error(d.erro);
     D=d;ger.textContent='Atualizado em '+D.gerado;painel();render();if(typeof ajTopo==='function')ajTopo();
+    try{const re=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+'&aba=escala'+(novo?'&novo=1&t='+Date.now():''));const je=await re.json();if(Array.isArray(je.dias)){const m={};je.dias.forEach(x=>{m[x.d]=x});ESC=m;render()}}catch(e){}
   }catch(err){ger.textContent='Não foi possível atualizar agora. Tente de novo.';if(!D)document.getElementById('tb').innerHTML='<tr><td class="vazio" colspan="11">Não foi possível carregar os dados.</td></tr>'}
   finally{carregando=false;btA.disabled=false;btA.classList.remove('gira')}
 }
