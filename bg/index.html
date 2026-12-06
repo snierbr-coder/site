@@ -396,12 +396,12 @@ function passa(i,exceto){if(MES!=='geral'&&dataRef(i).slice(0,7)!==MES)return fa
 const PRAZO={T07:'09:00',T10:'12:00',T19:'21:00'};
 function faltas(){
   if(!D)return[];const agora=Date.now(),hoje=hojeYMD(),r=[];
-  const feito={};D.inspecoes.forEach(i=>{if(!PRAZO[i.turno])return;const k=dataRef(i).slice(0,10)+'|'+i.turno+'|'+i.parte;feito[k]=(feito[k]||0)+1});
+  const feito={},nums={};D.inspecoes.forEach(i=>{if(!PRAZO[i.turno])return;const k=dataRef(i).slice(0,10)+'|'+i.turno+'|'+i.parte;feito[k]=(feito[k]||0)+1;if(i.parte==='RADIO'){const n=Object.keys(SN_RADIO).find(x=>x===i.num||SN_RADIO[x]===String(i.num).toUpperCase());(nums[k]=nums[k]||new Set()).add(n||i.num)}});
   for(let d=new Date('2026-12-02T12:00:00');;d.setDate(d.getDate()+1)){
     const ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(ymd>hoje)break;
     TURNOS_NOVO.forEach((t,ti)=>{const tn=['T07','T10','T19'][ti];if(agora<Date.parse(ymd+'T'+PRAZO[tn]+':00'))return;
       const esp=[];t.eq.forEach(k=>esp.push([k,1]));esp.push(['BUNKER',t.b],['PROT_RESP',t.b],['RADIO',t.r]);
-      esp.forEach(([parte,n])=>{const falta=n-(feito[ymd+'|'+tn+'|'+parte]||0);for(let k=0;k<falta;k++)r.push({id:'f|'+ymd+'|'+tn+'|'+parte+'|'+k,_falta:1,parte,num:'',inicio:ymd+' '+PRAZO[tn]+':00',fim:ymd+' '+PRAZO[tn]+':00',min:0,quem:'',mat:'',turno:tn,status:'NAO',motivo:'Sem checklist até as '+PRAZO[tn].replace(':00','h'),cab:'',foto:'',n_itens:0,probs:[]})})})}
+      esp.forEach(([parte,n])=>{const falta=n-(feito[ymd+'|'+tn+'|'+parte]||0);const kk=ymd+'|'+tn+'|'+parte;const livres=(parte==='RADIO'&&n===5)?Object.keys(SN_RADIO).filter(x=>!(nums[kk]||new Set()).has(x)):[];for(let k=0;k<falta;k++)r.push({id:'f|'+ymd+'|'+tn+'|'+parte+'|'+k,_falta:1,parte,num:livres.length===falta?livres[k]:'',inicio:ymd+' '+PRAZO[tn]+':00',fim:ymd+' '+PRAZO[tn]+':00',min:0,quem:'',mat:'',turno:tn,status:'NAO',motivo:'Sem checklist até as '+PRAZO[tn].replace(':00','h'),cab:'',foto:'',n_itens:0,probs:[]})})})}
   return r}
 const todas=()=>D.inspecoes.concat(faltas());
 function filtra(){return todas().filter(i=>passa(i)).sort((a,b)=>b.fim.localeCompare(a.fim))}
@@ -505,7 +505,7 @@ function render(){
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
     const fo=el('td');fo.append(foto(i.foto));
     const dc=el('td','d',dtBR(i.inicio));{const dr=dataRef(i);if(dr!==i.inicio.slice(0,10)){const sm=el('small','plt','plantão de '+dr.slice(8,10)+'/'+dr.slice(5,7));sm.title='Plantão que começou em '+dtBR(dr)+' e passou da meia-noite: conta no dia '+dtBR(dr);dc.append(sm)}}
-    if(i._falta)tr.classList.add('falta');tr.append(dc,el('td','d',i._falta?i.inicio.slice(11,16):i.inicio.slice(11,19)),el('td','d',i._falta?'—':i.fim.slice(11,19)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',tipoCk(i)),el('td','d',turnoNome(i)),i._falta?el('td','it','—'):itens(i),el('td',null,i._falta?'—':i.quem),st,ob,fo);
+    if(i._falta)tr.classList.add('falta');tr.append(dc,el('td','d',i.inicio.slice(11,16)),el('td','d',i._falta?'—':i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',tipoCk(i)),el('td','d',turnoNome(i)),i._falta?el('td','it','—'):itens(i),el('td',null,i._falta?'—':i.quem),st,ob,fo);
     if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
     tb.append(tr);
     if(temDet&&abertos.has(key)){
