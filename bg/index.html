@@ -433,7 +433,7 @@ function itens(i){const td=el('td','it');
   const np=i.probs.length;
   if(tipoCk(i)==='Por lacre'){td.textContent='Lacre';td.title='Conferido pelo lacre, sem abrir'+(np?' · '+np+' pendência(s) registrada(s)':'');return td}
   if(!i.n_itens){td.textContent='—';td.title='Sem contagem de itens';return td}
-  const ok=Math.max(0,i.n_itens-np);td.textContent=ok+' de '+i.n_itens;td.title=ok+' itens OK de '+i.n_itens+' verificados'+(np?', '+np+' com problema':'');return td}
+  const ok=Math.max(0,i.n_itens-np);td.textContent=ok+'/'+i.n_itens;td.title=ok+' itens OK de '+i.n_itens+' verificados'+(np?', '+np+' com problema':'');return td}
 // Plano de inspeção do cliente (planilha Mestre: abas Turnos, Checklists e Itens)
 // Plano de inspeção da BG, contado por PARTE (Bunker e Proteção Respiratória contam separados),
 // igual aos relatórios do app. Itens = itens ativos de cada parte na planilha Mestre.
