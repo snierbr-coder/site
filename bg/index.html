@@ -861,18 +861,30 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
 
   const nomeB=id=>{const b=BOMB.find(x=>x.id===id);return b?(b.primeiro_nome||b.nome):''};
   // Conflitos: mesmo bombeiro em 2 postos ao mesmo tempo; menos de 11 h de descanso; mais de 48 h na semana (seg–dom). 48 h é semana normal do 12x36 (vira HE no relatório).
-  function conflitos(P){
-    const por={},cf={},msg=[];
-    P.forEach(p=>{if(p.bombeiro_id)(por[p.bombeiro_id]=por[p.bombeiro_id]||[]).push(p)});
-    for(const id in por){const l=por[id].map(p=>{const h=HOR[p.turno][p.posto],b=dnum(p.data);return {p,ini:b*24+h[0],fim:b*24+h[1]}}).sort((a,b)=>a.ini-b.ini);
-      for(let i=0;i<l.length;i++){for(let j=i+1;j<l.length&&l[j].ini<l[i].fim+11;j++){
-        const x=l[i],y=l[j],mesmo=y.ini<x.fim;cf[x.p.id]=cf[y.p.id]=1;
-        msg.push(nomeB(+id)+': '+(mesmo?'em dois postos ao mesmo tempo':'menos de 11 h de descanso')+' ('+y.p.data.slice(8,10)+'/'+y.p.data.slice(5,7)+')')}}
-      const sem={};l.forEach(x=>{const d=new Date(x.p.data+'T12:00:00'),seg=dnum(x.p.data)-((d.getDay()+6)%7);(sem[seg]=sem[seg]||[]).push(x)});
-      for(const s in sem){const h=sem[s].length*12;if(h>48){sem[s].forEach(x=>cf[x.p.id]=cf[x.p.id]||2);msg.push(nomeB(+id)+': '+h+' h na semana de '+ddata(+s).slice(8,10)+'/'+ddata(+s).slice(5,7)+', mais que os 4 plantões do 12x36')}}}
-    return {cf,msg};
+  const ondeP=p=>eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
+  const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+  function horas(p){const h=HOR[p.turno][p.posto],b=dnum(p.data);return {p,ini:b*24+h[0],fim:b*24+h[1]}}
+  function conflitosDe(P,id){
+    const l=P.filter(p=>p.bombeiro_id===id).map(horas).sort((a,b)=>a.ini-b.ini),out=[];
+    for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length&&l[j].ini<l[i].fim+11;j++){const x=l[i],y=l[j],mesmo=y.ini<x.fim;
+      out.push({id,slots:[x.p,y.p],texto:nomeB(id)+': '+(mesmo?'em dois postos ao mesmo tempo ('+ondeP(x.p)+' e '+ondeP(y.p)+')':'menos de 11 h de descanso entre '+ondeP(x.p)+' e '+ondeP(y.p))})}
+    const sem={};l.forEach(x=>{const d=new Date(x.p.data+'T12:00:00'),seg=dnum(x.p.data)-((d.getDay()+6)%7);(sem[seg]=sem[seg]||[]).push(x.p)});
+    for(const k in sem){const n=sem[k].length;if(n*12>48)out.push({id,slots:sem[k],texto:nomeB(id)+': '+n*12+' h na semana de segunda '+dm(ddata(+k))+' a domingo '+dm(ddata(+k+6))+' ('+n+' plantões; o 12x36 tem no máximo 4)'})}
+    return out;
   }
-
+  function conflitos(P){
+    const cf={},lista=[];[...new Set(P.filter(p=>p.bombeiro_id).map(p=>p.bombeiro_id))].forEach(id=>conflitosDe(P,id).forEach(c=>{lista.push(c);c.slots.forEach(p=>cf[p.id]=1)}));
+    return {cf,lista,msg:lista.map(c=>c.texto)};
+  }
+  // Sugestão: passar um dos plantões do conflito para quem fica livre (sem conflito novo) e tem menos plantões no mês.
+  function sugestao(P,c){
+    const tot={};P.forEach(p=>{if(p.bombeiro_id)tot[p.bombeiro_id]=(tot[p.bombeiro_id]||0)+1});
+    const slots=c.slots.length>2?c.slots:c.slots.slice().reverse();let best=null;
+    BOMB.filter(b=>b.ativo!==false&&b.id!==c.id).forEach(b=>slots.forEach(sl=>{
+      const velho=sl.bombeiro_id;sl.bombeiro_id=b.id;const ok=!conflitosDe(P,b.id).length;sl.bombeiro_id=velho;
+      if(ok&&(!best||(tot[b.id]||0)<best.n))best={slot:sl,cand:b.id,n:tot[b.id]||0}}));
+    return best;
+  }
   // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou (sem recarregar a tela).
   async function grade(box,x,editavel,tipo){
     box.innerHTML='<p class="vazio">Carregando a escala…</p>';
@@ -902,19 +914,19 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     refresca(box);
   }
   function refresca(box){
-    const {x,P,L,ID,editavel}=box._st,{cf,msg}=conflitos(P);
+    const {x,P,L,ID,editavel}=box._st,{cf,msg,lista}=conflitos(P);box._st.sug=[];
     box.querySelector('.e-info').innerHTML='Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'');
     box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'vazio'});
     const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=!(UNDO[x.id]||[]).length;r.disabled=!(REDO[x.id]||[]).length}
-    box.querySelector('.e-log').innerHTML=(msg.length?msg.map(m=>'<p class="cf">⚠ '+esc(m)+'</p>').join(''):'')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
+    box.querySelector('.e-log').innerHTML=lista.map((c,i)=>{const g=sugestao(P,c);box._st.sug[i]=g;return '<p class="cf">⚠ '+esc(c.texto)+' — <b>Sugestão:</b> '+(g?'passar a '+esc(ondeP(g.slot))+' para '+esc(nomeB(g.cand))+' ('+g.n+' plantões no mês, livre nesse horário)'+(editavel?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'não há bombeiro livre sem criar outro conflito; deixe o posto vazio ou chame um extra')+'</p>'}).join('')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
     box.querySelector('.e-rel').innerHTML=relatorio(x,P);
+    box.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>aplica(box,box._st.sug[+b.dataset.sug]));
   }
   function relatorio(x,P){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
     return '<table class="etab" style="font-size:13px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
   }
-  const ondeP=p=>eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
   function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#B42318':'#1D7A3E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
   async function registra(box,acao,detalhe,conflito){
     const st=box._st,l={escala_id:st.x.id,quem,acao,detalhe,conflito:!!conflito};
@@ -925,6 +937,13 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     salvo(box,'Salvando…');const r=await sb.from('bg_escala_postos').update({bombeiro_id:valor}).eq('id',p.id);
     if(r.error){salvo(box,'Não salvou: '+r.error.message,true);return false}
     p.bombeiro_id=valor;salvo(box,'Salvo ✓');return true;
+  }
+  async function aplica(box,g){
+    if(!g)return;const st=box._st,p=g.slot,velho=p.bombeiro_id;
+    if(!await grava(box,p,g.cand))return;
+    (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:g.cand});REDO[st.x.id]=[];
+    const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=g.cand;
+    registra(box,'sugestão','Sugestão aplicada: '+nomeB(velho)+' → '+nomeB(g.cand)+' na '+ondeP(p));
   }
   async function troca(s,box){
     const st=box._st,p=st.ID[s.dataset.id],novo=s.value?+s.value:null,velho=p.bombeiro_id;
