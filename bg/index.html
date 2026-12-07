@@ -336,7 +336,8 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
     <tbody id="tbRes"><tr class="resumo"><td colspan="12"><div class="painel mes" id="mesres"></div></td></tr></tbody>
     <tbody id="tb"></tbody>
   </table></div>
-  <section id="clientes" hidden aria-label="Clientes"></section>
+  <section id="escala" hidden aria-label="Escala"><p class="dvazio" style="padding:40px 0;text-align:center;color:var(--mut)">Aba Escala em construção.</p></section>
+  <section id="clientes" hidden aria-label="Gráficos clientes"></section>
   <section id="diario" hidden>
     <div class="dsub" role="tablist" aria-label="O que ver no diário"><button type="button" data-s="registro" class="on">Registro</button><button type="button" data-s="mensagens">Mensagens</button><button type="button" data-s="relatorios">Relatórios ao supervisor</button><button type="button" data-s="emails">E-mails</button></div>
     <div class="tw dtw t-reg"><table>
@@ -461,9 +462,11 @@ let MES='geral';document.getElementById('dCont').style.display='none';
 function meses12(){const r=[];for(let k=0;k<12;k++)r.push(new Date(INICIO_PLANO[0],INICIO_PLANO[1]+k,1));return r}
 function abas(){
   const box=document.getElementById('abas');box.replaceChildren();const hoje=ymDe(new Date());
-  const g=el('button','geral','Geral');g.type='button';g.setAttribute('role','tab');g.setAttribute('aria-selected',MES==='geral');g.title='Todas as inspeções, desde o primeiro dia';
+  const g=el('button','geral','Checklists');g.type='button';g.setAttribute('role','tab');g.setAttribute('aria-selected',MES==='geral');g.title='Todos os checklists, desde o primeiro dia';
   g.onclick=()=>{MES='geral';mostraDiario();for(const k in SEL)delete SEL[k];abas();resumoMes();render()};box.append(g);
-  const cB=el('button','clientes-ab','Clientes');cB.type='button';cB.setAttribute('role','tab');cB.setAttribute('aria-selected',MES==='clientes');cB.title='Clientes do SNIER';
+  const eB=el('button','escala-ab','Escala');eB.type='button';eB.setAttribute('role','tab');eB.setAttribute('aria-selected',MES==='escala');eB.title='Escala das equipes';
+  eB.onclick=()=>{MES='escala';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(eB);
+  const cB=el('button','clientes-ab','Gráficos clientes');cB.type='button';cB.setAttribute('role','tab');cB.setAttribute('aria-selected',MES==='clientes');cB.title='Gráficos para os clientes';
   cB.onclick=()=>{MES='clientes';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(cB);
   const dB=el('button','diario','Diário de bordo');dB.type='button';dB.setAttribute('role','tab');dB.setAttribute('aria-selected',MES==='diario');dB.title='Tudo o que o agente fez, recebeu e decidiu';
   dB.onclick=()=>{MES='diario';abas();mostraDiario();carregarDiario(true)};box.append(dB);
@@ -557,7 +560,7 @@ const DCOL={
  emails:['Recebido em','Nome','E-mail','Situação','Decidido por','Decidido em','Código enviado em','Observação']};
 const DCLS={registro:'t-reg',mensagens:'t-msg',relatorios:'t-msg',emails:'t-mail'};
 const DUN={registro:['registro','registros'],mensagens:['mensagem','mensagens'],relatorios:['relatório','relatórios'],emails:['e-mail','e-mails']};
-function mostraDiario(){const on=MES==='diario',cl=MES==='clientes';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=!cl;document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
+function mostraDiario(){const on=MES==='diario',cl=MES==='clientes'||MES==='escala';document.getElementById('escala').hidden=MES!=='escala';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=MES!=='clientes';document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
 function refiltra(){if(MES==='diario')renderDiario();else if(D)render()}
 async function carregarDiario(novo){
   const f=DFONTE[DSUB],sub=DSUB;
