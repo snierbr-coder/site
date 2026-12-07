@@ -264,12 +264,12 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .xl tbody tr:hover td{background:#FFFDEB}
 .xl tr.fds td{background:#F6F7FA}.xl tr.fds td.cdia{background:#EEF1F6}
 .xl tr.fer td{background:#FFF9D9}.xl tr.fer td.cdia small{color:#8A6D00;font-weight:700}
-.xl td.vz{background:#FFF5F5!important}.xl td.vz select{color:#C62828}
+.xl td.vz{background:#FFE9E9!important}.xl td.vz,.xl td.vz select{color:#D32F2F;font-weight:700}
 .xl td.cf{background:#FDE2E2!important;box-shadow:inset 0 0 0 2px #E57373}.xl td.cf select{color:#9C1C1C;font-weight:700}
 .xl select{font:500 13px Inter,sans-serif;border:0;background:transparent;width:100%;height:35px;cursor:pointer;padding:0 4px;text-align:center;text-align-last:center;color:inherit;-webkit-appearance:none;appearance:none;border-radius:6px}
 .xl select:hover:not(:disabled){background:rgba(252,230,26,.28)}.xl select:focus{outline:2px solid var(--cli-dest,#FCE61A);outline-offset:-2px}
 .nota .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px;border:1px solid var(--line)}
-.lg-fds{background:#F6F7FA}.lg-fer{background:#FFF9D9}.lg-vz{background:#FFF5F5}.lg-cf{background:#FDE2E2;border-color:#E57373!important}
+.lg-fds{background:#F6F7FA}.lg-fer{background:#FFF9D9}.lg-vz{background:#FFE9E9}.lg-cf{background:#FDE2E2;border-color:#E57373!important}
 .ecard{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
 .ecard-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--cli,#1F273F);color:#fff;border-bottom:3px solid var(--cli-dest,#FCE61A)}
 .ecard-h h4{margin:0;font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.02em}.ecard-h span{font-size:12px;color:#C8CFDD}
@@ -281,6 +281,11 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .li-cf{background:#FFF6F6}.li-cf .ico{background:#C62828;color:#fff}.li-cf p{color:#8E1B1B}
 .li .sug{margin-top:4px;color:var(--ink);font-size:13px}.li .sug b{color:var(--cli,#1F273F)}.li .sug .ebt{margin-left:6px;vertical-align:middle}
 .rel-sc{overflow-x:auto}
+.dchip{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:99px;font-weight:700;font-size:12.5px}
+.d-sab{background:#E3EDFB;color:#1F4E9A}.d-dom{background:#EFE6FB;color:#5B2A9A}.d-fer{background:#FFF4C2;color:#7A5B00}.d-no{background:#E4E7F0;color:#1F273F}
+.exp{position:relative}.exp-m{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid #D9DFE8;border-radius:12px;box-shadow:0 14px 36px rgba(15,25,50,.2);padding:6px;width:270px}
+.exp-m button{display:block;width:100%;text-align:left;font:600 13.5px Inter,sans-serif;color:#1F273F;background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}.exp-m button small{display:block;font-weight:500;color:#5B6B80;font-size:12px}
+.exp-m button:hover{background:#FFFBD6}
 .rel{width:100%;min-width:640px!important;border-collapse:collapse;font:13.5px Inter,sans-serif}
 .rel th{background:#F4F6FA;color:#1F273F;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
 .rel td{padding:9px 14px;border-bottom:1px solid #EEF1F5;color:var(--ink)}
@@ -292,13 +297,23 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .fer-res{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-radius:10px;font-size:13.5px}
 .fer-res span{flex:1 1 300px}
 .fer-ok{background:var(--ok-bg);color:#14532D;border:1px solid #BFE5CC}.fer-pend{background:#FFFBD6;color:#5C4A00;border:1px solid #F3E27A}
-.fer-pop{position:absolute;z-index:5;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(15,42,68,.18);padding:12px;max-height:420px;overflow:auto;min-width:min(560px,100%)}
-.fer-pop table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:0!important}
-.fer-pop th{font:700 11px Inter,sans-serif;text-transform:uppercase;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-.fer-pop td{padding:5px 8px;border-bottom:1px solid #EEF1F5}
-.fer-pop input[type=date]{font:13px Inter,sans-serif;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
-.fer-pop input[type=checkbox]{width:17px;height:17px;accent-color:var(--cli,#1F273F)}
-.fer-bt{display:flex;gap:8px;align-items:center;margin-top:10px}.fer-msg{font-size:12.5px}
+.fer-pop{position:absolute;z-index:20;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #D9DFE8;border-radius:14px;box-shadow:0 18px 48px rgba(15,25,50,.22);padding:0;max-height:520px;overflow:auto;width:min(860px,calc(100vw - 40px))}
+.fer-pop .fp-h{position:sticky;top:0;z-index:2;background:var(--cli,#1F273F);color:#fff;padding:12px 16px;border-bottom:3px solid var(--cli-dest,#FCE61A);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fer-pop .fp-h b{font:700 15px 'Space Grotesk',sans-serif}.fer-pop .fp-h small{color:#C9D3E3;font-size:12px}
+.fer-pop table{border-collapse:collapse;font-size:14px;width:100%;min-width:0!important}
+.fer-pop thead{position:static}
+.fer-pop th{position:sticky;top:50px;z-index:1;background:#F4F6FA!important;color:#1F273F!important;font:700 11px Inter,sans-serif!important;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:9px 10px!important;border-bottom:1px solid #D9DFE8!important;white-space:nowrap}
+.fer-pop td{padding:8px 10px;border-bottom:1px solid #EEF1F5;color:#1F273F;vertical-align:middle}
+.fer-pop tr.on td{background:#FFFBE0}
+.fer-pop tr.fp-sem td{background:#EEF8F0;font-weight:700;color:#14532D;border-bottom:2px solid #BFE5CC}
+.fer-pop tr.fp-sem.on td{background:#D9F2E0}
+.fer-pop td.nm{font-weight:600}.fer-pop td.tm2{color:#5B6B80;font-size:12.5px}
+.fer-pop input[type=date],.fer-pop select{font:13.5px Inter,sans-serif;color:#1F273F;background:#fff;padding:5px 7px;border:1px solid #C9D2DE;border-radius:7px;min-height:32px}
+.fer-pop select{max-width:230px}
+.fer-pop input[type=checkbox]{width:18px;height:18px;accent-color:var(--cli,#1F273F);cursor:pointer}
+.fer-pop .cb small{display:block;color:#5B6B80;font-size:11.5px;margin-top:2px}
+.fer-pop .fer-bt{position:sticky;bottom:0;background:#fff;border-top:1px solid #D9DFE8;padding:10px 16px;margin:0}
+.fer-bt{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.fer-msg{font-size:12.5px}
 .esub{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .esub button{font:600 13px Inter,sans-serif;min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--mut);cursor:pointer}
 .esub button.on{background:var(--cli,#1F273F);color:#fff;border-color:var(--cli,#1F273F)}
@@ -958,6 +973,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     let h='<div class="ehead"><div><h3>Escala '+Nome(x.mes)+'</h3><span class="e-info"></span></div><div class="eacoes">';
     if(editavel)h+='<button type="button" class="eic" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="eic" data-u="redo" title="Refazer">↷ Refazer</button><span class="e-salvo"></span>';
     if(editavel&&tipo==='proxima')h+='<button type="button" class="ebt mini" data-b="copia"'+(ant&&!trava?'':' disabled')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero"'+(trava?' disabled':'')+'>Começar do zero</button>';
+    h+='<span class="exp"><button type="button" class="ebt mini" data-x="abre">⤓ Exportar PDF ▾</button><div class="exp-m" hidden><button type="button" data-x="e">Só a escala<small>Para mandar aos bombeiros</small></button><button type="button" data-x="er">Escala e relatório</button><button type="button" data-x="elr">Escala, logbook e relatório<small>Completo</small></button></div></span>';
     h+='</div></div>';
     if(editavel)h+='<div class="efer"></div>';
     h+='<div class="xl-wrap"><div class="xl-sc'+(trava?' travada':'')+'"><table class="xl"><thead><tr><th rowspan="2" class="cdia">Dia</th><th colspan="6" class="hd">☀ Diurno</th><th colspan="4" class="hn">☾ Noturno</th></tr><tr class="sub"><th>Time</th><th>Posto 01<small>07h–19h</small></th><th>Posto 02<small>07h–19h</small></th><th>Posto 03<small>07h–19h</small></th><th>Posto 04<small>10h–22h</small></th><th>Posto 05<small>10h–22h</small></th><th class="sep">Time</th><th>Posto 01<small>19h–07h</small></th><th>Posto 02<small>19h–07h</small></th><th>Posto 03<small>19h–07h</small></th></tr></thead><tbody>';
@@ -969,6 +985,8 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
     h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
     box.innerHTML=h;
+    const em=box.querySelector('.exp-m');box.querySelectorAll('[data-x]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.x==='abre'){em.hidden=!em.hidden;return}em.hidden=true;exporta(box,b.dataset.x)});
+    document.addEventListener('click',ev=>{if(!ev.target.closest('.exp'))em.hidden=true});
     if(editavel){
       box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,box));
       box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>volta(b.dataset.u,box));
@@ -997,10 +1015,11 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   function minNot(p){const h=HOR[p.turno][p.posto];let m=0;for(const n of [-2,22,46]){m+=Math.max(0,Math.min(h[1],n+7)-Math.max(h[0],n))*60}return m*60/52.5}
   const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0')+' min':'')};
   function relatorio(x,P,F){
-    const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0,an:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;o.an+=minNot(p);if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
+    const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,sa:0,do:0,fe:0,an:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;o.an+=minNot(p);if(p.turno==='noite')o.no++;if(w===6)o.sa++;if(w===0)o.do++;if(FER[p.data])o.fe++});
+    const ch=(v,c)=>v?'<span class="dchip '+c+'">'+v+'</span>':'—';
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p class="vazio">Sem plantões preenchidos.</p>';
     const mx=Math.max(...l.map(id=>r[id].pl));
-    return '<div class="rel-sc"><table class="rel"><thead><tr><th>Bombeiro</th><th>Plantões</th><th>Horas</th><th>Noites</th><th>Adicional noturno<br><small>22h–5h</small></th><th>Fins de semana</th><th>Feriados</th><th>Férias</th></tr></thead><tbody>'+l.map(id=>{const o=r[id],fe=F.filter(f=>f.bombeiro_id===+id).map(f=>dm(f.inicio)+'–'+dm(f.fim)).join(', ');return '<tr><td><b>'+esc(nomeB(+id))+'</b></td><td><div class="bar"><span style="width:'+Math.round(o.pl/mx*100)+'%"></span></div><b>'+o.pl+'</b></td><td>'+o.pl*12+' h</td><td>'+o.no+'</td><td>'+(o.an?hm(o.an):'—')+'</td><td>'+o.fs+'</td><td>'+(o.fe||'—')+'</td><td>'+(fe||'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="nota">Prévia do planejado, não é folha. Adicional noturno: horas entre 22h e 5h, com hora reduzida (cada noite de 19h às 7h = 8 h noturnas). Horas extras não entram na prévia: dependem do ponto real.</p>';
+    return '<div class="rel-sc"><table class="rel"><thead><tr><th>Bombeiro</th><th>Plantões</th><th>Horas</th><th>Noites</th><th>Adicional noturno<br><small>22h–5h</small></th><th>Sábados</th><th>Domingos</th><th>Feriados</th><th>Férias</th><th>Cobre férias de</th></tr></thead><tbody>'+l.map(id=>{const o=r[id],fe=F.filter(f=>f.bombeiro_id===+id).map(f=>dm(f.inicio)+'–'+dm(f.fim)).join(', '),co=F.filter(f=>f.substituto_id===+id).map(f=>nomeB(f.bombeiro_id)+' ('+dm(f.inicio)+'–'+dm(f.fim)+')').join(', ');return '<tr><td><b>'+esc(nomeB(+id))+'</b></td><td><div class="bar"><span style="width:'+Math.round(o.pl/mx*100)+'%"></span></div><b>'+o.pl+'</b></td><td>'+o.pl*12+' h</td><td>'+ch(o.no,'d-no')+'</td><td>'+(o.an?hm(o.an):'—')+'</td><td>'+ch(o.sa,'d-sab')+'</td><td>'+ch(o.do,'d-dom')+'</td><td>'+ch(o.fe,'d-fer')+'</td><td>'+(fe||'—')+'</td><td>'+esc(co||'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="nota">Prévia do planejado, não é folha. Adicional noturno: horas entre 22h e 5h, com hora reduzida (cada noite de 19h às 7h = 8 h noturnas). Horas extras não entram na prévia: dependem do ponto real.</p>';
   }
   function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#C62828':'#1E8E4E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
   function registra(box,acao,detalhe,conflito){
@@ -1060,36 +1079,115 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       grade(box,x,true,st.tipo);
     }catch(err){salvo(box,'Não salvou: '+(err.message||err),true);box.querySelectorAll('[data-b]').forEach(b=>b.disabled=false)}
   }
-  // Férias do mês: lista dos ativos com quadradinho; marcado abre "de / até" (já com o mês inteiro).
+  // Quem estaria em cada posto sem as férias (cópia do mês anterior): diz quais plantões a pessoa de férias deixa.
+  async function esperado(x){if(x._esp)return x._esp;const ant=ESC.find(e=>e.mes===antes(x.mes)),M={};if(ant){try{(await copia(ant,x.mes)).forEach(l=>M[l.data+'|'+l.turno+'|'+l.posto]=l.bombeiro_id)}catch(e){}}return x._esp=M}
+  // Plantões de quem sai de férias entre a e b: os que ainda estão com ele, os vazios que eram dele e os que já estão com o substituto antigo.
+  function deixados(st,M,bid,a,b,sub){return st.P.filter(p=>{if(p.data<a||p.data>b)return false;const e=M[p.data+'|'+p.turno+'|'+p.posto];return p.bombeiro_id===bid||(e===bid&&(!p.bombeiro_id||(sub&&p.bombeiro_id===sub)))})}
+  // Sugeridos: quem pode pegar todos esses plantões sem criar conflito (menos plantões no mês primeiro).
+  function sugeridos(st,slots,bid,Fx){
+    const tot={};st.P.forEach(p=>{if(p.bombeiro_id)tot[p.bombeiro_id]=(tot[p.bombeiro_id]||0)+1});const ok=[];
+    BOMB.filter(b=>b.ativo!==false&&b.id!==bid).forEach(b=>{
+      if(slots.some(s=>deFerias(Fx,b.id,s.data)))return;
+      const ant=conflitosDe(st.P,b.id,Fx).length,old=slots.map(s=>s.bombeiro_id);slots.forEach(s=>s.bombeiro_id=b.id);
+      const dep=conflitosDe(st.P,b.id,Fx).length;slots.forEach((s,i)=>s.bombeiro_id=old[i]);
+      if(dep<=ant)ok.push({b,n:(tot[b.id]||0)-slots.filter((s,i)=>old[i]===b.id).length})});
+    return ok.sort((p,q)=>p.n-q.n);
+  }
+  // Férias do mês: "Sem férias neste mês" em primeiro; cada bombeiro com quadradinho, De/Até e quem cobre.
   function ferias(box){
     const st=box._st,x=st.x,el=box.querySelector('.efer'),ini=x.mes+'-01',fim=x.mes+'-'+String(diasMes(x.mes)).padStart(2,'0');
     if(st.semTabela){el.innerHTML='<div class="fer-res fer-pend">⚠ A tabela de férias ainda não existe no banco. Rode o comando no Supabase.</div>';return}
-    const res=()=>st.F.length?'<b>Férias:</b> '+st.F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+')').join(' · '):(x.ferias_ok?'<b>Sem férias neste mês</b>':'<b>Férias do mês:</b> ainda não informado');
+    const res=()=>st.F.length?'<b>Férias:</b> '+st.F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+(f.substituto_id?', cobre '+esc(nomeB(f.substituto_id)):'')+')').join(' · '):(x.ferias_ok?'<b>Sem férias neste mês</b>':'<b>Férias do mês:</b> ainda não informado');
     const ativos=BOMB.filter(b=>b.ativo!==false).sort((a,b)=>String(a.primeiro_nome).localeCompare(String(b.primeiro_nome),'pt'));
+    const semOk=x.ferias_ok&&!st.F.length;
     el.innerHTML='<div class="fer-res '+(x.ferias_ok?'fer-ok':'fer-pend')+'"><span>'+(x.ferias_ok?'✓ ':'🔒 ')+res()+'</span><button type="button" class="ebt mini sec" data-f="abre">Férias ▾</button>'+(x.ferias_ok?'':'<button type="button" class="ebt mini" data-f="sem">Sem férias neste mês</button>')+'</div>'+
-      '<div class="fer-pop" hidden><table><thead><tr><th></th><th>Bombeiro</th><th>Time</th><th>De</th><th>Até</th></tr></thead><tbody>'+ativos.map(b=>{const f=st.F.find(q=>q.bombeiro_id===b.id);return '<tr data-bid="'+b.id+'"><td><input type="checkbox"'+(f?' checked':'')+' aria-label="'+esc(b.primeiro_nome)+' de férias"></td><td>'+esc(b.primeiro_nome||b.nome)+'</td><td>'+esc(b.equipe||'')+'</td><td><input type="date" class="fi" min="'+ini+'" max="'+fim+'" value="'+(f?f.inicio:ini)+'"'+(f?'':' hidden')+'></td><td><input type="date" class="ff" min="'+ini+'" max="'+fim+'" value="'+(f?f.fim:fim)+'"'+(f?'':' hidden')+'></td></tr>'}).join('')+'</tbody></table><div class="fer-bt"><button type="button" class="ebt mini" data-f="salva">Salvar férias</button><button type="button" class="ebt mini sec" data-f="fecha">Cancelar</button><span class="fer-msg"></span></div></div>';
-    const pop=el.querySelector('.fer-pop');
-    pop.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>c.closest('tr').querySelectorAll('input[type=date]').forEach(i=>i.hidden=!c.checked));
+      '<div class="fer-pop" hidden><div class="fp-h"><div><b>Férias de '+esc(nomeMes(x.mes))+'</b><br><small>Marque quem sai de férias, as datas e quem cobre.</small></div></div>'+
+      '<table><thead><tr><th></th><th>Bombeiro</th><th>Time</th><th>De</th><th>Até</th><th>Quem cobre</th></tr></thead><tbody>'+
+      '<tr class="fp-sem'+(semOk?' on':'')+'"><td><input type="checkbox" class="sem"'+(semOk?' checked':'')+' aria-label="Sem férias neste mês"></td><td colspan="5">Sem férias neste mês</td></tr>'+
+      ativos.map(b=>{const f=st.F.find(q=>q.bombeiro_id===b.id);return '<tr data-bid="'+b.id+'"'+(f?' class="on" data-sub="'+(f.substituto_id||'')+'"':'')+'><td><input type="checkbox" class="pb"'+(f?' checked':'')+' aria-label="'+esc(b.primeiro_nome)+' de férias"></td><td class="nm">'+esc(b.primeiro_nome||b.nome)+'</td><td class="tm2">'+esc(eqNome(String(b.equipe||'').toUpperCase())||'')+'</td><td><input type="date" class="fi" min="'+ini+'" max="'+fim+'" value="'+(f?f.inicio:ini)+'"'+(f?'':' hidden')+'></td><td><input type="date" class="ff" min="'+ini+'" max="'+fim+'" value="'+(f?f.fim:fim)+'"'+(f?'':' hidden')+'></td><td class="cb"><select class="fs"'+(f?'':' hidden')+'><option value="">Carregando…</option></select><small></small></td></tr>'}).join('')+
+      '</tbody></table><div class="fer-bt"><button type="button" class="ebt mini" data-f="salva">Salvar</button><button type="button" class="ebt mini sec" data-f="fecha">Cancelar</button><span class="fer-msg"></span></div></div>';
+    const pop=el.querySelector('.fer-pop'),semC=pop.querySelector('.sem');let M=null;
+    const linhas=()=>[...pop.querySelectorAll('tr[data-bid]')];
+    const Fx=()=>linhas().filter(tr=>tr.querySelector('.pb').checked).map(tr=>({bombeiro_id:+tr.dataset.bid,inicio:tr.querySelector('.fi').value,fim:tr.querySelector('.ff').value}));
+    function opcoes(tr){
+      const sel=tr.querySelector('.fs'),sm=tr.querySelector('.cb small');if(!tr.querySelector('.pb').checked){sel.hidden=true;sm.textContent='';return}
+      sel.hidden=false;if(!M){sel.innerHTML='<option value="">Carregando…</option>';return}
+      const bid=+tr.dataset.bid,a=tr.querySelector('.fi').value,b=tr.querySelector('.ff').value,cur=sel.value||tr.dataset.sub||'';
+      const ant=st.F.find(f=>f.bombeiro_id===bid),slots=a&&b?deixados(st,M,bid,a,b,ant&&ant.substituto_id):[];
+      const sug=slots.length?sugeridos(st,slots,bid,Fx()):[],ids=new Set(sug.map(o=>o.b.id));
+      let h='<option value="">Ninguém (deixar vazio)</option>';
+      if(sug.length)h+='<optgroup label="Sugeridos: livres, sem conflito">'+sug.map(o=>'<option value="'+o.b.id+'">'+esc(o.b.primeiro_nome||o.b.nome)+' · '+plant(o.n)+' no mês</option>').join('')+'</optgroup>';
+      h+='<optgroup label="Todos os bombeiros">'+ativos.filter(o=>o.id!==bid&&!ids.has(o.id)).map(o=>'<option value="'+o.id+'">'+esc(o.primeiro_nome||o.nome)+'</option>').join('')+'</optgroup>';
+      sel.innerHTML=h;sel.value=cur;if(sel.value!==String(cur))sel.value='';
+      sm.textContent=slots.length?'Cobre '+plant(slots.length)+': '+slots.map(p=>dm(p.data).slice(0,2)+(p.turno==='noite'?'n':'')).join(', '):'Nenhum plantão dele nessas datas';
+    }
+    const todas=()=>linhas().forEach(opcoes);
+    esperado(x).then(m=>{M=m;todas()});
+    semC.onchange=()=>{semC.closest('tr').classList.toggle('on',semC.checked);if(semC.checked)linhas().forEach(tr=>{const c=tr.querySelector('.pb');if(c.checked){c.checked=false;c.onchange()}})};
+    linhas().forEach(tr=>{const c=tr.querySelector('.pb');c.onchange=()=>{tr.classList.toggle('on',c.checked);tr.querySelectorAll('input[type=date]').forEach(i=>i.hidden=!c.checked);if(c.checked&&semC.checked){semC.checked=false;semC.closest('tr').classList.remove('on')}todas()};
+      tr.querySelectorAll('input[type=date]').forEach(i=>i.onchange=todas);tr.querySelector('.fs').onchange=e=>{tr.dataset.sub=e.target.value;todas()}});
     el.querySelector('[data-f=abre]').onclick=()=>pop.hidden=!pop.hidden;
     el.querySelector('[data-f=fecha]').onclick=()=>{pop.hidden=true};
-    const sem=el.querySelector('[data-f=sem]');
-    if(sem)sem.onclick=async()=>{const r=await sb.from('bg_escalas').update({ferias_ok:true}).eq('id',x.id);if(r.error){alert('Não salvou: '+r.error.message);return}
+    const semSalva=async()=>{let r=await sb.from('bg_ferias').delete().eq('escala_id',x.id);if(r.error)throw r.error;st.F=[];
+      r=await sb.from('bg_escalas').update({ferias_ok:true}).eq('id',x.id);if(r.error)throw r.error;
       x.ferias_ok=true;await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Informado: sem férias em '+nomeMes(x.mes),conflito:false});grade(box,x,true,st.tipo)};
+    const sem=el.querySelector('[data-f=sem]');
+    if(sem)sem.onclick=()=>semSalva().catch(err=>alert('Não salvou: '+(err.message||err)));
     el.querySelector('[data-f=salva]').onclick=async()=>{
       const m=el.querySelector('.fer-msg'),novas=[];let erro='';
-      pop.querySelectorAll('tbody tr').forEach(tr=>{if(!tr.querySelector('input[type=checkbox]').checked)return;const a=tr.querySelector('.fi').value,b=tr.querySelector('.ff').value;
-        if(!a||!b||b<a)erro='Confira as datas de '+tr.children[1].textContent+'.';novas.push({escala_id:x.id,bombeiro_id:+tr.dataset.bid,inicio:a,fim:b,criado_por:quem})});
+      if(semC.checked){m.textContent='Salvando…';try{await semSalva()}catch(err){m.textContent='Não salvou: '+(err.message||err);m.style.color='#C62828'}return}
+      linhas().forEach(tr=>{if(!tr.querySelector('.pb').checked)return;const a=tr.querySelector('.fi').value,b=tr.querySelector('.ff').value,sub=tr.querySelector('.fs').value;
+        if(!a||!b||b<a)erro='Confira as datas de '+tr.children[1].textContent+'.';const o={escala_id:x.id,bombeiro_id:+tr.dataset.bid,inicio:a,fim:b,criado_por:quem};if(sub)o.substituto_id=+sub;novas.push(o)});
       if(erro){m.textContent=erro;m.style.color='#C62828';return}
-      if(!novas.length){m.textContent='Marque quem está de férias ou use "Sem férias neste mês".';m.style.color='#C62828';return}
+      if(!novas.length){m.textContent='Marque quem está de férias ou "Sem férias neste mês".';m.style.color='#C62828';return}
       m.textContent='Salvando…';m.style.color='';
       try{
+        if(!M)M=await esperado(x);
+        const cob=novas.filter(f=>f.substituto_id).map(f=>{const ant=st.F.find(q=>q.bombeiro_id===f.bombeiro_id);return {f,slots:deixados(st,M,f.bombeiro_id,f.inicio,f.fim,ant&&ant.substituto_id)}});
         let r=await sb.from('bg_ferias').delete().eq('escala_id',x.id);if(r.error)throw r.error;
-        r=await sb.from('bg_ferias').insert(novas).select();if(r.error)throw r.error;st.F=r.data;
+        r=await sb.from('bg_ferias').insert(novas).select();
+        if(r.error&&/substituto/.test(r.error.message)){alert('Falta criar a coluna "quem cobre" no banco. As férias foram salvas sem a cobertura. Peça ao Claude o comando do Supabase.');novas.forEach(f=>delete f.substituto_id);cob.length=0;r=await sb.from('bg_ferias').insert(novas).select()}
+        if(r.error)throw r.error;st.F=r.data;
         r=await sb.from('bg_escalas').update({ferias_ok:true}).eq('id',x.id);if(r.error)throw r.error;x.ferias_ok=true;
         await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Férias de '+nomeMes(x.mes)+': '+novas.map(f=>nomeB(f.bombeiro_id)+' ('+dm(f.inicio)+' a '+dm(f.fim)+')').join(', '),conflito:false});
-        await tiraFerias(box);grade(box,x,true,st.tipo);
+        await tiraFerias(box);
+        for(const c of cob){const sub=c.f.substituto_id,ids=c.slots.filter(p=>p.bombeiro_id!==sub).map(p=>p.id);if(!ids.length)continue;
+          const u=await sb.from('bg_escala_postos').update({bombeiro_id:sub}).in('id',ids);if(u.error)throw u.error;c.slots.forEach(p=>p.bombeiro_id=sub);
+          await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Cobertura de férias: '+nomeB(sub)+' cobre '+nomeB(c.f.bombeiro_id)+' em '+plant(c.slots.length)+' ('+c.slots.map(p=>dm(p.data)).join(', ')+')',conflito:false})}
+        grade(box,x,true,st.tipo);
       }catch(err){m.textContent='Não salvou: '+(err.message||err);m.style.color='#C62828'}
     };
+  }
+  // Exportar PDF: abre uma página pronta para imprimir (Salvar como PDF). e = só escala; er = escala e relatório; elr = escala, logbook e relatório.
+  function exporta(box,modo){
+    const st=box._st,{x,P,L,F}=st,K={};P.forEach(p=>K[p.data+'|'+p.turno+'|'+p.posto]=p);
+    const nm=p=>p&&p.bombeiro_id?esc(nomeB(p.bombeiro_id)):'<span class="vz">—</span>';
+    let g='<table class="gr"><thead><tr><th rowspan="2" class="cd">Dia</th><th colspan="6" class="hd">☀ Diurno</th><th colspan="4" class="hn">☾ Noturno</th></tr><tr class="sb"><th>Time</th><th>Posto 01<small>07h–19h</small></th><th>Posto 02<small>07h–19h</small></th><th>Posto 03<small>07h–19h</small></th><th>Posto 04<small>10h–22h</small></th><th>Posto 05<small>10h–22h</small></th><th class="sp">Time</th><th>Posto 01<small>19h–07h</small></th><th>Posto 02<small>19h–07h</small></th><th>Posto 03<small>19h–07h</small></th></tr></thead><tbody>';
+    for(let i=1;i<=diasMes(x.mes);i++){const d=x.mes+'-'+String(i).padStart(2,'0'),w=new Date(d+'T12:00:00').getDay(),pd=K[d+'|dia|1'],pn=K[d+'|noite|1'];
+      g+='<tr class="'+(FER[d]?'fe':w===0||w===6?'fs':'')+'"><td class="cd"><b>'+d.slice(8)+'</b><small>'+SEM[w]+(FER[d]?' · feriado':'')+'</small></td><td><span class="tm t-'+(pd?pd.equipe.toLowerCase():'')+'">'+eqNome(pd&&pd.equipe)+'</span></td>';
+      [1,2,3,4,5].forEach(po=>{const p=K[d+'|dia|'+po];g+='<td'+(p&&!p.bombeiro_id?' class="v"':'')+'>'+nm(p)+'</td>'});
+      g+='<td class="sp"><span class="tm t-'+(pn?pn.equipe.toLowerCase():'')+'">'+eqNome(pn&&pn.equipe)+'</span></td>';
+      [1,2,3].forEach(po=>{const p=K[d+'|noite|'+po];g+='<td'+(p&&!p.bombeiro_id?' class="v"':'')+'>'+nm(p)+'</td>'});g+='</tr>'}
+    g+='</tbody></table>';
+    const fer=F.length?'<p class="fer"><b>Férias:</b> '+F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+(f.substituto_id?', cobre '+esc(nomeB(f.substituto_id)):'')+')').join(' · ')+'</p>':'';
+    let corpo='<section class="pg">'+g+fer+'<p class="lg"><i class="l1"></i>fim de semana <i class="l2"></i>feriado <i class="l3"></i>posto vazio</p></section>';
+    if(modo==='elr')corpo+='<section class="pg quebra"><h2>Logbook</h2>'+(L.length?'<table class="lb"><thead><tr><th>Quando</th><th>Quem</th><th>O que foi feito</th></tr></thead><tbody>'+L.map(l=>'<tr><td>'+hora(l.quando)+'</td><td>'+esc(String(l.quem||'').split('@')[0])+'</td><td>'+esc(l.detalhe)+'</td></tr>').join('')+'</tbody></table>':'<p>Nenhum registro.</p>')+'</section>';
+    if(modo!=='e')corpo+='<section class="pg quebra"><h2>Relatório por bombeiro <small>prévia do planejado</small></h2>'+relatorio(x,P,F)+'</section>';
+    const css='@page{size:A4 landscape;margin:9mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:10.5px Inter,Arial,sans-serif;color:#1F273F}'+
+      '.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 19px "Space Grotesk",Arial,sans-serif}.cab span{margin-left:auto;font-size:11px;color:#C9D3E3;text-align:right}'+
+      'table{border-collapse:collapse;width:100%}.gr th,.gr td{border:1px solid #DDE2EA;text-align:center;padding:2px 3px;height:17px;white-space:nowrap}.gr thead th{background:#1F273F;color:#fff;font:700 10px Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}.gr th.hd{border-bottom:3px solid #FCE61A}.gr th.hn{background:#141A2B}'+
+      '.gr tr.sb th{background:#F4F6FA;color:#1F273F;text-transform:none;letter-spacing:0;font:700 9.5px Arial,sans-serif}.gr th small{display:block;font-weight:400;color:#5B6B80;font-size:8.5px}.gr td.cd{background:#FAFBFC;width:42px}.gr td.cd b{font:700 12px Arial,sans-serif}.gr td.cd small{display:block;font-size:7.5px;text-transform:uppercase;color:#5B6B80}'+
+      '.gr .sp{border-left:2px solid #9AA6B8}.gr tr.fs td{background:#F1F3F8}.gr tr.fe td{background:#FFF7CC}.gr td.v{background:#FFE9E9!important}.vz{color:#D32F2F;font-weight:700}'+
+      '.tm{display:inline-block;padding:1px 7px;border-radius:99px;font-weight:700;font-size:9px}.t-alfa{background:#FCE61A;color:#3D3500}.t-charlie{background:#D8F5DC;color:#1E6B2C}.t-bravo{background:#E1E5F2;color:#1F273F}.t-delta{background:#EBE3F7;color:#4A2C7A}'+
+      '.fer{margin:6px 0 0;font-size:10.5px}.lg{margin:4px 0 0;color:#5B6B80;font-size:9.5px}.lg i{display:inline-block;width:10px;height:10px;border:1px solid #DDE2EA;border-radius:2px;vertical-align:-1px;margin:0 3px 0 10px}.lg .l1{background:#F1F3F8}.lg .l2{background:#FFF7CC}.lg .l3{background:#FFE9E9}'+
+      'h2{font:700 15px "Space Grotesk",Arial,sans-serif;margin:4px 0 8px;padding-bottom:4px;border-bottom:3px solid #FCE61A;display:inline-block}h2 small{font:500 10px Arial;color:#5B6B80}.quebra{break-before:page}'+
+      '.lb th,.rel th{background:#F4F6FA;color:#1F273F;font:700 9.5px Arial,sans-serif;text-transform:uppercase;text-align:left;padding:5px 8px;border-bottom:1px solid #DDE2EA}.lb td,.rel td{padding:4px 8px;border-bottom:1px solid #EEF1F5}.lb tr{break-inside:avoid}'+
+      '.rel td:nth-child(2){display:flex;align-items:center;gap:6px}.bar{flex:1;height:5px;border-radius:9px;background:#EEF1F6;overflow:hidden;min-width:50px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#1F273F,#3DD84B)}'+
+      '.dchip{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:99px;font-weight:700}.d-sab{background:#E3EDFB;color:#1F4E9A}.d-dom{background:#EFE6FB;color:#5B2A9A}.d-fer{background:#FFF4C2;color:#7A5B00}.d-no{background:#E4E7F0}.nota{color:#5B6B80;font-size:9.5px}.rod{margin-top:6px;color:#8A96A8;font-size:8.5px;text-align:right}';
+    const tit='Escala '+Nome(x.mes);
+    const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para snier.com.br e tente de novo.');return}
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(tit)+' · Brasil Gestão</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet"><style>'+css+'</style></head><body><div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" onerror="this.remove()" alt=""><h1>'+esc(tit)+'</h1><span>Brasil Gestão · Escala 12x36<br>Gerado em '+new Date().toLocaleString('pt-BR')+'</span></div>'+corpo+'<p class="rod">SNIER · snier.com.br</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+    w.document.close();
   }
 })();
 </script>
