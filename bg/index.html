@@ -233,22 +233,71 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .dtw.t-msg th:nth-child(2){width:96px}.dtw.t-msg th:nth-child(3){width:170px}.dtw.t-msg th:nth-child(4){width:auto}.dtw.t-msg th:nth-child(5){width:110px}.dtw.t-msg th:nth-child(6){width:96px}
 .dtw.t-mail th:nth-child(2){width:170px}.dtw.t-mail th:nth-child(3){width:210px}.dtw.t-mail th:nth-child(4){width:130px}.dtw.t-mail th:nth-child(5){width:110px}.dtw.t-mail th:nth-child(6){width:110px}.dtw.t-mail th:nth-child(7){width:110px}.dtw.t-mail th:nth-child(8){width:auto}
 .dtw.t-msg table{min-width:900px}.dtw.t-mail table{min-width:1000px}
-.xl-wrap{display:flex;flex-direction:column;gap:14px}
-.xl-sc{overflow-x:auto;width:100%}
-.xl{width:100%!important;min-width:760px!important;border-collapse:collapse;font:12px Calibri,Carlito,Arial,sans-serif;color:#000;background:#fff}
-.xl th,.xl td{border:1px solid #9AA6B4;padding:2px 3px;text-align:center;white-space:nowrap;height:22px}
-.xl thead th{background:#1F3864;color:#fff;font-weight:700}
-.xl thead tr.sub th{background:#D9E1F2;color:#1F3864}
-.xl th.hd{background:#FFF2CC;color:#7F6000}.xl th.hn{background:#D9D2E9;color:#3F2A6E}
-.xl td.dt{font-weight:700;background:#F2F2F2;text-align:left}.xl td.eq{font-weight:700;font-size:11px}
-.xl tr.fds td{background:#EDEDED}.xl tr.fer td{background:#FCE4D6}
-.xl td.vz{color:#C00000;font-weight:700}.xl td.cf{background:#FFC7CE!important;color:#9C0006}
-.xl select{font:12px Calibri,Carlito,Arial,sans-serif;border:0;background:transparent;width:100%;min-width:0;max-width:none;text-overflow:ellipsis;cursor:pointer;padding:0;text-align:center;text-align-last:center;color:inherit;-webkit-appearance:none;appearance:none}
-.xl select:hover{background:#DDEBF7}
-.elog{width:100%;box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
-.elog h4{margin:0 0 6px;font:700 14px 'Space Grotesk',sans-serif}.elog p{margin:0 0 6px;color:var(--mut)}.elog p.cf{color:#B42318}
-.erel{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-.ecria{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 0}
+.xl-wrap{display:flex;flex-direction:column;gap:16px}
+.ehead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ehead h3{margin:0 0 6px;font:700 20px 'Space Grotesk',sans-serif;color:var(--cli,#1F273F)}
+.e-info{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:99px;background:#EEF1F6;color:#1F273F}
+.chip-am{background:var(--am-bg);color:var(--am)}.chip-ve{background:var(--ve-bg);color:var(--ve)}.chip-ok{background:var(--ok-bg);color:var(--ok)}
+.eacoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eic{font:600 12px Inter,sans-serif;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--cli,#1F273F);cursor:pointer}
+.eic:hover:not(:disabled){background:#FFFBD6;border-color:var(--cli-dest,#FCE61A)}.eic:disabled{opacity:.4;cursor:default}
+.e-salvo{font-size:12px;font-weight:600;min-width:60px}
+.xl-sc{overflow-x:auto;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;position:relative}
+.xl-sc.travada .xl tbody{opacity:.35;pointer-events:none;filter:grayscale(.6)}
+.trava-msg{position:absolute;top:110px;left:50%;transform:translateX(-50%);background:var(--cli,#1F273F);color:#fff;font:600 14px Inter,sans-serif;padding:12px 18px;border-radius:10px;border-bottom:3px solid var(--cli-dest,#FCE61A);box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}
+.xl{width:100%!important;min-width:860px!important;border-collapse:separate;border-spacing:0;font:13px Inter,sans-serif;color:var(--ink)}
+.xl th,.xl td{border-bottom:1px solid #EDF0F4;border-right:1px solid #F1F3F7;padding:0;text-align:center;white-space:nowrap;height:30px}
+.xl thead th{position:sticky;top:0;z-index:1}
+.xl thead tr:first-child th{background:var(--cli,#1F273F);color:#fff;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.06em;text-transform:uppercase;height:34px;border-right:1px solid #2E3854}
+.xl thead th.hd{border-bottom:3px solid var(--cli-dest,#FCE61A)}.xl thead th.hn{background:#141A2B;border-bottom:3px solid #8C96B4}
+.xl thead tr.sub th{background:#F4F6FA;color:#1F273F;font:600 12px Inter,sans-serif;height:40px;top:34px;border-bottom:1px solid var(--line)}
+.xl thead tr.sub th small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.xl th.cdia{width:58px;background:var(--cli,#1F273F)}
+.xl td.cdia{width:58px;background:#FAFBFC;border-right:1px solid var(--line)}
+.xl td.cdia b{display:block;font:700 17px/1.05 'Space Grotesk',sans-serif;color:var(--cli,#1F273F)}
+.xl td.cdia small{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.xl .sep{border-left:2px solid #C9D0DC}
+.tm{display:inline-block;min-width:62px;font:700 11px Inter,sans-serif;padding:3px 8px;border-radius:99px;letter-spacing:.03em}
+.t-alfa{background:#FFF7B8;color:#6B5A00}.t-charlie{background:#DDF7E0;color:#1B6B26}.t-bravo{background:#DCE3F5;color:#1F273F}.t-delta{background:#E7E3F3;color:#3D3470}
+.xl tbody tr:hover td{background:#FFFDEB}
+.xl tr.fds td{background:#F6F7FA}.xl tr.fds td.cdia{background:#EEF1F6}
+.xl tr.fer td{background:#FFF9D9}.xl tr.fer td.cdia small{color:#8A6D00;font-weight:700}
+.xl td.vz{background:#FFF5F5!important}.xl td.vz select{color:#C62828}
+.xl td.cf{background:#FDE2E2!important;box-shadow:inset 0 0 0 2px #E57373}.xl td.cf select{color:#9C1C1C;font-weight:700}
+.xl select{font:500 13px Inter,sans-serif;border:0;background:transparent;width:100%;height:30px;cursor:pointer;padding:0 4px;text-align:center;text-align-last:center;color:inherit;-webkit-appearance:none;appearance:none;border-radius:6px}
+.xl select:hover:not(:disabled){background:rgba(252,230,26,.28)}.xl select:focus{outline:2px solid var(--cli-dest,#FCE61A);outline-offset:-2px}
+.nota .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px;border:1px solid var(--line)}
+.lg-fds{background:#F6F7FA}.lg-fer{background:#FFF9D9}.lg-vz{background:#FFF5F5}.lg-cf{background:#FDE2E2;border-color:#E57373!important}
+.ecard{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.ecard-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--cli,#1F273F);color:#fff;border-bottom:3px solid var(--cli-dest,#FCE61A)}
+.ecard-h h4{margin:0;font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.02em}.ecard-h span{font-size:12px;color:#C8CFDD}
+.e-log{max-height:420px;overflow:auto}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-bottom:1px solid #EEF1F5}
+.li:last-child{border-bottom:0}.li:hover{background:#FAFBFC}
+.li .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#EEF1F6;color:var(--cli,#1F273F);font:700 13px Inter,sans-serif}
+.li p{margin:0;font-size:13.5px;color:var(--ink)}.li small{font-size:11.5px;color:var(--mut)}
+.li-cf{background:#FFF6F6}.li-cf .ico{background:#C62828;color:#fff}.li-cf p{color:#8E1B1B}
+.li .sug{margin-top:4px;color:var(--ink);font-size:13px}.li .sug b{color:var(--cli,#1F273F)}.li .sug .ebt{margin-left:6px;vertical-align:middle}
+.rel-sc{overflow-x:auto}
+.rel{width:100%;min-width:640px!important;border-collapse:collapse;font:13.5px Inter,sans-serif}
+.rel th{background:#F4F6FA;color:#1F273F;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rel td{padding:9px 14px;border-bottom:1px solid #EEF1F5;color:var(--ink)}
+.rel tr:nth-child(even) td{background:#FBFCFD}.rel tr:hover td{background:#FFFDEB}
+.rel td:nth-child(2){display:flex;align-items:center;gap:8px;min-width:150px}
+.bar{flex:1;height:6px;border-radius:99px;background:#EEF1F6;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cli,#1F273F),#3DD84B)}
+.ecard .nota{padding:8px 16px 12px;margin:0}
+.efer{margin-bottom:12px;position:relative}
+.fer-res{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-radius:10px;font-size:13.5px}
+.fer-res span{flex:1 1 300px}
+.fer-ok{background:var(--ok-bg);color:#14532D;border:1px solid #BFE5CC}.fer-pend{background:#FFFBD6;color:#5C4A00;border:1px solid #F3E27A}
+.fer-pop{position:absolute;z-index:5;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(15,42,68,.18);padding:12px;max-height:420px;overflow:auto;min-width:min(560px,100%)}
+.fer-pop table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:0!important}
+.fer-pop th{font:700 11px Inter,sans-serif;text-transform:uppercase;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.fer-pop td{padding:5px 8px;border-bottom:1px solid #EEF1F5}
+.fer-pop input[type=date]{font:13px Inter,sans-serif;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+.fer-pop input[type=checkbox]{width:17px;height:17px;accent-color:var(--cli,#1F273F)}
+.fer-bt{display:flex;gap:8px;align-items:center;margin-top:10px}.fer-msg{font-size:12.5px}
 .esub{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .esub button{font:600 13px Inter,sans-serif;min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--mut);cursor:pointer}
 .esub button.on{background:var(--cli,#1F273F);color:#fff;border-color:var(--cli,#1F273F)}
@@ -781,7 +830,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
 })();
 </script>
 <script>
-// Escala: Escalas antigas | Escala atual | Próxima escala. Grade no estilo planilha, logbook e relatório (prévia).
+// Escala: Escalas antigas | Escala atual | Próxima escala. Grade, férias do mês, logbook e relatório (prévia).
 (function(){
   const $=id=>document.getElementById(id);
   const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -793,6 +842,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   const diasMes=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
   const dnum=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
   const ddata=n=>new Date(n*864e5).toISOString().slice(0,10);
+  const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const PAR={ALFA:'CHARLIE',CHARLIE:'ALFA',BRAVO:'DELTA',DELTA:'BRAVO'};
   const ANCORA={dia:{data:'2026-12-01',equipe:'CHARLIE'},noite:{data:'2026-12-01',equipe:'DELTA'}};
@@ -820,7 +870,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     $('eAntTb').innerHTML=l.length?l.map(x=>'<tr data-id="'+x.id+'"><td><b>'+Nome(x.mes)+'</b></td><td>'+esc(x.origem)+'</td><td>'+(CONT[x.id]||0)+' de '+diasMes(x.mes)*8+'</td><td>'+esc(String(x.criado_por||'').split('@')[0])+'</td><td><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button></td></tr>').join(''):'<tr><td colspan="5" class="vazio">Ainda não há escalas antigas no site.</td></tr>';
   }
   $('eAntTb').onclick=ev=>{const bt=ev.target.closest('button');if(!bt)return;const x=ESC.find(e=>String(e.id)===bt.closest('tr').dataset.id);
-    $('eJanTit').textContent='Escala de '+nomeMes(x.mes);$('eJan').hidden=false;grade($('eJanCorpo'),x,false)};
+    $('eJanTit').textContent='Escala de '+nomeMes(x.mes);$('eJan').hidden=false;grade($('eJanCorpo'),x,false,'antiga')};
   $('eJanFecha').onclick=()=>{$('eJan').hidden=true;$('eJanCorpo').innerHTML=''};
   $('eJan').onclick=ev=>{if(ev.target.id==='eJan')$('eJanFecha').click()};
 
@@ -828,24 +878,23 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   function painel(alvo,mes,tipo){
     const x=ESC.find(e=>e.mes===mes),box=$(alvo);
     if(x){grade(box,x,true,tipo);return}
-    box.innerHTML='<p class="vazio">Preparando a escala de '+nomeMes(mes)+'…</p><p class="emsg"></p>';cria(mes,'zero',box);
+    box.innerHTML='<p class="vazio">Preparando a escala de '+nomeMes(mes)+'…</p><p class="emsg"></p>';cria(mes,box);
   }
   function rodizio(ref){return d=>{const o={};['dia','noite'].forEach(t=>{const r=ref[t]||ANCORA[t];o[t]=(dnum(d)-dnum(r.data))%2===0?r.equipe:PAR[r.equipe]});return o}}
-  async function cria(mes,orig,box){
-    const m=box.querySelector('.emsg');box.querySelectorAll('button').forEach(b=>b.disabled=true);m.textContent='Montando…';
+  async function cria(mes,box){
+    const m=box.querySelector('.emsg');
     try{
-      const ant=ESC.find(e=>e.mes===antes(mes));let lin;
-      if(orig==='copia')lin=await copia(ant,mes);
-      else{let ref={};if(ant){const r=await sb.from('bg_escala_postos').select('data,equipe,turno').eq('escala_id',ant.id).limit(20);(r.data||[]).forEach(p=>{if(!ref[p.turno])ref[p.turno]=p})}
-        const eq=rodizio(ref);lin=[];for(let i=1;i<=diasMes(mes);i++){const d=mes+'-'+String(i).padStart(2,'0'),q=eq(d);POSTOS.forEach(([t,po])=>lin.push({data:d,equipe:q[t],turno:t,posto:po,bombeiro_id:null}))}}
-      const {data:e,error}=await sb.from('bg_escalas').insert({mes,situacao:'publicada',origem:orig==='copia'?'baseada em '+ant.mes:'do zero',criado_por:quem}).select().single();
+      const ant=ESC.find(e=>e.mes===antes(mes));let ref={};
+      if(ant){const r=await sb.from('bg_escala_postos').select('data,equipe,turno').eq('escala_id',ant.id).limit(20);(r.data||[]).forEach(p=>{if(!ref[p.turno])ref[p.turno]=p})}
+      const eq=rodizio(ref),lin=[];for(let i=1;i<=diasMes(mes);i++){const d=mes+'-'+String(i).padStart(2,'0'),q=eq(d);POSTOS.forEach(([t,po])=>lin.push({data:d,equipe:q[t],turno:t,posto:po,bombeiro_id:null}))}
+      const {data:e,error}=await sb.from('bg_escalas').insert({mes,situacao:'publicada',origem:'do zero',criado_por:quem}).select().single();
       if(error)throw error;
       for(let i=0;i<lin.length;i+=200){const r=await sb.from('bg_escala_postos').insert(lin.slice(i,i+200).map(x=>Object.assign({escala_id:e.id},x)));if(r.error)throw r.error}
-      await sb.from('bg_logbook').insert({escala_id:e.id,quem,acao:'criou',detalhe:'Escala de '+nomeMes(mes)+' criada '+(orig==='copia'?'baseada em '+nomeMes(ant.mes):'do zero'),conflito:false});
+      await sb.from('bg_logbook').insert({escala_id:e.id,quem,acao:'criou',detalhe:'Escala de '+nomeMes(mes)+' criada em branco',conflito:false});
       await carrega();
-    }catch(err){m.textContent='Não criou: '+(err.message||err);m.className='emsg erro';box.querySelectorAll('button').forEach(b=>b.disabled=false)}
+    }catch(err){m.textContent='Não criou: '+(err.message||err);m.className='emsg erro'}
   }
-  // Baseada na anterior: rodízio continua; dia N traz o dia N do mês anterior (mesmas pessoas, férias e vazios).
+  // Aproveitar a anterior: rodízio continua; dia N traz o dia N do mês anterior (mesmas pessoas, coberturas e vazios).
   async function copia(ant,mes){
     const {data,error}=await sb.from('bg_escala_postos').select('data,equipe,turno,posto,bombeiro_id').eq('escala_id',ant.id);
     if(error)throw error;if(!data.length)throw new Error('a escala de '+nomeMes(ant.mes)+' está vazia');
@@ -860,75 +909,92 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   }
 
   const nomeB=id=>{const b=BOMB.find(x=>x.id===id);return b?(b.primeiro_nome||b.nome):''};
-  // Conflitos: mesmo bombeiro em 2 postos ao mesmo tempo; menos de 11 h de descanso; mais de 48 h na semana (seg–dom). 48 h é semana normal do 12x36 (vira HE no relatório).
   const ondeP=p=>eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
-  const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+  const deFerias=(F,id,d)=>F.some(f=>f.bombeiro_id===id&&d>=f.inicio&&d<=f.fim);
+  // Conflitos: férias; 2 postos ao mesmo tempo; menos de 11 h de descanso; mais de 48 h na semana (seg–dom). 48 h é semana normal do 12x36.
   function horas(p){const h=HOR[p.turno][p.posto],b=dnum(p.data);return {p,ini:b*24+h[0],fim:b*24+h[1]}}
-  function conflitosDe(P,id){
-    const l=P.filter(p=>p.bombeiro_id===id).map(horas).sort((a,b)=>a.ini-b.ini),out=[];
+  function conflitosDe(P,id,F){
+    const minhas=P.filter(p=>p.bombeiro_id===id),out=[];
+    minhas.forEach(p=>{if(deFerias(F,id,p.data))out.push({id,slots:[p],texto:nomeB(id)+' está de férias e foi escalado na '+ondeP(p)})});
+    const l=minhas.map(horas).sort((a,b)=>a.ini-b.ini);
     for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length&&l[j].ini<l[i].fim+11;j++){const x=l[i],y=l[j],mesmo=y.ini<x.fim;
       out.push({id,slots:[x.p,y.p],texto:nomeB(id)+': '+(mesmo?'em dois postos ao mesmo tempo ('+ondeP(x.p)+' e '+ondeP(y.p)+')':'menos de 11 h de descanso entre '+ondeP(x.p)+' e '+ondeP(y.p))})}
     const sem={};l.forEach(x=>{const d=new Date(x.p.data+'T12:00:00'),seg=dnum(x.p.data)-((d.getDay()+6)%7);(sem[seg]=sem[seg]||[]).push(x.p)});
     for(const k in sem){const n=sem[k].length;if(n*12>48)out.push({id,slots:sem[k],texto:nomeB(id)+': '+n*12+' h na semana de segunda '+dm(ddata(+k))+' a domingo '+dm(ddata(+k+6))+' ('+n+' plantões; o 12x36 tem no máximo 4)'})}
     return out;
   }
-  function conflitos(P){
-    const cf={},lista=[];[...new Set(P.filter(p=>p.bombeiro_id).map(p=>p.bombeiro_id))].forEach(id=>conflitosDe(P,id).forEach(c=>{lista.push(c);c.slots.forEach(p=>cf[p.id]=1)}));
-    return {cf,lista,msg:lista.map(c=>c.texto)};
+  function conflitos(P,F){
+    const cf={},lista=[];[...new Set(P.filter(p=>p.bombeiro_id).map(p=>p.bombeiro_id))].forEach(id=>conflitosDe(P,id,F).forEach(c=>{lista.push(c);c.slots.forEach(p=>cf[p.id]=1)}));
+    return {cf,lista};
   }
-  // Sugestão: passar um dos plantões do conflito para quem fica livre (sem conflito novo) e tem menos plantões no mês.
-  function sugestao(P,c){
+  // Sugestão: passar um plantão do conflito para quem fica livre (sem férias e sem conflito novo) e tem menos plantões no mês.
+  function sugestao(P,c,F){
     const tot={};P.forEach(p=>{if(p.bombeiro_id)tot[p.bombeiro_id]=(tot[p.bombeiro_id]||0)+1});
     const slots=c.slots.length>2?c.slots:c.slots.slice().reverse();let best=null;
     BOMB.filter(b=>b.ativo!==false&&b.id!==c.id).forEach(b=>slots.forEach(sl=>{
-      const velho=sl.bombeiro_id;sl.bombeiro_id=b.id;const ok=!conflitosDe(P,b.id).length;sl.bombeiro_id=velho;
+      if(deFerias(F,b.id,sl.data))return;
+      const velho=sl.bombeiro_id;sl.bombeiro_id=b.id;const ok=!conflitosDe(P,b.id,F).length;sl.bombeiro_id=velho;
       if(ok&&(!best||(tot[b.id]||0)<best.n))best={slot:sl,cand:b.id,n:tot[b.id]||0}}));
     return best;
   }
-  // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou (sem recarregar a tela).
+
+  // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou.
   async function grade(box,x,editavel,tipo){
     box.innerHTML='<p class="vazio">Carregando a escala…</p>';
-    const [pr,lr]=await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300)]);
+    const [pr,lr,fr]=await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300),sb.from('bg_ferias').select('*').eq('escala_id',x.id)]);
     if(pr.error){box.innerHTML='<p class="emsg erro">'+esc(pr.error.message)+'</p>';return}
-    const P=pr.data,L=lr.data||[],K={},ID={};P.forEach(p=>{K[p.data+'|'+p.turno+'|'+p.posto]=p;ID[p.id]=p});
-    const st=box._st={x,P,L,ID,editavel,tipo};
+    const P=pr.data,L=lr.data||[],F=fr.error?[]:(fr.data||[]),K={},ID={};P.forEach(p=>{K[p.data+'|'+p.turno+'|'+p.posto]=p;ID[p.id]=p});
+    const trava=editavel&&tipo==='proxima'&&!x.ferias_ok;
+    box._st={x,P,L,F,ID,editavel,tipo,trava,semTabela:!!fr.error};
     const ativos=BOMB.filter(b=>b.ativo!==false).sort((a,b)=>String(a.primeiro_nome).localeCompare(String(b.primeiro_nome),'pt'));
     const opc=sel=>{let o='<option value="">—</option>';const l=ativos.slice();const s=BOMB.find(b=>b.id===sel);if(s&&!l.includes(s))l.push(s);l.forEach(b=>o+='<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+esc(b.primeiro_nome||b.nome)+'</option>');return o};
-    const cel=p=>{if(!p)return '<td class="vz">—</td>';return '<td data-pid="'+p.id+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'">'+opc(p.bombeiro_id)+'</select>':'')+'</td>'};
+    const cel=p=>{if(!p)return '<td class="vz">—</td>';return '<td data-pid="'+p.id+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'"'+(trava?' disabled':'')+'>'+opc(p.bombeiro_id)+'</select>':'')+'</td>'};
     const ant=ESC.find(e=>e.mes===antes(x.mes));
-    let h='<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px"><h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">Escala '+Nome(x.mes)+'</h3><span class="e-info" style="color:var(--mut);font-size:13px"></span>';
-    if(editavel)h+='<span style="display:inline-flex;gap:6px"><button type="button" class="ebt sec mini" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="ebt sec mini" data-u="redo" title="Refazer">↷ Refazer</button></span><span class="e-salvo" style="font-size:12px;color:#1D7A3E"></span>';
-    if(editavel&&tipo==='proxima')h+='<span style="display:inline-flex;gap:6px;margin-left:auto"><button type="button" class="ebt mini" data-b="copia"'+(ant?'':' disabled title="Não há escala de '+nomeMes(antes(x.mes))+'"')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero">Começar do zero</button></span>';
-    h+='</div><div class="xl-wrap"><div class="xl-sc"><table class="xl"><thead><tr><th rowspan="2">Data</th><th rowspan="2">Dia</th><th colspan="6" class="hd">DIURNO</th><th colspan="4" class="hn">NOTURNO</th></tr><tr class="sub"><th>Time</th><th>01<br>07h–19h</th><th>02<br>07h–19h</th><th>03<br>07h–19h</th><th>04<br>10h–22h</th><th>05<br>10h–22h</th><th>Time</th><th>01<br>19h–07h</th><th>02<br>19h–07h</th><th>03<br>19h–07h</th></tr></thead><tbody>';
+    let h='<div class="ehead"><div><h3>Escala '+Nome(x.mes)+'</h3><span class="e-info"></span></div><div class="eacoes">';
+    if(editavel)h+='<button type="button" class="eic" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="eic" data-u="redo" title="Refazer">↷ Refazer</button><span class="e-salvo"></span>';
+    if(editavel&&tipo==='proxima')h+='<button type="button" class="ebt mini" data-b="copia"'+(ant&&!trava?'':' disabled')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero"'+(trava?' disabled':'')+'>Começar do zero</button>';
+    h+='</div></div>';
+    if(editavel)h+='<div class="efer"></div>';
+    h+='<div class="xl-wrap"><div class="xl-sc'+(trava?' travada':'')+'"><table class="xl"><thead><tr><th rowspan="2" class="cdia">Dia</th><th colspan="6" class="hd">☀ Diurno</th><th colspan="4" class="hn">☾ Noturno</th></tr><tr class="sub"><th>Time</th><th>Posto 01<small>07h–19h</small></th><th>Posto 02<small>07h–19h</small></th><th>Posto 03<small>07h–19h</small></th><th>Posto 04<small>10h–22h</small></th><th>Posto 05<small>10h–22h</small></th><th class="sep">Time</th><th>Posto 01<small>19h–07h</small></th><th>Posto 02<small>19h–07h</small></th><th>Posto 03<small>19h–07h</small></th></tr></thead><tbody>';
     for(let i=1;i<=diasMes(x.mes);i++){const d=x.mes+'-'+String(i).padStart(2,'0'),w=new Date(d+'T12:00:00').getDay(),pd=K[d+'|dia|1']||K[d+'|dia|2'],pn=K[d+'|noite|1']||K[d+'|noite|2'];
-      h+='<tr class="'+(FER[d]?'fer':(w===0||w===6?'fds':''))+'"'+(FER[d]?' title="'+esc(FER[d])+'"':'')+'><td class="dt">'+d.slice(8)+'/'+d.slice(5,7)+'</td><td>'+SEM[w]+'</td><td class="eq">'+eqNome(pd&&pd.equipe)+'</td>';
-      [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="eq">'+eqNome(pn&&pn.equipe)+'</td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
-    h+='</tbody></table><p class="nota">Cinza = fim de semana · laranja = feriado · vermelho = vazio ou conflito.'+(editavel?' Clique num nome para trocar o bombeiro; salva sozinho.':'')+'</p></div>';
-    h+='<div class="elog"><h4>Logbook</h4><div class="e-log"></div></div><div class="elog"><h4>Relatório (prévia)</h4><div class="e-rel"></div></div></div>';
+      h+='<tr class="'+(FER[d]?'fer':(w===0||w===6?'fds':''))+'"'+(FER[d]?' title="Feriado: '+esc(FER[d])+'"':'')+'><td class="cdia"><b>'+d.slice(8)+'</b><small>'+SEM[w]+(FER[d]?' · feriado':'')+'</small></td><td><span class="tm t-'+(pd?pd.equipe.toLowerCase():'')+'">'+eqNome(pd&&pd.equipe)+'</span></td>';
+      [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="sep"><span class="tm t-'+(pn?pn.equipe.toLowerCase():'')+'">'+eqNome(pn&&pn.equipe)+'</span></td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
+    h+='</tbody></table>'+(trava?'<div class="trava-msg">🔒 Marque as férias do mês (ou "Sem férias neste mês") para liberar a escala.</div>':'')+'</div>';
+    h+='<p class="nota"><span class="lg lg-fds"></span>fim de semana <span class="lg lg-fer"></span>feriado <span class="lg lg-vz"></span>vazio <span class="lg lg-cf"></span>conflito'+(editavel?' · Clique num nome para trocar; salva sozinho.':'')+'</p></div>';
+    h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
+    h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
     box.innerHTML=h;
     if(editavel){
       box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,box));
       box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>volta(b.dataset.u,box));
       box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>emMassa(b.dataset.b,box));
+      ferias(box);
     }
     refresca(box);
   }
+  const hora=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
+  const ICO={criou:'＋',importou:'⇩',trocou:'⇄',desfez:'↶',refez:'↷',aproveitou:'⧉',zerou:'○','sugestão':'✓',ferias:'☂'};
   function refresca(box){
-    const {x,P,L,ID,editavel}=box._st,{cf,msg,lista}=conflitos(P);box._st.sug=[];
-    box.querySelector('.e-info').innerHTML='Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'');
-    box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'vazio'});
-    const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=!(UNDO[x.id]||[]).length;r.disabled=!(REDO[x.id]||[]).length}
-    box.querySelector('.e-log').innerHTML=lista.map((c,i)=>{const g=sugestao(P,c);box._st.sug[i]=g;return '<p class="cf">⚠ '+esc(c.texto)+' — <b>Sugestão:</b> '+(g?'passar a '+esc(ondeP(g.slot))+' para '+esc(nomeB(g.cand))+' ('+g.n+' plantões no mês, livre nesse horário)'+(editavel?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'não há bombeiro livre sem criar outro conflito; deixe o posto vazio ou chame um extra')+'</p>'}).join('')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
-    box.querySelector('.e-rel').innerHTML=relatorio(x,P);
-    box.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>aplica(box,box._st.sug[+b.dataset.sug]));
+    const st=box._st,{x,P,L,F,ID,editavel}=st,{cf,lista}=conflitos(P,F);st.sug=[];
+    const n=P.filter(p=>p.bombeiro_id).length,tot=diasMes(x.mes)*8;
+    box.querySelector('.e-info').innerHTML='<span class="chip">'+n+' de '+tot+' plantões</span>'+(tot-n?'<span class="chip chip-am">'+(tot-n)+' vazio'+(tot-n>1?'s':'')+'</span>':'')+(lista.length?'<span class="chip chip-ve">'+lista.length+' conflito'+(lista.length>1?'s':'')+'</span>':'<span class="chip chip-ok">sem conflitos</span>');
+    box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'—'});
+    const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=st.trava||!(UNDO[x.id]||[]).length;r.disabled=st.trava||!(REDO[x.id]||[]).length}
+    let lg=lista.map((c,i)=>{const g=sugestao(P,c,F);st.sug[i]=g;return '<div class="li li-cf"><span class="ico">!</span><div><p>'+esc(c.texto)+'</p><p class="sug"><b>Sugestão:</b> '+(g?'passar a '+esc(ondeP(g.slot))+' para <b>'+esc(nomeB(g.cand))+'</b> ('+g.n+' plantões no mês, livre nesse horário)'+(editavel&&!st.trava?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'não há bombeiro livre sem criar outro conflito; deixe o posto vazio ou chame um extra.')+'</p></div></div>'}).join('');
+    lg+=L.map(l=>'<div class="li'+(l.conflito?' li-cf':'')+'"><span class="ico">'+(ICO[l.acao]||'•')+'</span><div><p>'+esc(l.detalhe)+'</p><small>'+hora(l.quando)+' · '+esc(String(l.quem||'').split('@')[0])+'</small></div></div>').join('');
+    box.querySelector('.e-log').innerHTML=lg||'<p class="vazio">Nenhum registro.</p>';
+    box.querySelector('.e-logc').textContent=L.length+' registro'+(L.length===1?'':'s')+(lista.length?' · '+lista.length+' alerta'+(lista.length>1?'s':''):'');
+    box.querySelector('.e-rel').innerHTML=relatorio(x,P,F);
+    box.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>aplica(box,st.sug[+b.dataset.sug]));
   }
-  function relatorio(x,P){
+  function relatorio(x,P,F){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
-    const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
-    return '<table class="etab" style="font-size:13px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
+    const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p class="vazio">Sem plantões preenchidos.</p>';
+    const mx=Math.max(...l.map(id=>r[id].pl));
+    return '<div class="rel-sc"><table class="rel"><thead><tr><th>Bombeiro</th><th>Plantões</th><th>Horas</th><th>Noites</th><th>Fins de semana</th><th>Feriados</th><th>Férias</th></tr></thead><tbody>'+l.map(id=>{const o=r[id],fe=F.filter(f=>f.bombeiro_id===+id).map(f=>dm(f.inicio)+'–'+dm(f.fim)).join(', ');return '<tr><td><b>'+esc(nomeB(+id))+'</b></td><td><div class="bar"><span style="width:'+Math.round(o.pl/mx*100)+'%"></span></div><b>'+o.pl+'</b></td><td>'+o.pl*12+' h</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+(o.fe||'—')+'</td><td>'+(fe||'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="nota">Prévia do planejado, não é folha. HE 50%, HE 100%, adicional noturno e extras entram no próximo passo.</p>';
   }
-  function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#B42318':'#1D7A3E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
-  async function registra(box,acao,detalhe,conflito){
+  function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#C62828':'#1E8E4E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
+  function registra(box,acao,detalhe,conflito){
     const st=box._st,l={escala_id:st.x.id,quem,acao,detalhe,conflito:!!conflito};
     st.L.unshift(Object.assign({quando:new Date().toISOString()},l));refresca(box);
     sb.from('bg_logbook').insert(l).then(()=>{});
@@ -950,7 +1016,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     if(!await grava(box,p,novo)){s.value=velho||'';return}
     (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[st.x.id]=[];
     const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' na '+ondeP(p):novo?'Inserido '+nomeB(novo)+' na '+ondeP(p):'Retirado '+nomeB(velho)+' da '+ondeP(p);
-    registra(box,'trocou',det,novo&&conflitos(st.P).cf[p.id]);
+    registra(box,'trocou',det,novo&&conflitos(st.P,st.F).cf[p.id]);
   }
   async function volta(dir,box){
     const st=box._st,x=st.x,de=dir==='undo'?UNDO[x.id]:REDO[x.id],para=dir==='undo'?(REDO[x.id]=REDO[x.id]||[]):(UNDO[x.id]=UNDO[x.id]||[]);
@@ -960,22 +1026,61 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     para.push(it);const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=alvo||'';
     registra(box,dir==='undo'?'desfez':'refez',(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' na '+ondeP(p));
   }
-  // Próxima escala: preencher com a anterior ou zerar todos os nomes.
+  // Tira da escala quem está de férias (deixa o posto vazio) e registra no logbook.
+  async function tiraFerias(box){
+    const st=box._st,ids=st.P.filter(p=>p.bombeiro_id&&deFerias(st.F,p.bombeiro_id,p.data));
+    if(!ids.length)return 0;
+    const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).in('id',ids.map(p=>p.id));if(r.error)throw r.error;
+    const por={};ids.forEach(p=>{(por[p.bombeiro_id]=por[p.bombeiro_id]||[]).push(dm(p.data));p.bombeiro_id=null;const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=''});
+    for(const id in por)await sb.from('bg_logbook').insert({escala_id:st.x.id,quem,acao:'ferias',detalhe:'Retirado '+nomeB(+id)+' por férias ('+por[id].length+' plantão'+(por[id].length>1?'ões':'')+': '+por[id].join(', ')+')',conflito:false});
+    return ids.length;
+  }
   async function emMassa(o,box){
     const st=box._st,x=st.x,tem=st.P.some(p=>p.bombeiro_id),ant=ESC.find(e=>e.mes===antes(x.mes));
     if(tem&&!confirm(o==='copia'?'Preencher com a escala de '+nomeMes(ant.mes)+'? Os nomes que já estão na grade serão substituídos.':'Começar do zero? Todos os nomes da escala de '+nomeMes(x.mes)+' serão apagados.'))return;
     box.querySelectorAll('[data-b]').forEach(b=>b.disabled=true);salvo(box,'Salvando…');
     try{
-      if(o==='copia'){const lin=await copia(ant,x.mes),M={};lin.forEach(l=>M[l.data+'|'+l.turno+'|'+l.posto]=l);
+      if(o==='copia'){const lin=await copia(ant,x.mes),M={};lin.forEach(l=>{if(l.bombeiro_id&&deFerias(st.F,l.bombeiro_id,l.data))l.bombeiro_id=null;M[l.data+'|'+l.turno+'|'+l.posto]=l});
         const up=st.P.map(p=>{const l=M[p.data+'|'+p.turno+'|'+p.posto];return {id:p.id,escala_id:x.id,data:p.data,equipe:l?l.equipe:p.equipe,turno:p.turno,posto:p.posto,bombeiro_id:l?l.bombeiro_id:null,obs:p.obs}});
         const r=await sb.from('bg_escala_postos').upsert(up);if(r.error)throw r.error;
         await sb.from('bg_escalas').update({origem:'baseada em '+ant.mes}).eq('id',x.id);x.origem='baseada em '+ant.mes;}
       else{const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).eq('escala_id',x.id);if(r.error)throw r.error;
         await sb.from('bg_escalas').update({origem:'do zero'}).eq('id',x.id);x.origem='do zero';}
       UNDO[x.id]=[];REDO[x.id]=[];
-      await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:o==='copia'?'aproveitou':'zerou',detalhe:o==='copia'?'Escala preenchida com base em '+nomeMes(ant.mes):'Escala zerada (começar do zero)',conflito:false});
+      await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:o==='copia'?'aproveitou':'zerou',detalhe:o==='copia'?'Escala preenchida com base em '+nomeMes(ant.mes)+(st.F.length?' (sem quem está de férias)':''):'Escala zerada (começar do zero)',conflito:false});
       grade(box,x,true,st.tipo);
     }catch(err){salvo(box,'Não salvou: '+(err.message||err),true);box.querySelectorAll('[data-b]').forEach(b=>b.disabled=false)}
+  }
+  // Férias do mês: lista dos ativos com quadradinho; marcado abre "de / até" (já com o mês inteiro).
+  function ferias(box){
+    const st=box._st,x=st.x,el=box.querySelector('.efer'),ini=x.mes+'-01',fim=x.mes+'-'+String(diasMes(x.mes)).padStart(2,'0');
+    if(st.semTabela){el.innerHTML='<div class="fer-res fer-pend">⚠ A tabela de férias ainda não existe no banco. Rode o comando no Supabase.</div>';return}
+    const res=()=>st.F.length?'<b>Férias:</b> '+st.F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+')').join(' · '):(x.ferias_ok?'<b>Sem férias neste mês</b>':'<b>Férias do mês:</b> ainda não informado');
+    const ativos=BOMB.filter(b=>b.ativo!==false).sort((a,b)=>String(a.primeiro_nome).localeCompare(String(b.primeiro_nome),'pt'));
+    el.innerHTML='<div class="fer-res '+(x.ferias_ok?'fer-ok':'fer-pend')+'"><span>'+(x.ferias_ok?'✓ ':'🔒 ')+res()+'</span><button type="button" class="ebt mini sec" data-f="abre">Férias ▾</button>'+(x.ferias_ok?'':'<button type="button" class="ebt mini" data-f="sem">Sem férias neste mês</button>')+'</div>'+
+      '<div class="fer-pop" hidden><table><thead><tr><th></th><th>Bombeiro</th><th>Time</th><th>De</th><th>Até</th></tr></thead><tbody>'+ativos.map(b=>{const f=st.F.find(q=>q.bombeiro_id===b.id);return '<tr data-bid="'+b.id+'"><td><input type="checkbox"'+(f?' checked':'')+' aria-label="'+esc(b.primeiro_nome)+' de férias"></td><td>'+esc(b.primeiro_nome||b.nome)+'</td><td>'+esc(b.equipe||'')+'</td><td><input type="date" class="fi" min="'+ini+'" max="'+fim+'" value="'+(f?f.inicio:ini)+'"'+(f?'':' hidden')+'></td><td><input type="date" class="ff" min="'+ini+'" max="'+fim+'" value="'+(f?f.fim:fim)+'"'+(f?'':' hidden')+'></td></tr>'}).join('')+'</tbody></table><div class="fer-bt"><button type="button" class="ebt mini" data-f="salva">Salvar férias</button><button type="button" class="ebt mini sec" data-f="fecha">Cancelar</button><span class="fer-msg"></span></div></div>';
+    const pop=el.querySelector('.fer-pop');
+    pop.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>c.closest('tr').querySelectorAll('input[type=date]').forEach(i=>i.hidden=!c.checked));
+    el.querySelector('[data-f=abre]').onclick=()=>pop.hidden=!pop.hidden;
+    el.querySelector('[data-f=fecha]').onclick=()=>{pop.hidden=true};
+    const sem=el.querySelector('[data-f=sem]');
+    if(sem)sem.onclick=async()=>{const r=await sb.from('bg_escalas').update({ferias_ok:true}).eq('id',x.id);if(r.error){alert('Não salvou: '+r.error.message);return}
+      x.ferias_ok=true;await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Informado: sem férias em '+nomeMes(x.mes),conflito:false});grade(box,x,true,st.tipo)};
+    el.querySelector('[data-f=salva]').onclick=async()=>{
+      const m=el.querySelector('.fer-msg'),novas=[];let erro='';
+      pop.querySelectorAll('tbody tr').forEach(tr=>{if(!tr.querySelector('input[type=checkbox]').checked)return;const a=tr.querySelector('.fi').value,b=tr.querySelector('.ff').value;
+        if(!a||!b||b<a)erro='Confira as datas de '+tr.children[1].textContent+'.';novas.push({escala_id:x.id,bombeiro_id:+tr.dataset.bid,inicio:a,fim:b,criado_por:quem})});
+      if(erro){m.textContent=erro;m.style.color='#C62828';return}
+      if(!novas.length){m.textContent='Marque quem está de férias ou use "Sem férias neste mês".';m.style.color='#C62828';return}
+      m.textContent='Salvando…';m.style.color='';
+      try{
+        let r=await sb.from('bg_ferias').delete().eq('escala_id',x.id);if(r.error)throw r.error;
+        r=await sb.from('bg_ferias').insert(novas).select();if(r.error)throw r.error;st.F=r.data;
+        r=await sb.from('bg_escalas').update({ferias_ok:true}).eq('id',x.id);if(r.error)throw r.error;x.ferias_ok=true;
+        await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Férias de '+nomeMes(x.mes)+': '+novas.map(f=>nomeB(f.bombeiro_id)+' ('+dm(f.inicio)+' a '+dm(f.fim)+')').join(', '),conflito:false});
+        await tiraFerias(box);grade(box,x,true,st.tipo);
+      }catch(err){m.textContent='Não salvou: '+(err.message||err);m.style.color='#C62828'}
+    };
   }
 })();
 </script>
