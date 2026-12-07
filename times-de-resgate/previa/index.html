@@ -128,6 +128,16 @@ main.tr{max-width:1280px;padding-top:18px}
 .login{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
 .login div{background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:14px 16px;font-size:14.5px}
 .login h4{margin:0 0 6px;font:700 15px Inter,sans-serif}
+.flt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:4px}
+.flt input,.flt select{font:13.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;min-height:36px;background:#fff;color:#0F2A44;width:100%}
+.fh{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
+h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background:#F4F6FA;border-left:4px solid #FCE61A;padding:7px 10px;border-radius:0 6px 6px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 14px}
+.esc{display:inline-block;background:#FFF6B8;color:#5C4A00;border-radius:99px;padding:0 7px;font-size:10.5px;letter-spacing:0;text-transform:none;font-weight:700;vertical-align:1px}
+.abox{border:1px solid #DCE3EA;border-left:4px solid #FCE61A;border-radius:10px;padding:12px 14px;background:#FAFBFC}.abox.ass2{border-left-color:#1F273F}.abox>b{display:block;margin-bottom:8px}.abox p{margin:0}
+.campo select{width:100%;font:15px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:8px 10px;background:#fff;color:#0F2A44}
+.chk{display:flex;gap:20px;font-size:15px}.chk input{width:18px;height:18px;accent-color:#1F273F;vertical-align:-3px}
+.fbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
 
 </style>
 </head>
@@ -158,47 +168,75 @@ main.tr{max-width:1280px;padding-top:18px}
       <div class="lista" id="lista"></div>
       <div class="folha" id="folha"></div>
     </div>
-    <p class="nota">Os campos do livro são uma sugestão. Se a BG já tem um modelo de livro, me mande uma foto que eu copio os campos.</p>
+    <p class="nota">Campos iguais ao livro do sistema do Guilherme (Passagem de Plantão): efetivo e recursos, recados, treinamentos, assinatura com PIN e intercorrências. Os campos marcados <span class="esc">da escala</span> já viriam preenchidos pela Escala do SNIER.</p>
   </section>
 
   <div class="login">
     <div><h4>🔑 Como fica o login</h4>Uma tela de login só. Ninguém escolhe o nível: o sistema já sabe se a pessoa é do <b>administrativo</b> (Magno, Guilherme, Maurício) ou <b>bombeiro</b> e abre só as abas dela.</div>
-    <div><h4>👨‍🚒 Bombeiro</h4>Vê só o <b>Livro de passagem de plantão</b>. Escreve e edita o livro do próprio plantão enquanto ele vale (ex.: 7h às 19h). Às 19h01 o livro trava sozinho.</div>
+    <div><h4>👨‍🚒 Bombeiro</h4>Vê só o <b>Livro de passagem de plantão</b>. Escreve e edita o livro do próprio plantão enquanto ele vale (diurno 7h às 19h, noturno 19h às 7h). Às 19h01 (ou 7h01) o livro trava sozinho.</div>
     <div><h4>🗂 Administrativo</h4>Vê as duas abas. Pode editar qualquer livro e <b>liberar</b> um livro fechado, com data e hora de início e de fim. O sistema abre e trava sozinho nesses horários.</div>
   </div>
 </main>
 <script>
 (function(){
-  const $=s=>document.querySelector(s);let NIVEL='adm',SEL=0;
-  const agora=new Date();
+  const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let NIVEL='adm',SEL=0;
+  // Livros fictícios. Campos iguais ao "Registrar Novo Plantão" do sistema do Guilherme.
   const PL=[
-    {d:'07/12 (seg)',t:'Dia · 07h às 19h',time:'Time Charlie',rec:'Time Bravo (noite 06/12)',st:'ab',fim:'hoje às 19:00',eq:['Bombeiro A','Bombeiro B','Bombeiro C','Bombeiro D','Bombeiro E'],oc:'Atendimento a cliente com mal-estar na praça de alimentação às 11h20; encaminhado em bom estado.',al:'Rádio 03 com bateria fraca: trocada pela reserva.',pe:'Conferir reposição de luvas na Bolsa Azul.',ob:''},
-    {d:'06/12 (dom)',t:'Noite · 19h às 07h',time:'Time Bravo',rec:'Time Alfa (dia 06/12)',st:'fe',fim:'07/12 às 07:00',eq:['Bombeiro F','Bombeiro G','Bombeiro H'],oc:'Sem ocorrências.',al:'Nenhuma.',pe:'Nenhuma.',ob:'Ronda nas escadas de emergência às 02h.'},
-    {d:'06/12 (dom)',t:'Dia · 07h às 19h',time:'Time Alfa',rec:'Time Delta (noite 05/12)',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',eq:['Bombeiro A','Bombeiro I','Bombeiro J','Bombeiro K','Bombeiro L'],oc:'Queda de criança no parquinho às 15h; avaliação sem lesões.',al:'Ambulância: nível de combustível em 1/2.',pe:'Abastecer a ambulância.',ob:''},
-    {d:'05/12 (sáb)',t:'Noite · 19h às 07h',time:'Time Delta',rec:'Time Charlie (dia 05/12)',st:'fe',fim:'06/12 às 07:00',eq:['Bombeiro M','Bombeiro N','Bombeiro O'],oc:'Sem ocorrências.',al:'Nenhuma.',pe:'Nenhuma.',ob:''}
+    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:'Bombeiro B por Bombeiro K',extra:'—',folga:'Bombeiro D',obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false},
+    {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false},
+    {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:'—',extra:'Bombeiro L (10h às 22h)',folga:'—',obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false},
+    {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false}
   ];
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado em ',li:'🔓 Liberado: '};
-  function lista(){$('#lista').innerHTML=PL.map((p,i)=>'<button type="button" class="pl'+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.d+' · '+p.t+'</b>'+p.time+'<small class="'+p.st+'">'+LBL[p.st]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join('');
-    document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;lista();folha()})}
+  const filtra=()=>{const d=$('#fData').value.trim(),t=$('#fTurno').value,e=$('#fTime').value;return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
+  function lista(){
+    const L=filtra();$('#lista').innerHTML='<div class="flt"><input id="fData" placeholder="Data (ex.: 06/12)" value="'+esc(lista.d||'')+'"><select id="fTurno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></div>'+
+      (L.length?L.map(([p,i])=>'<button type="button" class="pl'+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.st+'">'+LBL[p.st]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
+    ['fTurno','fTime'].forEach(k=>{$('#'+k).value=lista[k]||'';$('#'+k).onchange=()=>{lista[k]=$('#'+k).value;lista()}});
+    $('#fData').oninput=()=>{lista.d=$('#fData').value;const c=$('#fData').selectionStart;lista();const f=$('#fData');f.focus();f.setSelectionRange(c,c)};
+    document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;lista();folha()});
+  }
+  const inp=(lb,v,dis,cls,tag)=>'<div class="campo'+(cls?' '+cls:'')+'"><label>'+lb+(tag?' <span class="esc">'+tag+'</span>':'')+'</label><input'+dis+' value="'+esc(v)+'"></div>';
   function folha(){
     const p=PL[SEL],adm=NIVEL==='adm',edita=adm||p.st==='ab'||p.st==='li',dis=edita?'':' disabled';
     let av='';
-    if(p.st==='ab')av='<div class="aviso ab">🟢 Plantão em andamento. O livro pode ser editado até <b>'+p.fim+'</b>. Às 19:01 ele trava sozinho.</div>';
+    if(p.st==='ab')av='<div class="aviso ab">🟢 Plantão em andamento. O livro pode ser editado até <b>'+p.fim+'</b>. Depois disso trava sozinho.</div>';
     if(p.st==='fe')av='<div class="aviso fe"><span>🔒 Plantão encerrado ('+p.fim+'). '+(adm?'Você é do administrativo: pode editar ou liberar para o time.':'Só o administrativo pode liberar a edição.')+'</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bLib">🔓 Liberar edição</button>':'')+'</div>';
     if(p.st==='li')av='<div class="aviso li"><span>🔓 Liberado pelo administrativo para edição: <b>'+p.lib+'</b>. Depois disso trava de novo sozinho.</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bTrava">🔒 Travar agora</button>':'')+'</div>';
     const lib=adm?'<div class="libera" id="pLib"><label>Liberar de<input type="datetime-local" value="2026-12-08T08:00"></label><label>até<input type="datetime-local" value="2026-12-08T12:00"></label><button type="button" class="btn" id="bOk">Liberar</button><button type="button" class="btn sec" id="bCan">Cancelar</button></div>':'';
-    $('#folha').innerHTML='<h3>Plantão '+p.d+' · '+p.t+'</h3><p class="sub2">'+p.time+' · recebeu do '+p.rec+'</p>'+av+lib+
-      '<div class="campo"><label>Time presente</label><div class="eq">'+p.eq.map(n=>'<span>'+n+'</span>').join('')+'</div></div>'+
-      '<div class="campo"><label>Ocorrências do plantão</label><textarea'+dis+'>'+p.oc+'</textarea></div>'+
-      '<div class="campo"><label>Alterações em equipamentos e viaturas</label><textarea'+dis+'>'+p.al+'</textarea></div>'+
-      '<div class="campo"><label>Pendências para o próximo plantão</label><textarea'+dis+'>'+p.pe+'</textarea></div>'+
-      '<div class="campo"><label>Observações</label><textarea'+dis+'>'+p.ob+'</textarea></div>'+
-      '<div class="campo"><label>Passado por / Recebido por</label><input'+dis+' value="Bombeiro A / Bombeiro F"></div>'+
-      '<button type="button" class="btn"'+(edita?'':' disabled')+'>Salvar</button> <span class="nota">Cada mudança fica registrada: quem escreveu e quando.</span>';
-    const bl=$('#bLib');if(bl)bl.onclick=()=>$('#pLib').classList.add('on');
-    const bc=$('#bCan');if(bc)bc.onclick=()=>$('#pLib').classList.remove('on');
-    const bo=$('#bOk');if(bo)bo.onclick=()=>{const v=[...document.querySelectorAll('#pLib input')].map(i=>i.value.slice(8,10)+'/'+i.value.slice(5,7)+' '+i.value.slice(11,16));p.st='li';p.lib=v[0]+' até '+v[1];lista();folha()};
-    const bt=$('#bTrava');if(bt)bt.onclick=()=>{p.st='fe';delete p.lib;lista();folha()};
+    const assinado=!!p.passou;
+    $('#folha').innerHTML='<div class="fh"><div><h3>Plantão '+p.data+'</h3><p class="sub2">Turno '+p.turno+' · Time '+p.time+'</p></div><button type="button" class="btn sec" id="bPdf">⤓ PDF oficial</button></div>'+av+lib+
+      '<div class="g3">'+inp('Turno',p.turno,' disabled')+inp('Time',p.time,' disabled','','da escala')+inp('Data (automática)',p.data,' disabled')+'</div>'+
+      '<h4 class="sec">1 · Efetivo e recursos</h4><div class="g2">'+inp('1. Efetivo total no plantão',p.efetivo,dis,'','da escala')+inp('1.1 Trocas de plantão',p.trocas,dis,'','da escala')+inp('1.2 Bombeiro extra',p.extra,dis,'','da escala')+inp('1.3 Folga programada',p.folga,dis,'','da escala')+'</div>'+
+      inp('1.4 Observações',p.obsEf,dis)+'<div class="g2">'+inp('Atividade preventiva 1',p.prev1,dis)+inp('Atividade preventiva 2',p.prev2,dis)+inp('Condutor 1',p.cond1,dis)+inp('Condutor 2',p.cond2,dis)+'</div>'+
+      '<h4 class="sec">2 · Recados e orientações</h4><div class="campo"><textarea'+dis+'>'+esc(p.recados)+'</textarea></div>'+
+      '<h4 class="sec">3 · Treinamentos agendados</h4><div class="g4">'+inp('Data',p.tData?p.tData.split('-').reverse().join('/'):'',dis)+inp('Local',p.tLocal,dis)+inp('Horário',p.tHora,dis)+inp('Matéria',p.tMat,dis)+'</div>'+
+      '<h4 class="sec">4 · Assinatura eletrônica (PIN pessoal)</h4><div class="g2 ass">'+
+        '<div class="abox pas"><b>Passando o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.passou)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><input'+dis+' value="Bombeiro A (você)"></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div>'+
+        '<div class="abox ass2"><b>Assumindo o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.recebeu)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><select'+dis+'><option>Escolha quem assume…</option><option>Bombeiro F</option><option>Bombeiro G</option></select></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div></div>'+
+      '<h4 class="sec">5 · Intercorrências durante o plantão (avisados)</h4><div class="chk"><label><input type="checkbox"'+dis+(p.avM?' checked':'')+'> Maurício</label><label><input type="checkbox"'+dis+(p.avJ?' checked':'')+'> Jefferson</label></div>'+
+      '<div class="fbt"><button type="button" class="btn"'+(edita?'':' disabled')+'>'+(assinado?'Salvar alterações':'Registrar e assinar plantão')+'</button><span class="nota">Cada mudança fica registrada: quem alterou e quando.</span></div>';
+    const g=id=>$(id);
+    if(g('#bLib'))g('#bLib').onclick=()=>g('#pLib').classList.add('on');
+    if(g('#bCan'))g('#bCan').onclick=()=>g('#pLib').classList.remove('on');
+    if(g('#bOk'))g('#bOk').onclick=()=>{const v=[...document.querySelectorAll('#pLib input')].map(i=>i.value.slice(8,10)+'/'+i.value.slice(5,7)+' '+i.value.slice(11,16));p.st='li';p.lib=v[0]+' até '+v[1];lista();folha()};
+    if(g('#bTrava'))g('#bTrava').onclick=()=>{p.st='fe';delete p.lib;lista();folha()};
+    g('#bPdf').onclick=()=>pdf(p);
+  }
+  function pdf(p){
+    const ck=b=>b?'[ X ]':'[   ]',t=(a,b)=>'<td><b>'+a+':</b><br>'+esc(b||'—')+'</td>';
+    const css='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase}.cab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}.box{border:1px solid #DDE2EA;background:#FAFBFC;padding:8px;white-space:pre-wrap;border-radius:4px}.ass{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ass div{border:1px solid #DDE2EA;border-left:4px solid #FCE61A;padding:10px;border-radius:4px}.ass div+div{border-left-color:#1F273F}.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
+    const h='<div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""><h1>Livro de passagem de plantão</h1><span>Brasil Gestão · Shopping Vila Velha<br>PRÉVIA – dados fictícios</span></div>'+
+      '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
+      '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+'</td></tr><tr>'+t('Trocas',p.trocas)+t('Bombeiro extra',p.extra)+t('Folga programada',p.folga)+t('Observações',p.obsEf)+'</tr></table><table><tr>'+t('Atividade preventiva 1',p.prev1)+t('Atividade preventiva 2',p.prev2)+'</tr><tr>'+t('Condutor 1',p.cond1)+t('Condutor 2',p.cond2)+'</tr></table>'+
+      '<h2>2 · RECADOS E ORIENTAÇÕES</h2><div class="box">'+esc(p.recados)+'</div>'+
+      '<h2>3 · TREINAMENTOS AGENDADOS</h2><table><tr><th>Data</th><th>Local</th><th>Horário</th><th>Matéria</th></tr><tr><td>'+esc(p.tData)+'</td><td>'+esc(p.tLocal)+'</td><td>'+esc(p.tHora)+'</td><td>'+esc(p.tMat)+'</td></tr></table>'+
+      '<h2>4 · INTERCORRÊNCIAS (AVISADOS)</h2><div class="box"><b>'+ck(p.avM)+' Maurício</b> &nbsp; &nbsp; <b>'+ck(p.avJ)+' Jefferson</b></div>'+
+      '<h2>5 · AUTENTICAÇÃO ELETRÔNICA (PIN)</h2><div class="ass"><div><b>SERVIÇO PASSADO POR</b><br>'+esc(p.passou||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div><div><b>SERVIÇO ASSUMIDO POR</b><br>'+esc(p.recebeu||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div></div>'+
+      '<p class="rod">SNIER · snier.com.br · Gestão dos Times de Resgate</p>';
+    const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Livro '+p.data+' '+p.turno+' '+p.time+'</title><style>'+css+'</style></head><body>'+h+'<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>');w.document.close();
   }
   function aba(t){$('#tCert').classList.toggle('on',t==='cert');$('#tLivro').classList.toggle('on',t==='livro');$('#pCert').hidden=t!=='cert';$('#pLivro').hidden=t!=='livro'}
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
@@ -207,6 +245,7 @@ main.tr{max-width:1280px;padding-top:18px}
     aba(adm?'cert':'livro');lista();folha()});
   lista();folha();
 })();
+
 </script>
 
 <footer class="rod">
