@@ -798,7 +798,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     desenha();info();
   }
   function desenha(){
-    $('eTb').innerHTML=ESC.length?ESC.map(e=>{const dias=new Date(+e.mes.slice(0,4),+e.mes.slice(5),0).getDate();return '<tr data-id="'+e.id+'"><td><b>'+nomeMes(e.mes)+'</b></td><td><span class="etag'+(e.situacao==='publicada'?'':' off')+'">'+esc(SIT[e.situacao]||e.situacao)+'</span></td><td>'+esc(e.origem)+'</td><td>'+(CONT[e.id]||0)+' de '+dias*8+'</td><td>'+esc(String(e.criado_por||'').split('@')[0])+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button>'+(e.situacao==='rascunho'?' <button type="button" class="ebt sec mini" data-a="excluir">Excluir</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="vazio">Nenhuma escala criada ainda.</td></tr>';
+    $('eTb').innerHTML=ESC.length?ESC.map(e=>{const dias=new Date(+e.mes.slice(0,4),+e.mes.slice(5),0).getDate();return '<tr data-id="'+e.id+'"><td><b>'+nomeMes(e.mes)+'</b></td><td><span class="etag'+(e.situacao==='publicada'?'':' off')+'">'+esc(SIT[e.situacao]||e.situacao)+'</span></td><td>'+esc(e.origem)+'</td><td>'+(CONT[e.id]||0)+' de '+dias*8+'</td><td>'+esc(String(e.criado_por||'').split('@')[0])+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button>'+' <button type="button" class="ebt sec mini" data-a="excluir">Excluir</button>'+'</td></tr>'}).join(''):'<tr><td colspan="6" class="vazio">Nenhuma escala criada ainda.</td></tr>';
   }
   function info(){
     const m=$('eMes').value;if(!m)return;const ant=ESC.find(e=>e.mes===antes(m));
@@ -810,19 +810,24 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   $('eMes').onchange=()=>{msg('');info()};
   document.querySelectorAll('.esub button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.e==='montar'&&!carregado)carrega()}));
   window.addEventListener('snier-login',()=>{if(!carregado)carrega()});
-  // Copiar: mantém o rodízio 12x36 (equipes alternando dia a dia) e, em cada posto, o bombeiro que mais trabalhou nele no mês anterior.
+  // Copiar: continua o rodízio 12x36 e traz o mês anterior dia a dia (mesmas pessoas, coberturas de férias e vazios).
+  // Para o dia N: posto vazio no dia N do mês anterior continua vazio; senão, pega o dia mais perto de N em que a mesma equipe trabalhou nesse turno.
   async function copia(ant,mes){
     const {data,error}=await sb.from('bg_escala_postos').select('data,equipe,turno,posto,bombeiro_id').eq('escala_id',ant.id);
     if(error)throw error;if(!data.length)throw new Error('a escala de '+nomeMes(ant.mes)+' está vazia');
-    const ref={},freq={};
-    data.forEach(p=>{if(!ref[p.turno])ref[p.turno]=p;if(p.bombeiro_id){const k=p.equipe+'|'+p.turno+'|'+p.posto;freq[k]=freq[k]||{};freq[k][p.bombeiro_id]=(freq[k][p.bombeiro_id]||0)+1}});
-    const top=k=>{const f=freq[k];if(!f)return null;return +Object.keys(f).sort((a,b)=>f[b]-f[a])[0]};
+    const ref={},M={};
+    data.forEach(p=>{if(!ref[p.turno])ref[p.turno]=p;const n=+p.data.slice(8);((M[n]=M[n]||{})[p.turno]=M[n][p.turno]||{})[p.posto]=p});
+    const nAnt=new Date(+ant.mes.slice(0,4),+ant.mes.slice(5),0).getDate();
     const dia=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
     const n=new Date(+mes.slice(0,4),+mes.slice(5),0).getDate(),lin=[];
-    for(let i=1;i<=n;i++){const d=mes+'-'+String(i).padStart(2,'0');
-      POSTOS.forEach(([t,po])=>{const r=ref[t];if(!r)return;const eq=(dia(d)-dia(r.data))%2===0?r.equipe:PAR[r.equipe];lin.push({data:d,equipe:eq,turno:t,posto:po,bombeiro_id:top(eq+'|'+t+'|'+po)})})}
+    for(let i=1;i<=n;i++){const d=mes+'-'+String(i).padStart(2,'0'),base=Math.min(i,nAnt);
+      POSTOS.forEach(([t,po])=>{const r=ref[t];if(!r)return;const eq=(dia(d)-dia(r.data))%2===0?r.equipe:PAR[r.equipe];
+        const mesmo=M[base]&&M[base][t]&&M[base][t][po];let b=null;
+        if(mesmo&&mesmo.bombeiro_id){for(const k of [0,-1,1,-2,2,-3,3,-4,4]){const x=M[base+k]&&M[base+k][t]&&M[base+k][t][po];if(x&&x.equipe===eq&&x.bombeiro_id){b=x.bombeiro_id;break}}}
+        lin.push({data:d,equipe:eq,turno:t,posto:po,bombeiro_id:b})})}
     return lin;
   }
+  window._escCopia=copia;
   $('eCriar').onclick=async()=>{
     const mes=$('eMes').value;if(!mes){msg('Escolha o mês.',true);return}
     if(ESC.some(e=>e.mes===mes)){msg('Já existe escala de '+nomeMes(mes)+'. Abra ou exclua a que existe.',true);return}
@@ -831,7 +836,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     try{
       const por=await quem();
       const lin=orig==='copia'?await copia(ant,mes):[];
-      const {data:e,error}=await sb.from('bg_escalas').insert({mes,situacao:'rascunho',origem:orig==='copia'?'cópia de '+ant.mes:'do zero',criado_por:por}).select().single();
+      const {data:e,error}=await sb.from('bg_escalas').insert({mes,situacao:'publicada',origem:orig==='copia'?'cópia de '+ant.mes:'do zero',criado_por:por}).select().single();
       if(error)throw error;
       for(let i=0;i<lin.length;i+=200){const r=await sb.from('bg_escala_postos').insert(lin.slice(i,i+200).map(x=>Object.assign({escala_id:e.id},x)));if(r.error)throw r.error}
       await sb.from('bg_logbook').insert({escala_id:e.id,quem:por,acao:'criou',detalhe:'Escala de '+nomeMes(mes)+' criada '+(orig==='copia'?'copiando '+nomeMes(ant.mes)+' ('+lin.filter(x=>x.bombeiro_id).length+' plantões preenchidos)':'do zero'),conflito:false});
