@@ -377,7 +377,7 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
     <div id="eJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="eJanTit" hidden style="padding-top:30px"><div class="jcaixa" style="width:min(1400px,96vw)"><div class="jtopo"><h2 id="eJanTit">Escala</h2><button type="button" id="eJanFecha" aria-label="Fechar">✕</button></div><div id="eJanCorpo" style="padding:14px 18px;max-height:82vh;overflow:auto"></div></div></div>
     <div class="ecaixa" data-ep="bombeiros" hidden>
       <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
-      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Equipe</th><th>Função</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
       <p class="emsg" id="bMsg" aria-live="polite"></p>
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
     </div>
@@ -824,14 +824,12 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   $('eJanFecha').onclick=()=>{$('eJan').hidden=true;$('eJanCorpo').innerHTML=''};
   $('eJan').onclick=ev=>{if(ev.target.id==='eJan')$('eJanFecha').click()};
 
+  // Atual e próxima: se o mês não existe, já cria em branco (dias, times e postos, sem nomes).
   function painel(alvo,mes,tipo){
     const x=ESC.find(e=>e.mes===mes),box=$(alvo);
-    if(x){grade(box,x,true);return}
-    const ant=ESC.find(e=>e.mes===antes(mes));
-    box.innerHTML='<h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">'+Nome(mes)+'</h3><p style="color:var(--mut);margin:6px 0 0">A escala de '+nomeMes(mes)+' ainda não foi montada.</p><div class="ecria"><button type="button" class="ebt" data-o="copia"'+(ant?'':' disabled title="Não há escala de '+nomeMes(antes(mes))+'"')+'>Baseada na escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec" data-o="zero">Começar do zero</button></div><p class="emsg"></p>';
-    box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>cria(mes,b.dataset.o,box));
+    if(x){grade(box,x,true,tipo);return}
+    box.innerHTML='<p class="vazio">Preparando a escala de '+nomeMes(mes)+'…</p><p class="emsg"></p>';cria(mes,'zero',box);
   }
-
   function rodizio(ref){return d=>{const o={};['dia','noite'].forEach(t=>{const r=ref[t]||ANCORA[t];o[t]=(dnum(d)-dnum(r.data))%2===0?r.equipe:PAR[r.equipe]});return o}}
   async function cria(mes,orig,box){
     const m=box.querySelector('.emsg');box.querySelectorAll('button').forEach(b=>b.disabled=true);m.textContent='Montando…';
@@ -875,55 +873,90 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     return {cf,msg};
   }
 
-  async function grade(box,x,editavel){
+  // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou (sem recarregar a tela).
+  async function grade(box,x,editavel,tipo){
     box.innerHTML='<p class="vazio">Carregando a escala…</p>';
     const [pr,lr]=await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300)]);
     if(pr.error){box.innerHTML='<p class="emsg erro">'+esc(pr.error.message)+'</p>';return}
-    const P=pr.data,L=lr.data||[],K={};P.forEach(p=>K[p.data+'|'+p.turno+'|'+p.posto]=p);
-    const {cf,msg}=conflitos(P);
+    const P=pr.data,L=lr.data||[],K={},ID={};P.forEach(p=>{K[p.data+'|'+p.turno+'|'+p.posto]=p;ID[p.id]=p});
+    const st=box._st={x,P,L,ID,editavel,tipo};
     const ativos=BOMB.filter(b=>b.ativo!==false).sort((a,b)=>String(a.primeiro_nome).localeCompare(String(b.primeiro_nome),'pt'));
     const opc=sel=>{let o='<option value="">—</option>';const l=ativos.slice();const s=BOMB.find(b=>b.id===sel);if(s&&!l.includes(s))l.push(s);l.forEach(b=>o+='<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+esc(b.primeiro_nome||b.nome)+'</option>');return o};
-    const cel=p=>{if(!p)return '<td class="vz">—</td>';const c=cf[p.id]?' cf':(p.bombeiro_id?'':' vz');
-      return '<td class="'+c.trim()+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'">'+opc(p.bombeiro_id)+'</select>':(p.bombeiro_id?esc(nomeB(p.bombeiro_id)):'vazio'))+'</td>'};
-    let h='<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px"><h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">Escala '+Nome(x.mes)+'</h3><span style="color:var(--mut);font-size:13px">Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'')+'</span>'+(editavel?'<span style="display:inline-flex;gap:6px;margin-left:6px"><button type="button" class="ebt sec mini" data-u="undo" title="Desfazer a última troca"'+((UNDO[x.id]||[]).length?'':' disabled')+'>↶ Desfazer</button><button type="button" class="ebt sec mini" data-u="redo" title="Refazer"'+((REDO[x.id]||[]).length?'':' disabled')+'>↷ Refazer</button></span>':'')+'</div>';
-    h+='<div class="xl-wrap"><div class="xl-sc"><table class="xl"><thead><tr><th rowspan="2">Data</th><th rowspan="2">Dia</th><th colspan="6" class="hd">DIURNO</th><th colspan="4" class="hn">NOTURNO</th></tr><tr class="sub"><th>Equipe</th><th>01<br>07h–19h</th><th>02<br>07h–19h</th><th>03<br>07h–19h</th><th>04<br>10h–22h</th><th>05<br>10h–22h</th><th>Equipe</th><th>01<br>19h–07h</th><th>02<br>19h–07h</th><th>03<br>19h–07h</th></tr></thead><tbody>';
+    const cel=p=>{if(!p)return '<td class="vz">—</td>';return '<td data-pid="'+p.id+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'">'+opc(p.bombeiro_id)+'</select>':'')+'</td>'};
+    const ant=ESC.find(e=>e.mes===antes(x.mes));
+    let h='<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px"><h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">Escala '+Nome(x.mes)+'</h3><span class="e-info" style="color:var(--mut);font-size:13px"></span>';
+    if(editavel)h+='<span style="display:inline-flex;gap:6px"><button type="button" class="ebt sec mini" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="ebt sec mini" data-u="redo" title="Refazer">↷ Refazer</button></span><span class="e-salvo" style="font-size:12px;color:#1D7A3E"></span>';
+    if(editavel&&tipo==='proxima')h+='<span style="display:inline-flex;gap:6px;margin-left:auto"><button type="button" class="ebt mini" data-b="copia"'+(ant?'':' disabled title="Não há escala de '+nomeMes(antes(x.mes))+'"')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero">Começar do zero</button></span>';
+    h+='</div><div class="xl-wrap"><div class="xl-sc"><table class="xl"><thead><tr><th rowspan="2">Data</th><th rowspan="2">Dia</th><th colspan="6" class="hd">DIURNO</th><th colspan="4" class="hn">NOTURNO</th></tr><tr class="sub"><th>Time</th><th>01<br>07h–19h</th><th>02<br>07h–19h</th><th>03<br>07h–19h</th><th>04<br>10h–22h</th><th>05<br>10h–22h</th><th>Time</th><th>01<br>19h–07h</th><th>02<br>19h–07h</th><th>03<br>19h–07h</th></tr></thead><tbody>';
     for(let i=1;i<=diasMes(x.mes);i++){const d=x.mes+'-'+String(i).padStart(2,'0'),w=new Date(d+'T12:00:00').getDay(),pd=K[d+'|dia|1']||K[d+'|dia|2'],pn=K[d+'|noite|1']||K[d+'|noite|2'];
       h+='<tr class="'+(FER[d]?'fer':(w===0||w===6?'fds':''))+'"'+(FER[d]?' title="'+esc(FER[d])+'"':'')+'><td class="dt">'+d.slice(8)+'/'+d.slice(5,7)+'</td><td>'+SEM[w]+'</td><td class="eq">'+eqNome(pd&&pd.equipe)+'</td>';
       [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="eq">'+eqNome(pn&&pn.equipe)+'</td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
-    h+='</tbody></table><p class="nota">Cinza = fim de semana · laranja = feriado · vermelho = vazio ou conflito.'+(editavel?' Clique num nome para trocar o bombeiro.':'')+'</p></div>';
-    h+='<div class="elog"><h4>Logbook</h4>'+(msg.length?msg.map(m=>'<p class="cf">⚠ '+esc(m)+'</p>').join(''):'')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
-    h+='</div><div class="elog"><h4>Relatório (prévia)</h4>'+relatorio(x,P)+'</div></div>';
+    h+='</tbody></table><p class="nota">Cinza = fim de semana · laranja = feriado · vermelho = vazio ou conflito.'+(editavel?' Clique num nome para trocar o bombeiro; salva sozinho.':'')+'</p></div>';
+    h+='<div class="elog"><h4>Logbook</h4><div class="e-log"></div></div><div class="elog"><h4>Relatório (prévia)</h4><div class="e-rel"></div></div></div>';
     box.innerHTML=h;
-    if(editavel)box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,P,x,box));
-    if(editavel)box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>volta(b.dataset.u,P,x,box));
+    if(editavel){
+      box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,box));
+      box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>volta(b.dataset.u,box));
+      box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>emMassa(b.dataset.b,box));
+    }
+    refresca(box);
+  }
+  function refresca(box){
+    const {x,P,L,ID,editavel}=box._st,{cf,msg}=conflitos(P);
+    box.querySelector('.e-info').innerHTML='Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'');
+    box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'vazio'});
+    const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=!(UNDO[x.id]||[]).length;r.disabled=!(REDO[x.id]||[]).length}
+    box.querySelector('.e-log').innerHTML=(msg.length?msg.map(m=>'<p class="cf">⚠ '+esc(m)+'</p>').join(''):'')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
+    box.querySelector('.e-rel').innerHTML=relatorio(x,P);
   }
   function relatorio(x,P){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
     return '<table class="etab" style="font-size:13px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
   }
-  async function volta(dir,P,x,box){
-    const de=dir==='undo'?UNDO[x.id]:REDO[x.id],para=dir==='undo'?(REDO[x.id]=REDO[x.id]||[]):(UNDO[x.id]=UNDO[x.id]||[]);
-    if(!de||!de.length)return;const it=de.pop(),p=P.find(q=>q.id===it.id);if(!p)return;
-    const alvo=dir==='undo'?it.de:it.para;
-    const r=await sb.from('bg_escala_postos').update({bombeiro_id:alvo}).eq('id',p.id);
-    if(r.error){de.push(it);alert('Não salvou: '+r.error.message);return}
-    p.bombeiro_id=alvo;para.push(it);
-    const onde=eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
-    const atual=dir==='undo'?it.para:it.de;
-    await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:dir==='undo'?'desfez':'refez',detalhe:(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' na '+onde,conflito:false});
-    grade(box,x,true);
+  const ondeP=p=>eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
+  function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#B42318':'#1D7A3E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
+  async function registra(box,acao,detalhe,conflito){
+    const st=box._st,l={escala_id:st.x.id,quem,acao,detalhe,conflito:!!conflito};
+    st.L.unshift(Object.assign({quando:new Date().toISOString()},l));refresca(box);
+    sb.from('bg_logbook').insert(l).then(()=>{});
   }
-  async function troca(s,P,x,box){
-    const p=P.find(q=>String(q.id)===s.dataset.id),novo=s.value?+s.value:null,velho=p.bombeiro_id;
-    s.disabled=true;const r=await sb.from('bg_escala_postos').update({bombeiro_id:novo}).eq('id',p.id);
-    if(r.error){alert('Não salvou: '+r.error.message);s.disabled=false;return}
-    p.bombeiro_id=novo;(UNDO[x.id]=UNDO[x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[x.id]=[];
-    const onde=eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
-    const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' na '+onde:novo?'Inserido '+nomeB(novo)+' na '+onde:'Retirado '+nomeB(velho)+' da '+onde;
-    const {cf}=conflitos(P);
-    await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'trocou',detalhe:det,conflito:!!(novo&&cf[p.id])});
-    grade(box,x,true);
+  async function grava(box,p,valor){
+    salvo(box,'Salvando…');const r=await sb.from('bg_escala_postos').update({bombeiro_id:valor}).eq('id',p.id);
+    if(r.error){salvo(box,'Não salvou: '+r.error.message,true);return false}
+    p.bombeiro_id=valor;salvo(box,'Salvo ✓');return true;
+  }
+  async function troca(s,box){
+    const st=box._st,p=st.ID[s.dataset.id],novo=s.value?+s.value:null,velho=p.bombeiro_id;
+    if(!await grava(box,p,novo)){s.value=velho||'';return}
+    (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[st.x.id]=[];
+    const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' na '+ondeP(p):novo?'Inserido '+nomeB(novo)+' na '+ondeP(p):'Retirado '+nomeB(velho)+' da '+ondeP(p);
+    registra(box,'trocou',det,novo&&conflitos(st.P).cf[p.id]);
+  }
+  async function volta(dir,box){
+    const st=box._st,x=st.x,de=dir==='undo'?UNDO[x.id]:REDO[x.id],para=dir==='undo'?(REDO[x.id]=REDO[x.id]||[]):(UNDO[x.id]=UNDO[x.id]||[]);
+    if(!de||!de.length)return;const it=de.pop(),p=st.ID[it.id];if(!p)return;
+    const alvo=dir==='undo'?it.de:it.para,atual=dir==='undo'?it.para:it.de;
+    if(!await grava(box,p,alvo)){de.push(it);return}
+    para.push(it);const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=alvo||'';
+    registra(box,dir==='undo'?'desfez':'refez',(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' na '+ondeP(p));
+  }
+  // Próxima escala: preencher com a anterior ou zerar todos os nomes.
+  async function emMassa(o,box){
+    const st=box._st,x=st.x,tem=st.P.some(p=>p.bombeiro_id),ant=ESC.find(e=>e.mes===antes(x.mes));
+    if(tem&&!confirm(o==='copia'?'Preencher com a escala de '+nomeMes(ant.mes)+'? Os nomes que já estão na grade serão substituídos.':'Começar do zero? Todos os nomes da escala de '+nomeMes(x.mes)+' serão apagados.'))return;
+    box.querySelectorAll('[data-b]').forEach(b=>b.disabled=true);salvo(box,'Salvando…');
+    try{
+      if(o==='copia'){const lin=await copia(ant,x.mes),M={};lin.forEach(l=>M[l.data+'|'+l.turno+'|'+l.posto]=l);
+        const up=st.P.map(p=>{const l=M[p.data+'|'+p.turno+'|'+p.posto];return {id:p.id,escala_id:x.id,data:p.data,equipe:l?l.equipe:p.equipe,turno:p.turno,posto:p.posto,bombeiro_id:l?l.bombeiro_id:null,obs:p.obs}});
+        const r=await sb.from('bg_escala_postos').upsert(up);if(r.error)throw r.error;
+        await sb.from('bg_escalas').update({origem:'baseada em '+ant.mes}).eq('id',x.id);x.origem='baseada em '+ant.mes;}
+      else{const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).eq('escala_id',x.id);if(r.error)throw r.error;
+        await sb.from('bg_escalas').update({origem:'do zero'}).eq('id',x.id);x.origem='do zero';}
+      UNDO[x.id]=[];REDO[x.id]=[];
+      await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:o==='copia'?'aproveitou':'zerou',detalhe:o==='copia'?'Escala preenchida com base em '+nomeMes(ant.mes):'Escala zerada (começar do zero)',conflito:false});
+      grade(box,x,true,st.tipo);
+    }catch(err){salvo(box,'Não salvou: '+(err.message||err),true);box.querySelectorAll('[data-b]').forEach(b=>b.disabled=false)}
   }
 })();
 </script>
