@@ -138,6 +138,13 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
 .campo select{width:100%;font:15px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:8px 10px;background:#fff;color:#0F2A44}
 .chk{display:flex;gap:20px;font-size:15px}.chk input{width:18px;height:18px;accent-color:#1F273F;vertical-align:-3px}
 .fbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+ul.atv{list-style:none;margin:0 0 10px;padding:0;border:1px solid #DCE3EA;border-radius:10px;overflow:hidden}
+ul.atv li{padding:9px 12px;border-bottom:1px solid #EEF1F5;font-size:14.5px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}ul.atv li:nth-child(even){background:#FAFBFC}
+ul.atv li b{color:#1F273F}ul.atv li.vz{color:#4B5B6E}
+ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;border-radius:99px;width:24px;height:24px;cursor:pointer;font-weight:700}
+.atvf{display:grid;grid-template-columns:130px 110px 110px minmax(0,1fr) auto;gap:8px}
+.atvf select,.atvf input{font:14px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;min-height:38px;background:#fff;color:#0F2A44}
+@media(max-width:760px){.atvf{grid-template-columns:1fr 1fr}}
 
 </style>
 </head>
@@ -168,7 +175,7 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
       <div class="lista" id="lista"></div>
       <div class="folha" id="folha"></div>
     </div>
-    <p class="nota">Campos iguais ao livro do sistema do Guilherme (Passagem de Plantão): efetivo e recursos, recados, treinamentos, assinatura com PIN e intercorrências. Os campos marcados <span class="esc">da escala</span> já viriam preenchidos pela Escala do SNIER.</p>
+    <p class="nota">Campos iguais ao livro do sistema do Guilherme (Passagem de Plantão): efetivo e recursos, recados, treinamentos, assinatura com PIN, intercorrências e o relatório de atividades por posto. Os campos marcados <span class="esc">da escala</span> já viriam preenchidos pela Escala do SNIER.</p>
   </section>
 
   <div class="login">
@@ -183,10 +190,10 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
   let NIVEL='adm',SEL=0;
   // Livros fictícios. Campos iguais ao "Registrar Novo Plantão" do sistema do Guilherme.
   const PL=[
-    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:'Bombeiro B por Bombeiro K',extra:'—',folga:'Bombeiro D',obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false},
-    {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false},
-    {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:'—',extra:'Bombeiro L (10h às 22h)',folga:'—',obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false},
-    {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false}
+    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:'Bombeiro B por Bombeiro K',extra:'—',folga:'Bombeiro D',obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
+    {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false,ativ:[{posto:'B2',ini:'22:00',fim:'22:30',desc:'Fechamento do shopping: conferência das portas corta-fogo.'}]},
+    {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:'—',extra:'Bombeiro L (10h às 22h)',folga:'—',obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false,ativ:[{posto:'B3',ini:'15:00',fim:'15:20',desc:'Atendimento no parquinho: avaliação sem lesões.'}]},
+    {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false,ativ:[]}
   ];
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado em ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
@@ -216,6 +223,9 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
         '<div class="abox pas"><b>Passando o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.passou)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><input'+dis+' value="Bombeiro A (você)"></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div>'+
         '<div class="abox ass2"><b>Assumindo o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.recebeu)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><select'+dis+'><option>Escolha quem assume…</option><option>Bombeiro F</option><option>Bombeiro G</option></select></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div></div>'+
       '<h4 class="sec">5 · Intercorrências durante o plantão (avisados)</h4><div class="chk"><label><input type="checkbox"'+dis+(p.avM?' checked':'')+'> Maurício</label><label><input type="checkbox"'+dis+(p.avJ?' checked':'')+'> Jefferson</label></div>'+
+      '<h4 class="sec">6 · Relatório de atividades por posto</h4>'+
+      '<ul class="atv">'+(p.ativ.length?p.ativ.map((a,k)=>'<li><b>['+esc(a.posto)+']</b> ⏱ '+a.ini+' às '+a.fim+' – '+esc(a.desc)+(edita?' <button type="button" data-rm="'+k+'" title="Remover">✕</button>':'')+'</li>').join(''):'<li class="vz">Nenhuma atividade registrada.</li>')+'</ul>'+
+      (edita?'<div class="atvf"><select id="aPo"><option value="">Posto…</option><option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option><option>Ronda Geral</option></select><input type="time" id="aIni"><input type="time" id="aFim"><input id="aDesc" placeholder="O que foi feito? Ex.: vistoria na loja X, sem alterações."><button type="button" class="btn sec" id="aAdd">＋ Inserir</button></div>':'')+
       '<div class="fbt"><button type="button" class="btn"'+(edita?'':' disabled')+'>'+(assinado?'Salvar alterações':'Registrar e assinar plantão')+'</button><span class="nota">Cada mudança fica registrada: quem alterou e quando.</span></div>';
     const g=id=>$(id);
     if(g('#bLib'))g('#bLib').onclick=()=>g('#pLib').classList.add('on');
@@ -223,6 +233,8 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
     if(g('#bOk'))g('#bOk').onclick=()=>{const v=[...document.querySelectorAll('#pLib input')].map(i=>i.value.slice(8,10)+'/'+i.value.slice(5,7)+' '+i.value.slice(11,16));p.st='li';p.lib=v[0]+' até '+v[1];lista();folha()};
     if(g('#bTrava'))g('#bTrava').onclick=()=>{p.st='fe';delete p.lib;lista();folha()};
     g('#bPdf').onclick=()=>pdf(p);
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.ativ.splice(+b.dataset.rm,1);folha()});
+    if(g('#aAdd'))g('#aAdd').onclick=()=>{const a={posto:g('#aPo').value,ini:g('#aIni').value,fim:g('#aFim').value,desc:g('#aDesc').value.trim()};if(!a.posto||!a.ini||!a.fim||!a.desc){alert('Preencha posto, horários e o que foi feito.');return}p.ativ.push(a);p.ativ.sort((x,y)=>x.ini.localeCompare(y.ini));folha()};
   }
   function pdf(p){
     const ck=b=>b?'[ X ]':'[   ]',t=(a,b)=>'<td><b>'+a+':</b><br>'+esc(b||'—')+'</td>';
@@ -233,6 +245,7 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
       '<h2>2 · RECADOS E ORIENTAÇÕES</h2><div class="box">'+esc(p.recados)+'</div>'+
       '<h2>3 · TREINAMENTOS AGENDADOS</h2><table><tr><th>Data</th><th>Local</th><th>Horário</th><th>Matéria</th></tr><tr><td>'+esc(p.tData)+'</td><td>'+esc(p.tLocal)+'</td><td>'+esc(p.tHora)+'</td><td>'+esc(p.tMat)+'</td></tr></table>'+
       '<h2>4 · INTERCORRÊNCIAS (AVISADOS)</h2><div class="box"><b>'+ck(p.avM)+' Maurício</b> &nbsp; &nbsp; <b>'+ck(p.avJ)+' Jefferson</b></div>'+
+      '<h2>RELATÓRIO DE ATIVIDADES POR POSTO</h2><table><tr><th>Posto</th><th>Início</th><th>Fim</th><th>O que foi feito</th></tr>'+(p.ativ.length?p.ativ.map(a=>'<tr><td>'+esc(a.posto)+'</td><td>'+a.ini+'</td><td>'+a.fim+'</td><td>'+esc(a.desc)+'</td></tr>').join(''):'<tr><td colspan="4">Nenhuma atividade registrada.</td></tr>')+'</table>'+
       '<h2>5 · AUTENTICAÇÃO ELETRÔNICA (PIN)</h2><div class="ass"><div><b>SERVIÇO PASSADO POR</b><br>'+esc(p.passou||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div><div><b>SERVIÇO ASSUMIDO POR</b><br>'+esc(p.recebeu||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div></div>'+
       '<p class="rod">SNIER · snier.com.br · Gestão dos Times de Resgate</p>';
     const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
