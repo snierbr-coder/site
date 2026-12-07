@@ -172,6 +172,14 @@ details.dd{margin-top:2px}details.dd summary{cursor:pointer;font:600 13.5px Inte
 details.dd[open] summary{background:#EEF3FB}
 .fx{position:absolute;top:6px;right:6px;width:26px;height:26px;border:1px solid #C9D2DE;border-radius:6px;background:#fff;color:#4B5B6E;font-size:13px;cursor:pointer;line-height:1;z-index:2}.fx:hover{background:#FDE2E2;color:#7F1D1D}
 .tr2,.lst{position:relative}.tr2{padding-right:40px!important}.lst{padding-top:36px!important}
+.lst1{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
+.addat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed #C9D2DE;padding-top:8px;margin-top:4px}
+.addat input{flex:1 1 220px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:7px 9px}.addat small{flex-basis:100%;color:#7A5A00;font-size:13px}
+.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px}
+.prog{border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:8px 10px;position:relative}
+.prog .pt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:26px}.prog .sn{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5B6E;width:100%}.prog .pt b{color:#0F2A44;font-size:15px}
+.prog .px{position:absolute;top:6px;right:6px;border:0;background:none;color:#7F1D1D;font-size:15px;cursor:pointer}
+.prog .pb{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}.prog details.dd summary{font-size:12.5px;padding:4px 8px}
 .exl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .exr{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;background:#fff}
 .exr b{color:#0F2A44;font-size:14.5px}.exr input{font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:6px 8px;width:100%}.exr span{color:#4B5B6E}
@@ -234,7 +242,7 @@ details.dd[open] summary{background:#EEF3FB}
   let NIVEL='adm',SEL=0;
   // Livros fictícios. Campos iguais ao "Registrar Novo Plantão" do sistema do Guilherme.
   const PL=[
-    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:[{t:'Bombeiro B',x:'Bombeiro K'}],extras:[],folgas:[{t:'Bombeiro D',x:'Bombeiro M'}],obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
+    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:[{t:'Bombeiro B',x:'Bombeiro K'}],extras:[],folgas:[{t:'Bombeiro D',x:'Bombeiro M'}],obsEf:'',prog:[{a:'Escada rolante',b:['Bombeiro A','Bombeiro C']},{a:'Condutor da ambulância',b:['Bombeiro E']}],recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
     {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,nomes:['Bombeiro F','Bombeiro G','Bombeiro H'],trocas:[],extras:[],folgas:[],obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false,ativ:[{posto:'B2',ini:'22:00',fim:'22:30',desc:'Fechamento do shopping: conferência das portas corta-fogo.'}]},
     {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:[],extras:[{n:'Bombeiro L',m:'Evento de Natal na praça central (pedido do shopping)'},{n:'Bombeiro N',m:'Cobertura do posto B2 durante o treinamento'}],folgas:[],obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false,ativ:[{posto:'B3',ini:'15:00',fim:'15:20',desc:'Atendimento no parquinho: avaliação sem lesões.'}]},
     {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:[],extras:[],folgas:[],obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false,ativ:[]}
@@ -273,6 +281,28 @@ details.dd[open] summary{background:#EEF3FB}
       return '<details class="slot"><summary>'+cab+'<span class="seta">▾</span></summary><div class="lst">'+TODOS.map(n=>{const j=p.nomes.indexOf(n),outro=j>=0&&j!==k;return '<label'+(outro?' class="usado"':'')+'><input type="checkbox" data-sl="'+k+'" value="'+n+'"'+(nm===n?' checked':'')+(outro?' disabled':'')+'> '+n+(outro?' <small>(Bombeiro '+(j+1)+')</small>':'')+'</label>'}).join('')+'</div></details>';
     }).join('');
   }
+  /* ---------- 1.5 Programação: catálogo de atividades sem duplicar ---------- */
+  let CAT=['Condutor da ambulância','Escada rolante','Ronda geral','Ronda no estacionamento','Teste de hidrantes','Teste do grupo gerador','Vistoria das rotas de fuga'];
+  try{const c=JSON.parse(localStorage.getItem('snier_prev_cat')||'null');if(Array.isArray(c)&&c.length)CAT=c}catch(e){}
+  const salvaCat=()=>{try{localStorage.setItem('snier_prev_cat',JSON.stringify(CAT))}catch(e){}};
+  const ENCHE=new Set(['plantao','fixo','fixa','posto','servico','atividade','de','da','do','das','dos','no','na','nos','nas','em','e','a','o','as','os','para']);
+  const sing=w=>w.length>4&&/oes$|aes$/.test(w)?w.slice(0,-3)+'ao':w.length>4&&/(r|s|z)es$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;
+  const chave=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!ENCHE.has(w)).map(sing).join(' ');
+  const dist=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+  const parecida=t=>{const k=chave(t);if(!k)return null;for(const c of CAT){const kc=chave(c);if(kc===k)return c;const lim=Math.min(k.length,kc.length)>=8?2:1;if(dist(k,kc)<=lim)return c}return null};
+  function progHtml(p,edita){
+    if(!p.prog)p.prog=[];
+    const usadas=p.prog.map(x=>x.a);
+    let h='<div class="campo"><label>1.5 Programação</label>';
+    if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+
+      '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Escada rolante)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
+    h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+'</span><b>'+esc(x.a)+'</b>'+(edita?'<button type="button" class="px" data-pr="'+i+'" title="Tirar esta atividade">✕</button>':'')+'</div>'+
+      '<div class="pb">'+(x.b.length?x.b.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">Nenhum bombeiro</span>')+'</div>'+
+      (edita?'<details class="dd pdd"><summary>Bombeiros ▾</summary><div class="lst">'+FXB+TODOS.map(n=>'<label><input type="checkbox" data-pb="'+i+'" value="'+n+'"'+(x.b.includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details>':'')+'</div>').join('')+'</div>'
+      :'<div class="caixa"><span class="ch nada">Nenhuma atividade na programação de hoje</span></div>';
+    return h+'</div>';
+  }
+  const FXB='<button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>';
   function folha(){
     const p=PL[SEL],adm=NIVEL==='adm',edita=adm||p.st==='ab'||p.st==='li',dis=edita?'':' disabled';
     let av='';
@@ -286,7 +316,7 @@ details.dd[open] summary{background:#EEF3FB}
       '<div class="g3">'+inp('Turno',p.turno,' disabled','','automático')+inp('Time',p.time,' disabled','','da escala')+inp('Data',p.data,' disabled','','automático')+'</div>'+
       '<h4 class="sec">1 · Efetivo e recursos</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+
-      inp('1.4 Observações',p.obsEf,dis)+'<div class="g2">'+inp('Atividade preventiva 1',p.prev1,dis)+inp('Atividade preventiva 2',p.prev2,dis)+inp('Condutor 1',p.cond1,dis)+inp('Condutor 2',p.cond2,dis)+'</div>'+
+      inp('1.4 Observações',p.obsEf,dis)+progHtml(p,edita)+
       '<h4 class="sec">2 · Recados e orientações</h4><div class="campo"><textarea'+dis+'>'+esc(p.recados)+'</textarea></div>'+
       '<h4 class="sec">3 · Treinamentos agendados</h4><div class="g4">'+inp('Data',p.tData?p.tData.split('-').reverse().join('/'):'',dis)+inp('Local',p.tLocal,dis)+inp('Horário',p.tHora,dis)+inp('Matéria',p.tMat,dis)+'</div>'+
       '<h4 class="sec">4 · Assinatura eletrônica (PIN pessoal)</h4><div class="g2 ass">'+
@@ -310,6 +340,15 @@ details.dd[open] summary{background:#EEF3FB}
     document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));folha();const d=document.querySelector('#folha details.dd:has(input[data-k])');if(d)d.open=true});
     document.querySelectorAll('[data-mot]').forEach(i=>i.oninput=()=>p.extras[+i.dataset.mot].m=i.value);
     document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{p.extras.splice(+b.dataset.rx,1);folha()});
+    const reabre=sel=>{const d=document.querySelector(sel);if(d)d.open=true};
+    document.querySelectorAll('input[data-at]').forEach(c=>c.onchange=()=>{if(c.checked)p.prog.push({a:c.value,b:[]});else p.prog=p.prog.filter(x=>x.a!==c.value);folha();reabre('#ddAt')});
+    if(g('#atAdd')){const add=()=>{const v=g('#atNova').value.trim().replace(/\s+/g,' ');if(!v)return;const ja=parecida(v);let nome=ja;
+      if(!ja){nome=v.charAt(0).toUpperCase()+v.slice(1);CAT.push(nome);CAT.sort((a,b)=>a.localeCompare(b));salvaCat()}
+      if(!p.prog.some(x=>x.a===nome))p.prog.push({a:nome,b:[]});folha();reabre('#ddAt');
+      if(ja&&chave(ja)!==chave(v)||ja&&ja.toLowerCase()!==v.toLowerCase())g('#atMsg').textContent='"'+v+'" já existe como "'+ja+'". Usamos a que já existe.';};
+      g('#atAdd').onclick=add;g('#atNova').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}}
+    document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{p.prog.splice(+b.dataset.pr,1);folha()});
+    document.querySelectorAll('input[data-pb]').forEach(c=>c.onchange=()=>{const i=+c.dataset.pb,l=p.prog[i].b;if(c.checked)l.push(c.value);else l.splice(l.indexOf(c.value),1);l.sort();folha();const d=document.querySelectorAll('#folha .pdd')[i];if(d)d.open=true});
     document.querySelectorAll('#folha .fx').forEach(b=>b.onclick=()=>{b.closest('details').open=false});
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.ativ.splice(+b.dataset.rm,1);folha()});
     if(g('#aAdd'))g('#aAdd').onclick=()=>{const a={posto:g('#aPo').value,ini:g('#aIni').value,fim:g('#aFim').value,desc:g('#aDesc').value.trim()};if(!a.posto||!a.ini||!a.fim||!a.desc){alert('Preencha posto, horários e o que foi feito.');return}p.ativ.push(a);p.ativ.sort((x,y)=>x.ini.localeCompare(y.ini));folha()};
@@ -319,7 +358,7 @@ details.dd[open] summary{background:#EEF3FB}
     const css='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase}.cab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}.box{border:1px solid #DDE2EA;background:#FAFBFC;padding:8px;white-space:pre-wrap;border-radius:4px}.ass{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ass div{border:1px solid #DDE2EA;border-left:4px solid #FCE61A;padding:10px;border-radius:4px}.ass div+div{border-left-color:#1F273F}.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
     const h='<div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""><h1>Livro de passagem de plantão</h1><span>Brasil Gestão · Shopping Vila Velha<br>PRÉVIA – dados fictícios</span></div>'+
       '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
-      '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+(p.nomes&&p.nomes.length?'<br>'+p.nomes.map((n,k)=>(k+1)+'. '+esc(n||'—')).join(' · '):'')+'</td></tr><tr>'+t('Trocas',p.trocas.length?p.trocas.map(x=>x.t+' ⇄ '+x.x).join('\n'):'Não houve trocas')+t('Bombeiro extra',p.extras.length?p.extras.map(e=>e.n+' – '+(e.m||'sem motivo')).join('\n'):'—')+t('Folga programada',p.folgas.length?p.folgas.map(x=>x.t+' (cobre: '+x.x+')').join('\n'):'—')+t('Observações',p.obsEf)+'</tr></table><table><tr>'+t('Atividade preventiva 1',p.prev1)+t('Atividade preventiva 2',p.prev2)+'</tr><tr>'+t('Condutor 1',p.cond1)+t('Condutor 2',p.cond2)+'</tr></table>'+
+      '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+(p.nomes&&p.nomes.length?'<br>'+p.nomes.map((n,k)=>(k+1)+'. '+esc(n||'—')).join(' · '):'')+'</td></tr><tr>'+t('Trocas',p.trocas.length?p.trocas.map(x=>x.t+' ⇄ '+x.x).join('\n'):'Não houve trocas')+t('Bombeiro extra',p.extras.length?p.extras.map(e=>e.n+' – '+(e.m||'sem motivo')).join('\n'):'—')+t('Folga programada',p.folgas.length?p.folgas.map(x=>x.t+' (cobre: '+x.x+')').join('\n'):'—')+t('Observações',p.obsEf)+'</tr></table><h2>1.5 · PROGRAMAÇÃO</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td>'+esc(x.b.join(', ')||'—')+'</td></tr>').join(''):'<tr><td>—</td></tr>')+'</table>'+
       '<h2>2 · RECADOS E ORIENTAÇÕES</h2><div class="box">'+esc(p.recados)+'</div>'+
       '<h2>3 · TREINAMENTOS AGENDADOS</h2><table><tr><th>Data</th><th>Local</th><th>Horário</th><th>Matéria</th></tr><tr><td>'+esc(p.tData)+'</td><td>'+esc(p.tLocal)+'</td><td>'+esc(p.tHora)+'</td><td>'+esc(p.tMat)+'</td></tr></table>'+
       '<h2>4 · INTERCORRÊNCIAS (AVISADOS)</h2><div class="box"><b>'+ck(p.avM)+' Maurício</b> &nbsp; &nbsp; <b>'+ck(p.avJ)+' Jefferson</b></div>'+
