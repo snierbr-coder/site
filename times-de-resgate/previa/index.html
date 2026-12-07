@@ -152,6 +152,20 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
 .foto{display:inline-flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .foto img{width:42px;height:56px;object-fit:cover;border-radius:5px;border:1px solid #C9D2DE;background:#E4E9F0}
 .foto span{font-size:11.5px;font-weight:600;color:#1F4E9A}.foto:hover img{outline:2px solid #FCE61A}
+.step{display:inline-flex;align-items:center;gap:0;border:1px solid #C9D2DE;border-radius:10px;overflow:hidden;background:#fff}
+.step button{width:44px;height:42px;border:0;background:#1F273F;color:#FCE61A;font-size:16px;cursor:pointer}.step button:disabled{background:#AEB9C7;color:#fff;cursor:not-allowed}
+.step output{min-width:56px;text-align:center;font:700 20px 'Space Grotesk',sans-serif;color:#1F273F}.step span{padding:0 12px 0 4px;color:#4B5B6E;font-size:13.5px}
+.caixa{display:flex;flex-wrap:wrap;gap:6px;min-height:42px;align-items:center;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;background:#fff}
+.ch{display:inline-flex;align-items:center;gap:6px;background:#EEF1F6;border-radius:99px;padding:4px 10px;font-size:14px}.ch.tr{background:#FFF6B8;color:#3D3500}
+.ch.nada{background:#E3F5EA;color:#14532D;font-weight:600}.ch button{border:0;background:#FDECEC;color:#C62828;border-radius:99px;width:20px;height:20px;cursor:pointer;font-size:11px}
+details.dd{margin-top:6px}details.dd summary{cursor:pointer;font:600 13.5px Inter,sans-serif;color:#1F4E9A;list-style:none;display:inline-block;padding:6px 10px;border:1px dashed #9FB3D1;border-radius:8px}
+details.dd[open] summary{background:#EEF3FB}
+.tr2{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:8px;background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px}
+.tr2 label{display:flex;flex-direction:column;gap:4px;font:700 11px Inter,sans-serif;text-transform:uppercase;color:#4B5B6E;letter-spacing:.04em}
+.tr2 select{font:14px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:7px 8px;min-height:38px;text-transform:none}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:8px;background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;max-height:220px;overflow:auto}
+.lst label{font-size:14px;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400;color:#0F2A44}.lst input{width:17px;height:17px;accent-color:#1F273F}
+@media(max-width:640px){.tr2{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -203,10 +217,10 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
   let NIVEL='adm',SEL=0;
   // Livros fictícios. Campos iguais ao "Registrar Novo Plantão" do sistema do Guilherme.
   const PL=[
-    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:'Bombeiro B por Bombeiro K',extra:'—',folga:'Bombeiro D',obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
-    {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false,ativ:[{posto:'B2',ini:'22:00',fim:'22:30',desc:'Fechamento do shopping: conferência das portas corta-fogo.'}]},
-    {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:'—',extra:'Bombeiro L (10h às 22h)',folga:'—',obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false,ativ:[{posto:'B3',ini:'15:00',fim:'15:20',desc:'Atendimento no parquinho: avaliação sem lesões.'}]},
-    {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false,ativ:[]}
+    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:[{t:'Bombeiro B',x:'Bombeiro K'}],extras:[],extraJust:'',folgas:['Bombeiro D'],obsEf:'',prev1:'Ronda no estacionamento G2',prev2:'Teste dos hidrantes do piso L1',cond1:'Bombeiro A',cond2:'Bombeiro C',recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
+    {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,trocas:[],extras:[],extraJust:'',folgas:[],obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false,ativ:[{posto:'B2',ini:'22:00',fim:'22:30',desc:'Fechamento do shopping: conferência das portas corta-fogo.'}]},
+    {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:[],extras:['Bombeiro L','Bombeiro N'],extraJust:'Evento de Natal na praça central: o shopping pediu 2 bombeiros a mais.',folgas:[],obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false,ativ:[{posto:'B3',ini:'15:00',fim:'15:20',desc:'Atendimento no parquinho: avaliação sem lesões.'}]},
+    {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:[],extras:[],extraJust:'',folgas:[],obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false,ativ:[]}
   ];
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado em ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
@@ -218,6 +232,17 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
     document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;lista();folha()});
   }
   const inp=(lb,v,dis,cls,tag)=>'<div class="campo'+(cls?' '+cls:'')+'"><label>'+lb+(tag?' <span class="esc">'+tag+'</span>':'')+'</label><input'+dis+' value="'+esc(v)+'"></div>';
+  const TODOS=['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O'].map(l=>'Bombeiro '+l);
+  const chips=(l,vazio)=>l.length?l.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>';
+  function trocasHtml(p,edita){
+    const opt=s=>'<option value="">'+s+'</option>'+TODOS.map(n=>'<option>'+n+'</option>').join('');
+    return '<div class="campo"><label>1.1 Trocas de plantão</label><div class="caixa">'+(p.trocas.length?p.trocas.map((t,k)=>'<span class="ch tr"><b>'+esc(t.t)+'</b> ⇄ '+esc(t.x)+(edita?' <button type="button" data-rt="'+k+'" title="Tirar esta troca">✕</button>':'')+'</span>').join(''):'<span class="ch nada">✔ Não houve trocas</span>')+'</div>'+
+      (edita?'<details class="dd"><summary>＋ Registrar troca</summary><div class="tr2"><label>Bombeiro do turno<select id="trT">'+opt('Escolha…')+'</select></label><label>Bombeiro da troca<select id="trX">'+opt('Escolha…')+'</select></label><button type="button" class="btn" id="trOk">Registrar</button></div></details>':'')+'</div>';
+  }
+  function multiHtml(p,k,lb,edita,dica){
+    return '<div class="campo"><label>'+lb+'</label><div class="caixa">'+chips(p[k],k==='extras'?'Nenhum bombeiro extra':'Nenhuma folga programada')+'</div>'+
+      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst">'+TODOS.map(n=>'<label><input type="checkbox" data-k="'+k+'" value="'+n+'"'+(p[k].includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details>':'')+'</div>';
+  }
   function folha(){
     const p=PL[SEL],adm=NIVEL==='adm',edita=adm||p.st==='ab'||p.st==='li',dis=edita?'':' disabled';
     let av='';
@@ -227,8 +252,9 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
     const lib=adm?'<div class="libera" id="pLib"><label>Liberar de<input type="datetime-local" value="2026-12-08T08:00"></label><label>até<input type="datetime-local" value="2026-12-08T12:00"></label><button type="button" class="btn" id="bOk">Liberar</button><button type="button" class="btn sec" id="bCan">Cancelar</button></div>':'';
     const assinado=!!p.passou;
     $('#folha').innerHTML='<div class="fh"><div><h3>Plantão '+p.data+'</h3><p class="sub2">Turno '+p.turno+' · Time '+p.time+'</p></div><button type="button" class="btn sec" id="bPdf">⤓ PDF oficial</button></div>'+av+lib+
-      '<div class="g3">'+inp('Turno',p.turno,' disabled')+inp('Time',p.time,' disabled','','da escala')+inp('Data (automática)',p.data,' disabled')+'</div>'+
-      '<h4 class="sec">1 · Efetivo e recursos</h4><div class="g2">'+inp('1. Efetivo total no plantão',p.efetivo,dis,'','da escala')+inp('1.1 Trocas de plantão',p.trocas,dis,'','da escala')+inp('1.2 Bombeiro extra',p.extra,dis,'','da escala')+inp('1.3 Folga programada',p.folga,dis,'','da escala')+'</div>'+
+      '<div class="g3">'+inp('Turno',p.turno,' disabled','','automático')+inp('Time',p.time,' disabled','','da escala')+inp('Data',p.data,' disabled','','automático')+'</div>'+
+      '<h4 class="sec">1 · Efetivo e recursos</h4><div class="g2">'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="step"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button><span>bombeiros</span></div></div>'+'</div>'+
+      trocasHtml(p,edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+(p.extras.length||edita?'<div class="campo"><label>Motivo do bombeiro extra</label><input id="exJust"'+dis+' placeholder="Ex.: evento na praça central, pedido do shopping." value="'+esc(p.extraJust)+'"></div>':'')+multiHtml(p,'folgas','1.3 Folga programada',edita,'Marque quem está de folga programada')+
       inp('1.4 Observações',p.obsEf,dis)+'<div class="g2">'+inp('Atividade preventiva 1',p.prev1,dis)+inp('Atividade preventiva 2',p.prev2,dis)+inp('Condutor 1',p.cond1,dis)+inp('Condutor 2',p.cond2,dis)+'</div>'+
       '<h4 class="sec">2 · Recados e orientações</h4><div class="campo"><textarea'+dis+'>'+esc(p.recados)+'</textarea></div>'+
       '<h4 class="sec">3 · Treinamentos agendados</h4><div class="g4">'+inp('Data',p.tData?p.tData.split('-').reverse().join('/'):'',dis)+inp('Local',p.tLocal,dis)+inp('Horário',p.tHora,dis)+inp('Matéria',p.tMat,dis)+'</div>'+
@@ -246,15 +272,20 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
     if(g('#bOk'))g('#bOk').onclick=()=>{const v=[...document.querySelectorAll('#pLib input')].map(i=>i.value.slice(8,10)+'/'+i.value.slice(5,7)+' '+i.value.slice(11,16));p.st='li';p.lib=v[0]+' até '+v[1];lista();folha()};
     if(g('#bTrava'))g('#bTrava').onclick=()=>{p.st='fe';delete p.lib;lista();folha()};
     g('#bPdf').onclick=()=>pdf(p);
+    document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{p.efetivo=Math.max(0,Math.min(30,p.efetivo+ +b.dataset.ef));b.parentNode.querySelector('output').textContent=p.efetivo});
+    document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{p.trocas.splice(+b.dataset.rt,1);folha()});
+    if(g('#trOk'))g('#trOk').onclick=()=>{const t=g('#trT').value,x=g('#trX').value;if(!t||!x){alert('Escolha o bombeiro do turno e o bombeiro da troca.');return}if(t===x){alert('Escolha duas pessoas diferentes.');return}p.trocas.push({t,x});folha()};
+    document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{const l=p[c.dataset.k];if(c.checked)l.push(c.value);else l.splice(l.indexOf(c.value),1);l.sort();const box=c.closest('.campo').querySelector('.caixa');box.innerHTML=chips(l,c.dataset.k==='extras'?'Nenhum bombeiro extra':'Nenhuma folga programada')});
+    if(g('#exJust'))g('#exJust').oninput=()=>p.extraJust=g('#exJust').value;
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.ativ.splice(+b.dataset.rm,1);folha()});
     if(g('#aAdd'))g('#aAdd').onclick=()=>{const a={posto:g('#aPo').value,ini:g('#aIni').value,fim:g('#aFim').value,desc:g('#aDesc').value.trim()};if(!a.posto||!a.ini||!a.fim||!a.desc){alert('Preencha posto, horários e o que foi feito.');return}p.ativ.push(a);p.ativ.sort((x,y)=>x.ini.localeCompare(y.ini));folha()};
   }
   function pdf(p){
-    const ck=b=>b?'[ X ]':'[   ]',t=(a,b)=>'<td><b>'+a+':</b><br>'+esc(b||'—')+'</td>';
+    const ck=b=>b?'[ X ]':'[   ]',t=(a,b)=>'<td><b>'+a+':</b><br>'+esc(b||'—').replace(/\n/g,'<br>')+'</td>';
     const css='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase}.cab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}.box{border:1px solid #DDE2EA;background:#FAFBFC;padding:8px;white-space:pre-wrap;border-radius:4px}.ass{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ass div{border:1px solid #DDE2EA;border-left:4px solid #FCE61A;padding:10px;border-radius:4px}.ass div+div{border-left-color:#1F273F}.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
     const h='<div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""><h1>Livro de passagem de plantão</h1><span>Brasil Gestão · Shopping Vila Velha<br>PRÉVIA – dados fictícios</span></div>'+
       '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
-      '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+'</td></tr><tr>'+t('Trocas',p.trocas)+t('Bombeiro extra',p.extra)+t('Folga programada',p.folga)+t('Observações',p.obsEf)+'</tr></table><table><tr>'+t('Atividade preventiva 1',p.prev1)+t('Atividade preventiva 2',p.prev2)+'</tr><tr>'+t('Condutor 1',p.cond1)+t('Condutor 2',p.cond2)+'</tr></table>'+
+      '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+'</td></tr><tr>'+t('Trocas',p.trocas.length?p.trocas.map(x=>x.t+' ⇄ '+x.x).join('\n'):'Não houve trocas')+t('Bombeiro extra',p.extras.length?p.extras.join(', ')+(p.extraJust?'\nMotivo: '+p.extraJust:''):'—')+t('Folga programada',p.folgas.join(', ')||'—')+t('Observações',p.obsEf)+'</tr></table><table><tr>'+t('Atividade preventiva 1',p.prev1)+t('Atividade preventiva 2',p.prev2)+'</tr><tr>'+t('Condutor 1',p.cond1)+t('Condutor 2',p.cond2)+'</tr></table>'+
       '<h2>2 · RECADOS E ORIENTAÇÕES</h2><div class="box">'+esc(p.recados)+'</div>'+
       '<h2>3 · TREINAMENTOS AGENDADOS</h2><table><tr><th>Data</th><th>Local</th><th>Horário</th><th>Matéria</th></tr><tr><td>'+esc(p.tData)+'</td><td>'+esc(p.tLocal)+'</td><td>'+esc(p.tHora)+'</td><td>'+esc(p.tMat)+'</td></tr></table>'+
       '<h2>4 · INTERCORRÊNCIAS (AVISADOS)</h2><div class="box"><b>'+ck(p.avM)+' Maurício</b> &nbsp; &nbsp; <b>'+ck(p.avJ)+' Jefferson</b></div>'+
