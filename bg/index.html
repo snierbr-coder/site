@@ -233,6 +233,23 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .dtw.t-msg th:nth-child(2){width:96px}.dtw.t-msg th:nth-child(3){width:170px}.dtw.t-msg th:nth-child(4){width:auto}.dtw.t-msg th:nth-child(5){width:110px}.dtw.t-msg th:nth-child(6){width:96px}
 .dtw.t-mail th:nth-child(2){width:170px}.dtw.t-mail th:nth-child(3){width:210px}.dtw.t-mail th:nth-child(4){width:130px}.dtw.t-mail th:nth-child(5){width:110px}.dtw.t-mail th:nth-child(6){width:110px}.dtw.t-mail th:nth-child(7){width:110px}.dtw.t-mail th:nth-child(8){width:auto}
 .dtw.t-msg table{min-width:900px}.dtw.t-mail table{min-width:1000px}
+.esub{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.esub button{font:600 13px Inter,sans-serif;min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--mut);cursor:pointer}
+.esub button.on{background:var(--cli,#1F273F);color:#fff;border-color:var(--cli,#1F273F)}
+.ecaixa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.ebar .dcont{margin-left:auto}
+.ebt{font:600 13px Inter,sans-serif;min-height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--cli,#1F273F);background:var(--cli,#1F273F);color:#fff;cursor:pointer}
+.ebt.sec{background:#fff;color:var(--ink);border-color:var(--line)}
+.ebt.mini{min-height:30px;padding:0 10px;font-size:12px}
+.etab{width:100%;border-collapse:collapse;font-size:14px}
+.etab th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.etab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.etab tr.inativo td{color:#9AA6B4}
+.etab input,.etab select{font:14px Inter,sans-serif;padding:5px 7px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:70px}
+.etag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#E7F6EC;color:#1D7A3E}
+.etag.off{background:#EEF1F4;color:#6B7A8C}
+.emsg{font-size:13px;margin:8px 0 0;color:var(--mut)}.emsg.erro{color:#B42318}
 .dsub{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .dsub button{font:600 13px Inter,sans-serif;min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--mut);cursor:pointer}
 .dsub button.on{background:var(--cli,#1F273F);color:#fff;border-color:var(--cli,#1F273F)}
@@ -336,7 +353,17 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
     <tbody id="tbRes"><tr class="resumo"><td colspan="12"><div class="painel mes" id="mesres"></div></td></tr></tbody>
     <tbody id="tb"></tbody>
   </table></div>
-  <section id="escala" hidden aria-label="Escala"><p class="dvazio" style="padding:40px 0;text-align:center;color:var(--mut)">Aba Escala em construção.</p></section>
+  <section id="escala" hidden aria-label="Escala">
+    <div class="esub" role="tablist" aria-label="O que fazer na escala"><button type="button" data-e="montar" class="on">Montar escala</button><button type="button" data-e="relatorio">Relatório</button><button type="button" data-e="bombeiros">Bombeiros</button></div>
+    <div class="ecaixa" data-ep="montar"><p class="vazio">Montar escala: em construção (próximo passo: escolher o mês e começar do zero ou copiar o mês anterior).</p></div>
+    <div class="ecaixa" data-ep="relatorio" hidden><p class="vazio">Relatório por bombeiro: em construção.</p></div>
+    <div class="ecaixa" data-ep="bombeiros" hidden>
+      <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
+      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Equipe</th><th>Função</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
+      <p class="emsg" id="bMsg" aria-live="polite"></p>
+      <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
+    </div>
+  </section>
   <section id="clientes" hidden aria-label="Gráficos clientes"></section>
   <section id="diario" hidden>
     <div class="dsub" role="tablist" aria-label="O que ver no diário"><button type="button" data-s="registro" class="on">Registro</button><button type="button" data-s="mensagens">Mensagens</button><button type="button" data-s="relatorios">Relatórios ao supervisor</button><button type="button" data-s="emails">E-mails</button></div>
@@ -663,5 +690,77 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   </div>
   <div class="base">© 2026 SNIER · snier.com.br</div>
 </footer>
+<script>
+// Aba Escala: sub-abas e cadastro de bombeiros (dados só no Supabase, nunca no código).
+(function(){
+  const $=id=>document.getElementById(id);
+  const EQ=['Alfa','Bravo','Charlie','Delta'];
+  let BOMB=[],EDIT=null,carregado=false;
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const msg=(t,erro)=>{const m=$('bMsg');m.textContent=t||'';m.className='emsg'+(erro?' erro':'')};
+  document.querySelectorAll('.esub button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.esub button').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('#escala [data-ep]').forEach(p=>p.hidden=p.dataset.ep!==b.dataset.e);
+    if(b.dataset.e==='bombeiros'&&!carregado)carrega();
+  });
+  const eqNome=v=>{const x=String(v||'').trim().toLowerCase();return EQ.find(e=>e.toLowerCase()===x)||v||''};
+  async function carrega(){
+    msg('Carregando…');
+    const {data,error}=await sb.from('bg_bombeiros').select('*').order('nome');
+    if(error){msg('Não foi possível ler a lista: '+error.message,true);return}
+    BOMB=data||[];carregado=true;msg('');
+    const uni=k=>[...new Set(BOMB.map(b=>b[k]).filter(Boolean))].sort();
+    $('dlFun').innerHTML=uni('funcao').map(v=>'<option value="'+esc(v)+'">').join('');
+    $('dlTipo').innerHTML=uni('tipo').map(v=>'<option value="'+esc(v)+'">').join('');
+    desenha();
+  }
+  function linhaEdit(b){
+    const eqOp='<option value="">—</option>'+EQ.map(e=>'<option'+(eqNome(b.equipe)===e?' selected':'')+'>'+e+'</option>').join('');
+    return '<tr data-id="'+esc(b.id||'')+'"><td><input data-k="matricula" value="'+esc(b.matricula)+'" placeholder="sem"></td><td><input data-k="nome" value="'+esc(b.nome)+'" placeholder="Nome completo"></td><td><input data-k="primeiro_nome" value="'+esc(b.primeiro_nome)+'" placeholder="Como aparece"></td><td><select data-k="equipe">'+eqOp+'</select></td><td><input data-k="funcao" list="dlFun" value="'+esc(b.funcao)+'"></td><td><input data-k="tipo" list="dlTipo" value="'+esc(b.tipo)+'"></td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt mini" data-a="salvar">Salvar</button> <button type="button" class="ebt sec mini" data-a="cancelar">Cancelar</button></td></tr>';
+  }
+  function desenha(){
+    const ver=$('bInat').checked;
+    const lista=BOMB.filter(b=>ver||b.ativo!==false);
+    let h='';
+    if(EDIT==='novo')h+=linhaEdit({ativo:true});
+    lista.forEach(b=>{
+      if(EDIT===b.id){h+=linhaEdit(b);return}
+      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td>'+esc(b.tipo)+'</td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="editar">Editar</button> <button type="button" class="ebt sec mini" data-a="ativo">'+(b.ativo===false?'Reativar':'Desativar')+'</button></td></tr>';
+    });
+    $('bTb').innerHTML=h||'<tr><td colspan="8" class="vazio">Nenhum bombeiro.</td></tr>';
+    const at=BOMB.filter(b=>b.ativo!==false).length;
+    $('bCont').textContent=at+' ativo'+(at===1?'':'s')+(BOMB.length>at?' · '+(BOMB.length-at)+' desativado'+(BOMB.length-at===1?'':'s'):'');
+  }
+  $('bInat').onchange=desenha;
+  $('bNovo').onclick=()=>{EDIT='novo';msg('');desenha();const i=document.querySelector('#bTb input[data-k=nome]');if(i)i.focus()};
+  $('bTb').onclick=async e=>{
+    const bt=e.target.closest('button');if(!bt)return;
+    const tr=bt.closest('tr'),id=tr.dataset.id,a=bt.dataset.a;
+    const b=BOMB.find(x=>String(x.id)===id);
+    if(a==='editar'){EDIT=b.id;msg('');desenha();return}
+    if(a==='cancelar'){EDIT=null;msg('');desenha();return}
+    if(a==='ativo'){
+      const novo=b.ativo===false;
+      if(!novo&&!confirm('Desativar '+(b.primeiro_nome||b.nome)+'? Ele deixa de aparecer nas listas da escala (o histórico fica guardado).'))return;
+      const {error}=await sb.from('bg_bombeiros').update({ativo:novo}).eq('id',b.id);
+      if(error){msg('Não salvou: '+error.message,true);return}
+      b.ativo=novo;msg((b.primeiro_nome||b.nome)+(novo?' reativado.':' desativado.'));desenha();return;
+    }
+    if(a==='salvar'){
+      const o={};tr.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim();o[i.dataset.k]=v||null});
+      if(!o.nome){msg('Preencha o nome completo.',true);return}
+      if(!o.primeiro_nome)o.primeiro_nome=o.nome.split(/\s+/)[0];
+      if(o.matricula&&BOMB.some(x=>x.matricula===o.matricula&&String(x.id)!==id)){msg('Já existe um bombeiro com a matrícula '+o.matricula+'.',true);return}
+      bt.disabled=true;
+      const r=EDIT==='novo'?await sb.from('bg_bombeiros').insert(Object.assign({ativo:true},o)).select().single():await sb.from('bg_bombeiros').update(o).eq('id',b.id).select().single();
+      bt.disabled=false;
+      if(r.error){msg('Não salvou: '+r.error.message,true);return}
+      if(EDIT==='novo')BOMB.push(r.data);else Object.assign(b,r.data);
+      BOMB.sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt'));
+      msg((r.data.primeiro_nome||r.data.nome)+' salvo.');EDIT=null;desenha();
+    }
+  };
+})();
+</script>
 </body>
 </html>
