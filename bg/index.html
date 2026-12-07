@@ -861,7 +861,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   }
 
   const nomeB=id=>{const b=BOMB.find(x=>x.id===id);return b?(b.primeiro_nome||b.nome):''};
-  // Conflitos: mesmo bombeiro 2x no dia; noite seguida de dia (menos de 11 h); mais de 36 h na semana (seg–dom).
+  // Conflitos: mesmo bombeiro em 2 postos ao mesmo tempo; menos de 11 h de descanso; mais de 48 h na semana (seg–dom). 48 h é semana normal do 12x36 (vira HE no relatório).
   function conflitos(P){
     const por={},cf={},msg=[];
     P.forEach(p=>{if(p.bombeiro_id)(por[p.bombeiro_id]=por[p.bombeiro_id]||[]).push(p)});
@@ -870,7 +870,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
         const x=l[i],y=l[j],mesmo=y.ini<x.fim;cf[x.p.id]=cf[y.p.id]=1;
         msg.push(nomeB(+id)+': '+(mesmo?'em dois postos ao mesmo tempo':'menos de 11 h de descanso')+' ('+y.p.data.slice(8,10)+'/'+y.p.data.slice(5,7)+')')}}
       const sem={};l.forEach(x=>{const d=new Date(x.p.data+'T12:00:00'),seg=dnum(x.p.data)-((d.getDay()+6)%7);(sem[seg]=sem[seg]||[]).push(x)});
-      for(const s in sem){const h=sem[s].length*12;if(h>36){sem[s].forEach(x=>cf[x.p.id]=cf[x.p.id]||2);msg.push(nomeB(+id)+': '+h+' h na semana de '+ddata(+s).slice(8,10)+'/'+ddata(+s).slice(5,7)+' (máximo 36 h)')}}}
+      for(const s in sem){const h=sem[s].length*12;if(h>48){sem[s].forEach(x=>cf[x.p.id]=cf[x.p.id]||2);msg.push(nomeB(+id)+': '+h+' h na semana de '+ddata(+s).slice(8,10)+'/'+ddata(+s).slice(5,7)+', mais que os 4 plantões do 12x36')}}}
     return {cf,msg};
   }
 
