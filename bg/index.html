@@ -227,7 +227,7 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .dfiltros input[type=date],.dfiltros input[type=search]{font:13.5px Inter,sans-serif;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
 .dfiltros input[type=search]{flex:1;min-width:200px;max-width:420px}
 .dteste-l{margin:0 0 8px;font-size:13.5px}
-.dteste{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.plt{display:block;font-size:11px;font-weight:500;color:var(--mut);line-height:1.2;white-space:nowrap}.dcont{color:var(--mut);font-size:12.5px}.dmes{font-weight:600;color:var(--ink);margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}[hidden].dmes{display:none!important}
+.dteste{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}.atr{display:block;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;color:#B26B00}.atr.fora{color:#C0392B}.plt{display:block;font-size:11px;font-weight:500;color:var(--mut);line-height:1.2;white-space:nowrap}.dcont{color:var(--mut);font-size:12.5px}.dmes{font-weight:600;color:var(--ink);margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}[hidden].dmes{display:none!important}
 .dtw table{table-layout:fixed;width:100%;min-width:1080px}.dtw.t-reg th:nth-child(1){width:96px}.dtw.t-reg th:nth-child(2){width:128px}.dtw.t-reg th:nth-child(3){width:110px}.dtw.t-reg th:nth-child(4){width:auto}.dtw.t-reg th:nth-child(5){width:240px}.dtw.t-reg th:nth-child(6){width:118px}.dtw.t-reg th:nth-child(7){width:auto}#dTb td{overflow-wrap:anywhere;hyphens:auto}#dTb td.qp small{display:block;color:var(--mut);font-size:12px}#dTb td{vertical-align:top;font-size:13.5px}#dTb td.dh{white-space:nowrap}#dTb td.dh small{display:block;color:var(--mut);font-size:12.5px}
 .dtw.t-msg th:nth-child(1),.dtw.t-mail th:nth-child(1){width:96px}
 .dtw.t-msg th:nth-child(2){width:96px}.dtw.t-msg th:nth-child(3){width:170px}.dtw.t-msg th:nth-child(4){width:auto}.dtw.t-msg th:nth-child(5){width:110px}.dtw.t-msg th:nth-child(6){width:96px}
@@ -389,11 +389,14 @@ const SEL={};
 const semAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function noPeriodo(d){if(DPER==='hoje')return d===hojeYMD();if(DPER==='ontem')return d===ontemYMD();const de=document.getElementById('dDe').value,ate=document.getElementById('dAte').value,mm=document.getElementById('dMesSel').value,aa=document.getElementById('dAnoSel').value;if(de&&d<de)return false;if(ate&&d>ate)return false;if(mm&&d.slice(5,7)!==mm)return false;if(aa&&d.slice(0,4)!==aa)return false;return true}
 const buscaQ=()=>semAc(document.getElementById('dBusca').value.trim());
-function textoInsp(i){return semAc([nomeCk(i.parte)+idEquip(i),i.quem,turnoNome(i),i.motivo,({VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional',NAO:'Não realizado'})[i.status],tipoCk(i),...(i.probs||[]).map(p=>p.item+' '+(p.situacao||'')+' '+(p.descricao||''))].join(' '))}
+function textoInsp(i){const a=atraso(i);return semAc([a?(a==='fora'?'atrasado apos a prorrogacao':'atrasado'):'',nomeCk(i.parte)+idEquip(i),i.quem,turnoNome(i),i.motivo,({VERDE:'Operacional',AMARELO:'Operacional com alteração',VERMELHO:'Não operacional',NAO:'Não realizado'})[i.status],tipoCk(i),...(i.probs||[]).map(p=>p.item+' '+(p.situacao||'')+' '+(p.descricao||''))].join(' '))}
 function passa(i,exceto){if(MES!=='geral'&&dataRef(i).slice(0,7)!==MES)return false;if(!noPeriodo(dataRef(i).slice(0,10)))return false;{const q=buscaQ();if(q&&!textoInsp(i).includes(q))return false}for(const k in SEL){if(k===exceto||!SEL[k])continue;if(!SEL[k].has(COL[k].v(i)))return false}return true}
 // Checklists NÃO realizados: a partir do prazo de cada turno (T07 09h, T10 12h, T19 21h) o que faltou entra na lista com ✗.
 // Só de 02/12/2026 em diante (regra atual: os 3 turnos fazem tudo). Se o checklist for feito depois do prazo, ele entra como realizado e a linha ✗ some.
 const PRAZO={T07:'09:00',T10:'12:00',T19:'21:00'};
+// Atrasado: feito (hora do Fim) depois do prazo do turno. Até a prorrogação (T07 11h, T10 13h, T19 23h) = "atrasado"; depois = "após a prorrogação". Só de 02/12/2026 em diante.
+const PRORROG={T07:'11:00',T10:'13:00',T19:'23:00'};
+function atraso(i){if(i._falta||!PRAZO[i.turno])return null;const dr=dataRef(i);if(dr<'2026-12-02')return null;const f=Date.parse((i.fim||i.inicio).replace(' ','T'));if(isNaN(f))return null;if(f<=Date.parse(dr+'T'+PRAZO[i.turno]+':00'))return null;return f<=Date.parse(dr+'T'+PRORROG[i.turno]+':00')?'atrasado':'fora'}
 function faltas(){
   if(!D)return[];const agora=Date.now(),hoje=hojeYMD(),r=[];
   const feito={},nums={};D.inspecoes.forEach(i=>{if(!PRAZO[i.turno])return;const k=dataRef(i).slice(0,10)+'|'+i.turno+'|'+i.parte;feito[k]=(feito[k]||0)+1;if(i.parte==='RADIO'){const n=Object.keys(SN_RADIO).find(x=>x===i.num||SN_RADIO[x]===String(i.num).toUpperCase());(nums[k]=nums[k]||new Set()).add(n||i.num)}});
@@ -492,6 +495,7 @@ function painel(){
 // Rádio: identificado pelos 4 últimos caracteres do S/N. O app grava 01 a 05; aqui vira o S/N.
 const SN_RADIO={'01':'J368','02':'00P7','03':'6096','04':'032S','05':'03N2'};
 function idEquip(i){if(!i.num)return '';if(i.parte==='RADIO'){const sn=SN_RADIO[i.num]||(/^[0-9A-Z]{4}$/i.test(i.num)?i.num.toUpperCase():null);return sn?' '+sn:' '+i.num+' (numeração antiga)'}return ' '+i.num}
+function fimTd(i){const td=el('td','d',i._falta?'—':i.fim.slice(11,16));const a=atraso(i);if(a){const t=el('small','atr'+(a==='fora'?' fora':''),a==='fora'?'após a prorrogação':'atrasado');t.title='Prazo do '+i.turno+': '+PRAZO[i.turno].slice(0,2)+'h, prorrogação até '+PRORROG[i.turno].slice(0,2)+'h';td.append(t)}return td}
 function render(){
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
@@ -507,7 +511,7 @@ function render(){
     if(temDet)ob.append(el('div','mais',abertos.has(key)?'▲ fechar':'▼ ver itens'));
     const fo=el('td');fo.append(foto(i.foto));
     const dc=el('td','d',dtBR(i.inicio));{const dr=dataRef(i);if(dr!==i.inicio.slice(0,10)){const sm=el('small','plt','plantão de '+dr.slice(8,10)+'/'+dr.slice(5,7));sm.title='Plantão que começou em '+dtBR(dr)+' e passou da meia-noite: conta no dia '+dtBR(dr);dc.append(sm)}}
-    if(i._falta)tr.classList.add('falta');tr.append(dc,el('td','d',turnoNome(i)),el('td','d',i.inicio.slice(11,16)),el('td','d',i._falta?'—':i.fim.slice(11,16)),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',tipoCk(i)),i._falta?el('td','it','—'):itens(i),el('td',null,i._falta?'—':i.quem),st,ob,fo);
+    if(i._falta)tr.classList.add('falta');tr.append(dc,el('td','d',turnoNome(i)),el('td','d',i.inicio.slice(11,16)),fimTd(i),du,el('td',null,nomeCk(i.parte)+idEquip(i)),el('td','d',tipoCk(i)),i._falta?el('td','it','—'):itens(i),el('td',null,i._falta?'—':i.quem),st,ob,fo);
     if(temDet){tr.onclick=()=>{abertos.has(key)?abertos.delete(key):abertos.add(key);render()};tr.tabIndex=0;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}}
     tb.append(tr);
     if(temDet&&abertos.has(key)){
