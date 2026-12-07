@@ -898,7 +898,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   function relatorio(x,P){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
-    return '<table class="etab" style="font-size:12px"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
+    return '<table class="etab" style="font-size:12px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
   }
   async function troca(s,P,x,box){
     const p=P.find(q=>String(q.id)===s.dataset.id),novo=s.value?+s.value:null,velho=p.bombeiro_id;
