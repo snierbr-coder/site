@@ -694,7 +694,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
 // Aba Escala: sub-abas e cadastro de bombeiros (dados só no Supabase, nunca no código).
 (function(){
   const $=id=>document.getElementById(id);
-  const EQ=['Alfa','Bravo','Charlie','Delta'];
+  const EQ=['Alfa','Bravo','Charlie','Delta','Folguista'];
   let BOMB=[],EDIT=null,carregado=false;
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const msg=(t,erro)=>{const m=$('bMsg');m.textContent=t||'';m.className='emsg'+(erro?' erro':'')};
