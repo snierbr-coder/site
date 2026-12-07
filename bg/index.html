@@ -355,7 +355,18 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
   </table></div>
   <section id="escala" hidden aria-label="Escala">
     <div class="esub" role="tablist" aria-label="O que fazer na escala"><button type="button" data-e="montar" class="on">Montar escala</button><button type="button" data-e="relatorio">Relatório</button><button type="button" data-e="bombeiros">Bombeiros</button></div>
-    <div class="ecaixa" data-ep="montar"><p class="vazio">Montar escala: em construção (próximo passo: escolher o mês e começar do zero ou copiar o mês anterior).</p></div>
+    <div class="ecaixa" data-ep="montar">
+      <h3 style="margin:0 0 10px;font:700 16px 'Space Grotesk',sans-serif">Nova escala</h3>
+      <div class="ebar" style="align-items:flex-end">
+        <label style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mut)">Mês<input type="month" id="eMes" style="font:14px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>
+        <label style="font-size:14px"><input type="radio" name="eOrig" value="zero" checked> Começar do zero</label>
+        <label style="font-size:14px" id="eCopLb"><input type="radio" name="eOrig" value="copia"> Copiar o mês anterior <span id="eCopInfo" style="color:var(--mut)"></span></label>
+        <button type="button" class="ebt" id="eCriar">Criar escala</button>
+      </div>
+      <p class="emsg" id="eMsg" aria-live="polite"></p>
+      <h3 style="margin:18px 0 8px;font:700 16px 'Space Grotesk',sans-serif">Escalas criadas</h3>
+      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Mês</th><th>Situação</th><th>Origem</th><th>Plantões preenchidos</th><th>Criada por</th><th></th></tr></thead><tbody id="eTb"></tbody></table></div>
+    </div>
     <div class="ecaixa" data-ep="relatorio" hidden><p class="vazio">Relatório por bombeiro: em construção.</p></div>
     <div class="ecaixa" data-ep="bombeiros" hidden>
       <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
@@ -758,6 +769,86 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       if(EDIT==='novo')BOMB.push(r.data);else Object.assign(b,r.data);
       BOMB.sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt'));
       msg((r.data.primeiro_nome||r.data.nome)+' salvo.');EDIT=null;desenha();
+    }
+  };
+})();
+</script>
+<script>
+// Escala – passo 2: criar escala do mês (do zero ou copiando o mês anterior) e listar as escalas.
+(function(){
+  const $=id=>document.getElementById(id);
+  const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const nomeMes=m=>{const [a,n]=m.split('-');return MESES[+n-1]+'/'+a};
+  const antes=m=>{let [a,n]=m.split('-').map(Number);n--;if(!n){n=12;a--}return a+'-'+String(n).padStart(2,'0')};
+  const depois=m=>{let [a,n]=m.split('-').map(Number);n++;if(n>12){n=1;a++}return a+'-'+String(n).padStart(2,'0')};
+  const PAR={ALFA:'CHARLIE',CHARLIE:'ALFA',BRAVO:'DELTA',DELTA:'BRAVO'};
+  const POSTOS=[['dia',1],['dia',2],['dia',3],['dia',4],['dia',5],['noite',1],['noite',2],['noite',3]];
+  const SIT={rascunho:'Rascunho',publicada:'Publicada'};
+  let ESC=[],CONT={},carregado=false;
+  const msg=(t,erro)=>{const m=$('eMsg');m.textContent=t||'';m.className='emsg'+(erro?' erro':'')};
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function quem(){try{const {data:{session}}=await sb.auth.getSession();return session.user.email}catch(e){return ''}}
+  async function carrega(){
+    const {data,error}=await sb.from('bg_escalas').select('*').order('mes',{ascending:false});
+    if(error){msg('Não foi possível ler as escalas: '+error.message,true);return}
+    ESC=data||[];CONT={};
+    for(const e of ESC){const r=await sb.from('bg_escala_postos').select('id',{count:'exact',head:true}).eq('escala_id',e.id).not('bombeiro_id','is',null);CONT[e.id]=r.count||0}
+    carregado=true;
+    if(!$('eMes').value){const hoje=new Date();let m=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');while(ESC.some(e=>e.mes===m))m=depois(m);$('eMes').value=m}
+    desenha();info();
+  }
+  function desenha(){
+    $('eTb').innerHTML=ESC.length?ESC.map(e=>{const dias=new Date(+e.mes.slice(0,4),+e.mes.slice(5),0).getDate();return '<tr data-id="'+e.id+'"><td><b>'+nomeMes(e.mes)+'</b></td><td><span class="etag'+(e.situacao==='publicada'?'':' off')+'">'+esc(SIT[e.situacao]||e.situacao)+'</span></td><td>'+esc(e.origem)+'</td><td>'+(CONT[e.id]||0)+' de '+dias*8+'</td><td>'+esc(String(e.criado_por||'').split('@')[0])+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button>'+(e.situacao==='rascunho'?' <button type="button" class="ebt sec mini" data-a="excluir">Excluir</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="vazio">Nenhuma escala criada ainda.</td></tr>';
+  }
+  function info(){
+    const m=$('eMes').value;if(!m)return;const ant=ESC.find(e=>e.mes===antes(m));
+    const r=document.querySelector('input[name=eOrig][value=copia]');r.disabled=!ant;
+    if(!ant&&r.checked)document.querySelector('input[name=eOrig][value=zero]').checked=true;
+    $('eCopInfo').textContent=ant?'('+nomeMes(ant.mes)+')':'(não há escala de '+nomeMes(antes(m))+')';
+    $('eCopLb').style.opacity=ant?1:.5;
+  }
+  $('eMes').onchange=()=>{msg('');info()};
+  document.querySelectorAll('.esub button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.e==='montar'&&!carregado)carrega()}));
+  window.addEventListener('snier-login',()=>{if(!carregado)carrega()});
+  // Copiar: mantém o rodízio 12x36 (equipes alternando dia a dia) e, em cada posto, o bombeiro que mais trabalhou nele no mês anterior.
+  async function copia(ant,mes){
+    const {data,error}=await sb.from('bg_escala_postos').select('data,equipe,turno,posto,bombeiro_id').eq('escala_id',ant.id);
+    if(error)throw error;if(!data.length)throw new Error('a escala de '+nomeMes(ant.mes)+' está vazia');
+    const ref={},freq={};
+    data.forEach(p=>{if(!ref[p.turno])ref[p.turno]=p;if(p.bombeiro_id){const k=p.equipe+'|'+p.turno+'|'+p.posto;freq[k]=freq[k]||{};freq[k][p.bombeiro_id]=(freq[k][p.bombeiro_id]||0)+1}});
+    const top=k=>{const f=freq[k];if(!f)return null;return +Object.keys(f).sort((a,b)=>f[b]-f[a])[0]};
+    const dia=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
+    const n=new Date(+mes.slice(0,4),+mes.slice(5),0).getDate(),lin=[];
+    for(let i=1;i<=n;i++){const d=mes+'-'+String(i).padStart(2,'0');
+      POSTOS.forEach(([t,po])=>{const r=ref[t];if(!r)return;const eq=(dia(d)-dia(r.data))%2===0?r.equipe:PAR[r.equipe];lin.push({data:d,equipe:eq,turno:t,posto:po,bombeiro_id:top(eq+'|'+t+'|'+po)})})}
+    return lin;
+  }
+  $('eCriar').onclick=async()=>{
+    const mes=$('eMes').value;if(!mes){msg('Escolha o mês.',true);return}
+    if(ESC.some(e=>e.mes===mes)){msg('Já existe escala de '+nomeMes(mes)+'. Abra ou exclua a que existe.',true);return}
+    const orig=document.querySelector('input[name=eOrig]:checked').value,ant=ESC.find(e=>e.mes===antes(mes));
+    const bt=$('eCriar');bt.disabled=true;msg('Criando…');
+    try{
+      const por=await quem();
+      const lin=orig==='copia'?await copia(ant,mes):[];
+      const {data:e,error}=await sb.from('bg_escalas').insert({mes,situacao:'rascunho',origem:orig==='copia'?'cópia de '+ant.mes:'do zero',criado_por:por}).select().single();
+      if(error)throw error;
+      for(let i=0;i<lin.length;i+=200){const r=await sb.from('bg_escala_postos').insert(lin.slice(i,i+200).map(x=>Object.assign({escala_id:e.id},x)));if(r.error)throw r.error}
+      await sb.from('bg_logbook').insert({escala_id:e.id,quem:por,acao:'criou',detalhe:'Escala de '+nomeMes(mes)+' criada '+(orig==='copia'?'copiando '+nomeMes(ant.mes)+' ('+lin.filter(x=>x.bombeiro_id).length+' plantões preenchidos)':'do zero'),conflito:false});
+      msg('Escala de '+nomeMes(mes)+' criada.');await carrega();
+    }catch(err){msg('Não criou: '+(err.message||err),true)}
+    bt.disabled=false;
+  };
+  $('eTb').onclick=async ev=>{
+    const bt=ev.target.closest('button');if(!bt)return;const e=ESC.find(x=>String(x.id)===bt.closest('tr').dataset.id);
+    if(bt.dataset.a==='abrir'){msg('A grade do mês entra no próximo passo.');return}
+    if(bt.dataset.a==='excluir'){
+      if(!confirm('Excluir a escala de '+nomeMes(e.mes)+'? Todos os plantões dela serão apagados.'))return;
+      let r=await sb.from('bg_escala_postos').delete().eq('escala_id',e.id);
+      if(!r.error)r=await sb.from('bg_logbook').delete().eq('escala_id',e.id);
+      if(!r.error)r=await sb.from('bg_escalas').delete().eq('id',e.id);
+      if(r.error){msg('Não excluiu: '+r.error.message,true);return}
+      msg('Escala de '+nomeMes(e.mes)+' excluída.');carrega();
     }
   };
 })();
