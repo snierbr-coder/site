@@ -189,7 +189,7 @@ h4.sec{margin:18px 0 8px;font:700 14px Inter,sans-serif;color:#1F273F;background
     {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:'—',extra:'—',folga:'—',obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false}
   ];
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado em ',li:'🔓 Liberado: '};
-  const filtra=()=>{const d=$('#fData').value.trim(),t=$('#fTurno').value,e=$('#fTime').value;return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
+  const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
   function lista(){
     const L=filtra();$('#lista').innerHTML='<div class="flt"><input id="fData" placeholder="Data (ex.: 06/12)" value="'+esc(lista.d||'')+'"><select id="fTurno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></div>'+
       (L.length?L.map(([p,i])=>'<button type="button" class="pl'+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.st+'">'+LBL[p.st]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
