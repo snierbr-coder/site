@@ -233,9 +233,9 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .dtw.t-msg th:nth-child(2){width:96px}.dtw.t-msg th:nth-child(3){width:170px}.dtw.t-msg th:nth-child(4){width:auto}.dtw.t-msg th:nth-child(5){width:110px}.dtw.t-msg th:nth-child(6){width:96px}
 .dtw.t-mail th:nth-child(2){width:170px}.dtw.t-mail th:nth-child(3){width:210px}.dtw.t-mail th:nth-child(4){width:130px}.dtw.t-mail th:nth-child(5){width:110px}.dtw.t-mail th:nth-child(6){width:110px}.dtw.t-mail th:nth-child(7){width:110px}.dtw.t-mail th:nth-child(8){width:auto}
 .dtw.t-msg table{min-width:900px}.dtw.t-mail table{min-width:1000px}
-.xl-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.xl-sc{overflow-x:auto;flex:0 1 auto;min-width:0}
-.xl{width:auto!important;min-width:0!important;border-collapse:collapse;font:12px Calibri,Carlito,Arial,sans-serif;color:#000;background:#fff}
+.xl-wrap{display:flex;flex-direction:column;gap:14px}
+.xl-sc{overflow-x:auto;width:100%}
+.xl{width:100%!important;min-width:760px!important;border-collapse:collapse;font:12px Calibri,Carlito,Arial,sans-serif;color:#000;background:#fff}
 .xl th,.xl td{border:1px solid #9AA6B4;padding:2px 3px;text-align:center;white-space:nowrap;height:22px}
 .xl thead th{background:#1F3864;color:#fff;font-weight:700}
 .xl thead tr.sub th{background:#D9E1F2;color:#1F3864}
@@ -243,9 +243,9 @@ tr.resumo .total b{font-size:30px;margin-top:4px}
 .xl td.dt{font-weight:700;background:#F2F2F2;text-align:left}.xl td.eq{font-weight:700;font-size:11px}
 .xl tr.fds td{background:#EDEDED}.xl tr.fer td{background:#FCE4D6}
 .xl td.vz{color:#C00000;font-weight:700}.xl td.cf{background:#FFC7CE!important;color:#9C0006}
-.xl select{font:12px Calibri,Carlito,Arial,sans-serif;border:0;background:transparent;width:64px;min-width:0;max-width:64px;text-overflow:ellipsis;cursor:pointer;padding:0;text-align:center;text-align-last:center;color:inherit;-webkit-appearance:none;appearance:none}
+.xl select{font:12px Calibri,Carlito,Arial,sans-serif;border:0;background:transparent;width:100%;min-width:0;max-width:none;text-overflow:ellipsis;cursor:pointer;padding:0;text-align:center;text-align-last:center;color:inherit;-webkit-appearance:none;appearance:none}
 .xl select:hover{background:#DDEBF7}
-.elog{flex:1 1 240px;max-width:420px;min-width:220px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.elog{width:100%;box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
 .elog h4{margin:0 0 6px;font:700 14px 'Space Grotesk',sans-serif}.elog p{margin:0 0 6px;color:var(--mut)}.elog p.cf{color:#B42318}
 .erel{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .ecria{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 0}
@@ -891,14 +891,14 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="eq">'+eqNome(pn&&pn.equipe)+'</td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
     h+='</tbody></table><p class="nota">Cinza = fim de semana · laranja = feriado · vermelho = vazio ou conflito.'+(editavel?' Clique num nome para trocar o bombeiro.':'')+'</p></div>';
     h+='<div class="elog"><h4>Logbook</h4>'+(msg.length?msg.map(m=>'<p class="cf">⚠ '+esc(m)+'</p>').join(''):'')+(L.length?L.map(l=>'<p class="'+(l.conflito?'cf':'')+'">'+new Date(l.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+esc(String(l.quem||'').split('@')[0])+' · '+esc(l.detalhe)+'</p>').join(''):'<p>Nenhum registro.</p>');
-    h+='<div class="erel"><h4>Relatório (prévia)</h4>'+relatorio(x,P)+'</div></div></div>';
+    h+='</div><div class="elog"><h4>Relatório (prévia)</h4>'+relatorio(x,P)+'</div></div>';
     box.innerHTML=h;
     if(editavel)box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,P,x,box));
   }
   function relatorio(x,P){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
-    return '<table class="etab" style="font-size:12px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
+    return '<table class="etab" style="font-size:13px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
   }
   async function troca(s,P,x,box){
     const p=P.find(q=>String(q.id)===s.dataset.id),novo=s.value?+s.value:null,velho=p.bombeiro_id;
