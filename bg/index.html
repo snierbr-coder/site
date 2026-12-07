@@ -910,18 +910,22 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   }
 
   const nomeB=id=>{const b=BOMB.find(x=>x.id===id);return b?(b.primeiro_nome||b.nome):''};
-  const ondeP=p=>eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
+  // Texto para leigo: "posto 02 do Time Charlie, dia 12/01 (diurno)".
+  const turnoT=p=>p.turno==='noite'?'noturno':'diurno';
+  const ondeP=p=>'posto '+String(p.posto).padStart(2,'0')+' do Time '+eqNome(p.equipe)+', dia '+dm(p.data)+' ('+turnoT(p)+')';
+  const doisP=(a,b)=>(a.data===b.data&&a.turno===b.turno&&a.equipe===b.equipe)?'postos '+String(a.posto).padStart(2,'0')+' e '+String(b.posto).padStart(2,'0')+' do Time '+eqNome(a.equipe)+', dia '+dm(a.data)+' ('+turnoT(a)+')':ondeP(a)+' e '+ondeP(b);
+  const plant=n=>n+(n===1?' plantão':' plantões');
   const deFerias=(F,id,d)=>F.some(f=>f.bombeiro_id===id&&d>=f.inicio&&d<=f.fim);
   // Conflitos: férias; 2 postos ao mesmo tempo; menos de 11 h de descanso; mais de 48 h na semana (seg–dom). 48 h é semana normal do 12x36.
   function horas(p){const h=HOR[p.turno][p.posto],b=dnum(p.data);return {p,ini:b*24+h[0],fim:b*24+h[1]}}
   function conflitosDe(P,id,F){
     const minhas=P.filter(p=>p.bombeiro_id===id),out=[];
-    minhas.forEach(p=>{if(deFerias(F,id,p.data))out.push({id,slots:[p],texto:nomeB(id)+' está de férias e foi escalado na '+ondeP(p)})});
+    minhas.forEach(p=>{if(deFerias(F,id,p.data))out.push({id,slots:[p],texto:nomeB(id)+' está de férias, mas aparece na escala no '+ondeP(p)+'.'})});
     const l=minhas.map(horas).sort((a,b)=>a.ini-b.ini);
     for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length&&l[j].ini<l[i].fim+11;j++){const x=l[i],y=l[j],mesmo=y.ini<x.fim;
-      out.push({id,slots:[x.p,y.p],texto:nomeB(id)+': '+(mesmo?'em dois postos ao mesmo tempo ('+ondeP(x.p)+' e '+ondeP(y.p)+')':'menos de 11 h de descanso entre '+ondeP(x.p)+' e '+ondeP(y.p))})}
+      out.push({id,slots:[x.p,y.p],texto:mesmo?nomeB(id)+' está escalado(a) em dois lugares no mesmo horário: '+doisP(x.p,y.p)+'.':nomeB(id)+' fica com menos de 11 h de descanso entre o '+ondeP(x.p)+' e o '+ondeP(y.p)+'.'})}
     const sem={};l.forEach(x=>{const d=new Date(x.p.data+'T12:00:00'),seg=dnum(x.p.data)-((d.getDay()+6)%7);(sem[seg]=sem[seg]||[]).push(x.p)});
-    for(const k in sem){const n=sem[k].length;if(n*12>48)out.push({id,slots:sem[k],texto:nomeB(id)+': '+n*12+' h na semana de segunda '+dm(ddata(+k))+' a domingo '+dm(ddata(+k+6))+' ('+n+' plantões; o 12x36 tem no máximo 4)'})}
+    for(const k in sem){const n=sem[k].length;if(n*12>48)out.push({id,slots:sem[k],texto:nomeB(id)+' trabalha '+n*12+' h na semana de segunda '+dm(ddata(+k))+' a domingo '+dm(ddata(+k+6))+': são '+plant(n)+', e no 12x36 o normal é até 4.'})}
     return out;
   }
   function conflitos(P,F){
@@ -981,7 +985,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     box.querySelector('.e-info').innerHTML='<span class="chip">'+n+' de '+tot+' plantões</span>'+(tot-n?'<span class="chip chip-am">'+(tot-n)+' vazio'+(tot-n>1?'s':'')+'</span>':'')+(lista.length?'<span class="chip chip-ve">'+lista.length+' conflito'+(lista.length>1?'s':'')+'</span>':'<span class="chip chip-ok">sem conflitos</span>');
     box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'—'});
     const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=st.trava||!(UNDO[x.id]||[]).length;r.disabled=st.trava||!(REDO[x.id]||[]).length}
-    let lg=lista.map((c,i)=>{const g=sugestao(P,c,F);st.sug[i]=g;return '<div class="li li-cf"><span class="ico">!</span><div><p>'+esc(c.texto)+'</p><p class="sug"><b>Sugestão:</b> '+(g?'passar a '+esc(ondeP(g.slot))+' para <b>'+esc(nomeB(g.cand))+'</b> ('+g.n+' plantões no mês, livre nesse horário)'+(editavel&&!st.trava?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'não há bombeiro livre sem criar outro conflito; deixe o posto vazio ou chame um extra.')+'</p></div></div>'}).join('');
+    let lg=lista.map((c,i)=>{const g=sugestao(P,c,F);st.sug[i]=g;return '<div class="li li-cf"><span class="ico">!</span><div><p>'+esc(c.texto)+'</p><p class="sug"><b>Sugestão:</b> '+(g?'colocar <b>'+esc(nomeB(g.cand))+'</b> no '+esc(ondeP(g.slot))+', no lugar de '+esc(nomeB(c.id))+'. '+esc(nomeB(g.cand))+' está livre nesse horário e tem '+plant(g.n)+' no mês.'+(editavel&&!st.trava?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'nenhum bombeiro está livre nesse horário sem criar outro problema. Deixe o posto vazio ou chame um extra.')+'</p></div></div>'}).join('');
     lg+=L.map(l=>'<div class="li'+(l.conflito?' li-cf':'')+'"><span class="ico">'+(ICO[l.acao]||'•')+'</span><div><p>'+esc(l.detalhe)+'</p><small>'+hora(l.quando)+' · '+esc(String(l.quem||'').split('@')[0])+'</small></div></div>').join('');
     box.querySelector('.e-log').innerHTML=lg||'<p class="vazio">Nenhum registro.</p>';
     box.querySelector('.e-logc').textContent=L.length+' registro'+(L.length===1?'':'s')+(lista.length?' · '+lista.length+' alerta'+(lista.length>1?'s':''):'');
@@ -1010,13 +1014,13 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     if(!await grava(box,p,g.cand))return;
     (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:g.cand});REDO[st.x.id]=[];
     const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=g.cand;
-    registra(box,'sugestão','Sugestão aplicada: '+nomeB(velho)+' → '+nomeB(g.cand)+' na '+ondeP(p));
+    registra(box,'sugestão','Sugestão aplicada: '+nomeB(velho)+' → '+nomeB(g.cand)+' no '+ondeP(p));
   }
   async function troca(s,box){
     const st=box._st,p=st.ID[s.dataset.id],novo=s.value?+s.value:null,velho=p.bombeiro_id;
     if(!await grava(box,p,novo)){s.value=velho||'';return}
     (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[st.x.id]=[];
-    const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' na '+ondeP(p):novo?'Inserido '+nomeB(novo)+' na '+ondeP(p):'Retirado '+nomeB(velho)+' da '+ondeP(p);
+    const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' no '+ondeP(p):novo?'Inserido '+nomeB(novo)+' no '+ondeP(p):'Retirado '+nomeB(velho)+' do '+ondeP(p);
     registra(box,'trocou',det,novo&&conflitos(st.P,st.F).cf[p.id]);
   }
   async function volta(dir,box){
@@ -1025,7 +1029,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     const alvo=dir==='undo'?it.de:it.para,atual=dir==='undo'?it.para:it.de;
     if(!await grava(box,p,alvo)){de.push(it);return}
     para.push(it);const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=alvo||'';
-    registra(box,dir==='undo'?'desfez':'refez',(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' na '+ondeP(p));
+    registra(box,dir==='undo'?'desfez':'refez',(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' no '+ondeP(p));
   }
   // Tira da escala quem está de férias (deixa o posto vazio) e registra no logbook.
   async function tiraFerias(box){
