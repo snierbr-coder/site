@@ -992,11 +992,15 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     box.querySelector('.e-rel').innerHTML=relatorio(x,P,F);
     box.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>aplica(box,st.sug[+b.dataset.sug]));
   }
+  // Adicional noturno (CLT art. 73): horas entre 22h e 5h, com hora reduzida de 52min30s (7 h de relógio = 8 h noturnas).
+  // Sem prorrogação após 5h (art. 59-A, parágrafo único, no 12x36). Conferir com a CCT 2026/2028.
+  function minNot(p){const h=HOR[p.turno][p.posto];let m=0;for(const n of [-2,22,46]){m+=Math.max(0,Math.min(h[1],n+7)-Math.max(h[0],n))*60}return m*60/52.5}
+  const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+String(r).padStart(2,'0')+' min':'')};
   function relatorio(x,P,F){
-    const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
+    const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0,an:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;o.an+=minNot(p);if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p class="vazio">Sem plantões preenchidos.</p>';
     const mx=Math.max(...l.map(id=>r[id].pl));
-    return '<div class="rel-sc"><table class="rel"><thead><tr><th>Bombeiro</th><th>Plantões</th><th>Horas</th><th>Noites</th><th>Fins de semana</th><th>Feriados</th><th>Férias</th></tr></thead><tbody>'+l.map(id=>{const o=r[id],fe=F.filter(f=>f.bombeiro_id===+id).map(f=>dm(f.inicio)+'–'+dm(f.fim)).join(', ');return '<tr><td><b>'+esc(nomeB(+id))+'</b></td><td><div class="bar"><span style="width:'+Math.round(o.pl/mx*100)+'%"></span></div><b>'+o.pl+'</b></td><td>'+o.pl*12+' h</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+(o.fe||'—')+'</td><td>'+(fe||'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="nota">Prévia do planejado, não é folha. HE 50%, HE 100%, adicional noturno e extras entram no próximo passo.</p>';
+    return '<div class="rel-sc"><table class="rel"><thead><tr><th>Bombeiro</th><th>Plantões</th><th>Horas</th><th>Noites</th><th>Adicional noturno<br><small>22h–5h</small></th><th>Fins de semana</th><th>Feriados</th><th>Férias</th></tr></thead><tbody>'+l.map(id=>{const o=r[id],fe=F.filter(f=>f.bombeiro_id===+id).map(f=>dm(f.inicio)+'–'+dm(f.fim)).join(', ');return '<tr><td><b>'+esc(nomeB(+id))+'</b></td><td><div class="bar"><span style="width:'+Math.round(o.pl/mx*100)+'%"></span></div><b>'+o.pl+'</b></td><td>'+o.pl*12+' h</td><td>'+o.no+'</td><td>'+(o.an?hm(o.an):'—')+'</td><td>'+o.fs+'</td><td>'+(o.fe||'—')+'</td><td>'+(fe||'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="nota">Prévia do planejado, não é folha. Adicional noturno: horas entre 22h e 5h, com hora reduzida (cada noite de 19h às 7h = 8 h noturnas). Horas extras não entram na prévia: dependem do ponto real.</p>';
   }
   function salvo(box,t,erro){const e=box.querySelector('.e-salvo');if(!e)return;e.textContent=t;e.style.color=erro?'#C62828':'#1E8E4E';clearTimeout(e._t);if(t&&!erro&&t!=='Salvando…')e._t=setTimeout(()=>e.textContent='',2500)}
   function registra(box,acao,detalhe,conflito){
