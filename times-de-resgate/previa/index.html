@@ -172,6 +172,26 @@ details.dd{margin-top:2px}details.dd summary{cursor:pointer;font:600 13.5px Inte
 details.dd[open] summary{background:#EEF3FB}
 .fx{position:absolute;top:6px;right:6px;width:26px;height:26px;border:1px solid #C9D2DE;border-radius:6px;background:#fff;color:#4B5B6E;font-size:13px;cursor:pointer;line-height:1;z-index:2}.fx:hover{background:#FDE2E2;color:#7F1D1D}
 .tr2,.lst{position:relative}.tr2{padding-right:40px!important}.lst{padding-top:36px!important}
+.addat input{min-height:44px;font:15px/1.5 Inter,sans-serif!important;padding:9px 12px!important;border-radius:8px!important}.addat .btn{min-height:44px}
+.prog .pt{align-items:center!important}.prog .pt .sn{width:auto!important}.prog .pdd{margin:0 0 0 auto}.prog .pdd .lst{position:absolute;left:8px;right:8px;top:36px;z-index:6;grid-template-columns:1fr;box-shadow:0 8px 20px rgba(0,0,0,.12);background:#fff}
+.prog .pa{display:block;margin-top:4px;color:#0F2A44;font-size:15px}.prog .px{position:static!important}
+h4.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h4.sec small{font-weight:500;color:#4B5B6E}
+.addb{margin-left:auto;font:600 13px Inter,sans-serif;color:#1F4E9A;background:#fff;border:1px dashed #9FB3D1;border-radius:8px;padding:5px 10px;cursor:pointer}.addb:hover{background:#EEF3FB}
+label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{text-transform:none;letter-spacing:0}
+.rcs{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.rc{display:grid;grid-template-columns:34px 1fr auto auto;gap:6px;align-items:start;border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:7px 8px}
+.rc .rn{font:700 15px 'Space Grotesk',sans-serif;color:#1F273F;padding-top:2px}.rc .rt{font:15px/1.5 Inter,sans-serif;color:#0F2A44;white-space:pre-wrap;word-break:break-word}.rc .rt.clk{cursor:text}
+.rc textarea{font:15px/1.5 Inter,sans-serif;border:1px solid #9FB3D1;border-radius:6px;padding:4px 8px;resize:none;overflow:hidden;min-height:34px;width:100%}
+.rok{border:0;background:#1F9D55;color:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:15px}.rdel{border:0;background:none;color:#7F1D1D;font-size:15px;cursor:pointer;height:30px}
+.ags{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.ag{border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:8px 10px}
+.agl{display:grid;grid-template-columns:150px 210px 1fr 1.4fr auto;gap:8px;align-items:end}
+.agl label{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5B6E;display:block}
+.agl input{display:block;width:100%;margin-top:3px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:6px 8px;color:#0F2A44;background:#fff}.agl input:disabled{background:#F4F6FA}
+.hh{display:flex;align-items:center;gap:4px;margin-top:3px}.hh input{margin-top:0}.hh i{font-style:normal;color:#4B5B6E}
+.agq{display:block;margin-top:6px;color:#6B7A8C;font-size:12px}
+@media(max-width:860px){.agl{grid-template-columns:1fr 1fr}}
+.agb{margin-bottom:16px}.agb h4{margin:0 0 6px;font:700 14.5px Inter,sans-serif;color:#1F273F}.agb.agora{background:#FFFBE0;border:1px solid #F3E38A;border-radius:10px;padding:10px}
+.tp{display:inline-block;border-radius:99px;padding:1px 8px;font:700 11.5px Inter,sans-serif}.tp.tt{background:#E3EDFB;color:#1F3F78}.tp.ta{background:#E3F5EA;color:#14532D}
 .lst1{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
 .addat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed #C9D2DE;padding-top:8px;margin-top:4px}
 .addat input{flex:1 1 220px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:7px 9px}.addat small{flex-basis:100%;color:#7A5A00;font-size:13px}
@@ -202,7 +222,7 @@ details.dd[open] summary{background:#EEF3FB}
 <main class="tr">
   <div class="prev"><span>👁 <b>Prévia</b> com dados fictícios. Nada aqui é gravado.</span><span>Ver como:</span><span class="sw"><button type="button" data-n="adm" class="on">Administrativo</button><button type="button" data-n="bom">Bombeiro</button></span></div>
   <div class="fcli"><img src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão dos Times de Resgate</b><span class="loc">Shopping Vila Velha</span><span class="quem"><span id="quemNome">Magno</span><span class="nivel" id="quemNivel">Administrativo</span><button type="button" class="sair">Sair</button></span></div>
-  <div class="tabs" role="tablist"><button type="button" data-t="cert" class="on" id="tCert">Gestão de certificados</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="equipe" id="tEquipe">Equipe e crachás</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-t="cert" class="on" id="tCert">Gestão de certificados</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="agenda" id="tAgenda">Agenda do turno</button><button type="button" data-t="equipe" id="tEquipe">Equipe e crachás</button></div>
 
   <section class="pane" id="pCert">
     <div class="cards"><div class="card ok"><b>9</b><span>Em dia</span></div><div class="card am"><b>3</b><span>Vencem nos próximos 60 dias</span></div><div class="card ve"><b>2</b><span>Vencidos</span></div><div class="card"><b>14</b><span>Certificados cadastrados</span></div></div>
@@ -220,6 +240,10 @@ details.dd[open] summary{background:#EEF3FB}
     <div class="eqbar"><label><input type="checkbox" id="eTodos"> Selecionar todos</label><input id="eBusca" placeholder="Buscar nome ou matrícula"><span class="sp"></span><span id="eSel" class="nota" style="margin:0">0 selecionados</span><button type="button" class="btn" id="eCracha" disabled>⤓ Gerar crachás (PDF)</button></div>
     <table class="tb eq-tb"><thead><tr><th></th><th>Foto 3x4</th><th>Nome completo</th><th>Matrícula</th><th>Admissão</th><th>Função 1</th><th>Função 2</th></tr></thead><tbody id="eLinhas"></tbody></table>
     <p class="nota">Dados fictícios. Na versão de verdade, nome, matrícula, admissão e funções vêm da planilha de funcionários da BG (a mesma do Checklist). A foto entra aqui mesmo: clique no quadradinho e escolha o arquivo.</p>
+  </section>
+
+  <section class="pane" id="pAgenda" hidden><div id="agenda"></div>
+    <p class="nota">A agenda junta os <b>treinamentos</b> (item 3) e as <b>atividades agendadas</b> (item 3.1) de todos os livros. Cada um aparece no turno em que começa: diurno das 7h às 19h, noturno das 19h às 7h. Na prévia, "agora" é o plantão de 07/12/2026, diurno, time Charlie.</p>
   </section>
 
   <section class="pane" id="pLivro" hidden>
@@ -242,11 +266,14 @@ details.dd[open] summary{background:#EEF3FB}
   let NIVEL='adm',SEL=0;
   // Livros fictícios. Campos iguais ao "Registrar Novo Plantão" do sistema do Guilherme.
   const PL=[
-    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:[{t:'Bombeiro B',x:'Bombeiro K'}],extras:[],folgas:[{t:'Bombeiro D',x:'Bombeiro M'}],obsEf:'',prog:[{a:'Escada rolante',b:['Bombeiro A','Bombeiro C']},{a:'Condutor da ambulância',b:['Bombeiro E']}],recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
+    {data:'07/12/2026',turno:'Diurno',time:'Charlie',st:'ab',fim:'hoje às 19:00',efetivo:5,trocas:[{t:'Bombeiro B',x:'Bombeiro K'}],extras:[],folgas:[{t:'Bombeiro D',x:'Bombeiro M'}],obsEf:'',prog:[{a:'Posto escada rolante',b:['Bombeiro A','Bombeiro C']},{a:'Operador de veículo de emergência',b:['Bombeiro E']}],recados:'Rádio 03 com bateria fraca: trocada pela reserva.\nRepor luvas na Bolsa Azul.',tData:'2026-12-10',tLocal:'Sala da brigada',tHora:'14:00',tMat:'Exemplo de matéria',passou:'',recebeu:'',quando:'',avM:false,avJ:false,ativ:[{posto:'B1',ini:'08:00',fim:'08:40',desc:'Vistoria nas lojas do piso L1, sem alterações.'},{posto:'Ronda Geral',ini:'09:00',fim:'09:30',desc:'Ronda nas rotas de fuga e escadas.'}]},
     {data:'06/12/2026',turno:'Noturno',time:'Bravo',st:'fe',fim:'07/12 às 07:00',efetivo:3,nomes:['Bombeiro F','Bombeiro G','Bombeiro H'],trocas:[],extras:[],folgas:[],obsEf:'',prev1:'Ronda nas escadas de emergência às 02h',prev2:'',cond1:'Bombeiro F',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro F',recebeu:'Bombeiro A',quando:'07/12/2026 07:04',avM:false,avJ:false,ativ:[{posto:'B2',ini:'22:00',fim:'22:30',desc:'Fechamento do shopping: conferência das portas corta-fogo.'}]},
     {data:'06/12/2026',turno:'Diurno',time:'Alfa',st:'li',fim:'06/12 às 19:00',lib:'08/12 08:00 até 08/12 12:00',efetivo:5,trocas:[],extras:[{n:'Bombeiro L',m:'Evento de Natal na praça central (pedido do shopping)'},{n:'Bombeiro N',m:'Cobertura do posto B2 durante o treinamento'}],folgas:[],obsEf:'',prev1:'Teste do grupo gerador',prev2:'',cond1:'Bombeiro I',cond2:'',recados:'Ambulância com 1/2 tanque: abastecer.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro I',recebeu:'Bombeiro F',quando:'06/12/2026 19:06',avM:true,avJ:false,ativ:[{posto:'B3',ini:'15:00',fim:'15:20',desc:'Atendimento no parquinho: avaliação sem lesões.'}]},
     {data:'05/12/2026',turno:'Noturno',time:'Delta',st:'fe',fim:'06/12 às 07:00',efetivo:3,trocas:[],extras:[],folgas:[],obsEf:'',prev1:'',prev2:'',cond1:'Bombeiro M',cond2:'',recados:'Sem ocorrências.',tData:'',tLocal:'',tHora:'',tMat:'',passou:'Bombeiro M',recebeu:'Bombeiro I',quando:'06/12/2026 07:02',avM:false,avJ:false,ativ:[]}
   ];
+  PL.forEach(p=>{if(typeof p.recados==='string')p.recados=p.recados?p.recados.split('\n'):[];
+    p.trein=p.trein||(p.tData?[{d:p.tData,hi:p.tHora||'',hf:'15:00',l:p.tLocal||'',m:p.tMat||'',por:'Bombeiro A',mat:'000901',em:p.data+' 08:12'}]:[]);p.agAt=p.agAt||[]});
+  PL[0].agAt.push({d:'2026-12-08',hi:'09:00',hf:'10:00',l:'Piso L1',m:'Inspeção preventiva extintor',por:'Bombeiro C',mat:'000903',em:'07/12/2026 09:40'});
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado em ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
   function lista(){
@@ -282,9 +309,10 @@ details.dd[open] summary{background:#EEF3FB}
     }).join('');
   }
   /* ---------- 1.5 Programação: catálogo de atividades sem duplicar ---------- */
-  let CAT=['Condutor da ambulância','Escada rolante','Ronda geral','Ronda no estacionamento','Teste de hidrantes','Teste do grupo gerador','Vistoria das rotas de fuga'];
-  try{const c=JSON.parse(localStorage.getItem('snier_prev_cat')||'null');if(Array.isArray(c)&&c.length)CAT=c}catch(e){}
-  const salvaCat=()=>{try{localStorage.setItem('snier_prev_cat',JSON.stringify(CAT))}catch(e){}};
+  const CAT0=['Inspeção preventiva extintor','Inspeção preventiva lojas','Operador de veículo de emergência','Posto escada rolante','Posto praça de alimentação'];
+  let CAT=CAT0.slice();
+  try{const c=JSON.parse(localStorage.getItem('snier_prev_cat2')||'null');if(Array.isArray(c)&&c.length)CAT=c;else{const v=JSON.parse(localStorage.getItem('snier_prev_cat')||'[]');const velhas=['Condutor da ambulância','Escada rolante','Ronda geral','Ronda no estacionamento','Teste de hidrantes','Teste do grupo gerador','Vistoria das rotas de fuga'];v.filter(x=>!velhas.includes(x)&&!CAT.includes(x)).forEach(x=>CAT.push(x));CAT.sort((a,b)=>a.localeCompare(b))}}catch(e){}
+  const salvaCat=()=>{try{localStorage.setItem('snier_prev_cat2',JSON.stringify(CAT))}catch(e){}};
   const ENCHE=new Set(['plantao','fixo','fixa','posto','servico','atividade','de','da','do','das','dos','no','na','nos','nas','em','e','a','o','as','os','para']);
   const sing=w=>w.length>4&&/oes$|aes$/.test(w)?w.slice(0,-3)+'ao':w.length>4&&/(r|s|z)es$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;
   const chave=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!ENCHE.has(w)).map(sing).join(' ');
@@ -295,12 +323,34 @@ details.dd[open] summary{background:#EEF3FB}
     const usadas=p.prog.map(x=>x.a);
     let h='<div class="campo"><label>1.5 Programação</label>';
     if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+
-      '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Escada rolante)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
-    h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+'</span><b>'+esc(x.a)+'</b>'+(edita?'<button type="button" class="px" data-pr="'+i+'" title="Tirar esta atividade">✕</button>':'')+'</div>'+
-      '<div class="pb">'+(x.b.length?x.b.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">Nenhum bombeiro</span>')+'</div>'+
-      (edita?'<details class="dd pdd"><summary>Bombeiros ▾</summary><div class="lst">'+FXB+TODOS.map(n=>'<label><input type="checkbox" data-pb="'+i+'" value="'+n+'"'+(x.b.includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details>':'')+'</div>').join('')+'</div>'
+      '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
+    h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+':</span>'+
+      (edita?'<details class="dd pdd"><summary>Bombeiros ▾</summary><div class="lst">'+FXB+TODOS.map(n=>'<label><input type="checkbox" data-pb="'+i+'" value="'+n+'"'+(x.b.includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details><button type="button" class="px" data-pr="'+i+'" title="Tirar esta atividade">✕</button>':'')+'</div>'+
+      '<b class="pa">'+esc(x.a)+'</b><div class="pb">'+(x.b.length?x.b.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">Nenhum bombeiro</span>')+'</div></div>').join('')+'</div>'
       :'<div class="caixa"><span class="ch nada">Nenhuma atividade na programação de hoje</span></div>';
     return h+'</div>';
+  }
+  const EU=()=>NIVEL==='adm'?{n:'Magno (administrativo)',m:'—'}:{n:'Bombeiro A',m:'000901'};
+  const agora=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())};
+  const dBR=d=>d?d.split('-').reverse().join('/'):'';
+  let RC_ED=-1;
+  function recadosHtml(p,edita){
+    if(!p.recados.length)return '<div class="caixa"><span class="ch nada">Nenhum recado'+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
+    return '<div class="rcs">'+p.recados.map((t,i)=>{const n=String(i+1).padStart(2,'0');
+      if(edita&&RC_ED===i)return '<div class="rc ed"><span class="rn">'+n+'.</span><textarea data-rc="'+i+'" rows="1" placeholder="Escreva o recado…">'+esc(t)+'</textarea><button type="button" class="rok" data-rok="'+i+'" title="Salvar">✓</button><button type="button" class="rdel" data-rdel="'+i+'" title="Apagar">✕</button></div>';
+      return '<div class="rc"><span class="rn">'+n+'.</span><div class="rt'+(edita?' clk" data-red="'+i+'" title="Clique para editar':'')+'">'+esc(t)+'</div>'+(edita?'<button type="button" class="rdel" data-rdel="'+i+'" title="Apagar">✕</button>':'')+'</div>'}).join('')+'</div>';
+  }
+  function agHtml(p,k,edita){
+    const T=k==='trein',L=p[k],D=edita?'':' disabled';
+    if(!L.length)return '<div class="caixa"><span class="ch nada">'+(T?'Nenhum treinamento agendado':'Nenhuma atividade agendada')+'</span></div>';
+    const dl=T?'':' list="dlCat"',a=(i,f)=>' data-ag="'+k+'" data-i="'+i+'" data-f="'+f+'"';
+    return (T?'':'<datalist id="dlCat">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'<div class="ags">'+L.map((x,i)=>'<div class="ag"><div class="agl">'+
+      '<label>Data<input type="date"'+a(i,'d')+' value="'+esc(x.d)+'"'+D+'></label>'+
+      '<label>Hora início – fim<span class="hh"><input type="time"'+a(i,'hi')+' value="'+esc(x.hi)+'"'+D+'><i>–</i><input type="time"'+a(i,'hf')+' value="'+esc(x.hf)+'"'+D+'></span></label>'+
+      '<label>Local<input'+a(i,'l')+' value="'+esc(x.l)+'" placeholder="Ex.: Sala da brigada"'+D+'></label>'+
+      '<label>'+(T?'Matéria':'Atividade')+'<input'+a(i,'m')+dl+' value="'+esc(x.m)+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"'+D+'></label>'+
+      (edita?'<button type="button" class="rdel" data-agdel="'+k+'" data-i="'+i+'" title="Apagar">✕</button>':'')+'</div>'+
+      '<small class="agq">Adicionado por <b>'+esc(x.por)+'</b>'+(x.mat&&x.mat!=='—'?' · matrícula '+esc(x.mat):'')+' em '+esc(x.em)+'</small></div>').join('')+'</div>';
   }
   const FXB='<button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>';
   function folha(){
@@ -317,8 +367,9 @@ details.dd[open] summary{background:#EEF3FB}
       '<h4 class="sec">1 · Efetivo e recursos</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+
       inp('1.4 Observações',p.obsEf,dis)+progHtml(p,edita)+
-      '<h4 class="sec">2 · Recados e orientações</h4><div class="campo"><textarea'+dis+'>'+esc(p.recados)+'</textarea></div>'+
-      '<h4 class="sec">3 · Treinamentos agendados</h4><div class="g4">'+inp('Data',p.tData?p.tData.split('-').reverse().join('/'):'',dis)+inp('Local',p.tLocal,dis)+inp('Horário',p.tHora,dis)+inp('Matéria',p.tMat,dis)+'</div>'+
+      '<h4 class="sec">2 · Recados e orientações'+(edita?'<button type="button" class="addb" id="rcAdd">＋ Adicionar</button>':'')+'</h4>'+recadosHtml(p,edita)+
+      '<h4 class="sec">3 · Treinamentos agendados <small>(ministrados pelo bombeiro)</small>'+(edita?'<button type="button" class="addb" data-agadd="trein">＋ Adicionar</button>':'')+'</h4>'+agHtml(p,'trein',edita)+
+      '<div class="campo"><label class="tit sub3">3.1 Atividades agendadas'+(edita?'<button type="button" class="addb" data-agadd="agAt">＋ Adicionar</button>':'')+'</label>'+agHtml(p,'agAt',edita)+'</div>'+
       '<h4 class="sec">4 · Assinatura eletrônica (PIN pessoal)</h4><div class="g2 ass">'+
         '<div class="abox pas"><b>Passando o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.passou)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><input'+dis+' value="Bombeiro A (você)"></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div>'+
         '<div class="abox ass2"><b>Assumindo o serviço</b>'+(assinado?'<p>✔ <b>'+esc(p.recebeu)+'</b><br><small>Assinado com PIN em '+p.quando+'</small></p>':'<div class="campo"><label>Nome</label><select'+dis+'><option>Escolha quem assume…</option><option>Bombeiro F</option><option>Bombeiro G</option></select></div><div class="campo"><label>PIN (6 números)</label><input'+dis+' type="password" maxlength="6" placeholder="••••••"></div>')+'</div></div>'+
@@ -340,6 +391,18 @@ details.dd[open] summary{background:#EEF3FB}
     document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));folha();const d=document.querySelector('#folha details.dd:has(input[data-k])');if(d)d.open=true});
     document.querySelectorAll('[data-mot]').forEach(i=>i.oninput=()=>p.extras[+i.dataset.mot].m=i.value);
     document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{p.extras.splice(+b.dataset.rx,1);folha()});
+    const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+    if(g('#rcAdd'))g('#rcAdd').onclick=()=>{p.recados.push('');RC_ED=p.recados.length-1;folha()};
+    document.querySelectorAll('[data-red]').forEach(d=>d.onclick=()=>{RC_ED=+d.dataset.red;folha()});
+    document.querySelectorAll('textarea[data-rc]').forEach(t=>{grow(t);t.focus();t.setSelectionRange(t.value.length,t.value.length);
+      t.oninput=()=>{p.recados[+t.dataset.rc]=t.value;grow(t)};
+      t.onblur=()=>{const i=+t.dataset.rc;if(RC_ED!==i)return;p.recados[i]=t.value.trim();if(!p.recados[i])p.recados.splice(i,1);RC_ED=-1;folha()}});
+    document.querySelectorAll('[data-rok],[data-rdel]').forEach(b=>b.onmousedown=e=>e.preventDefault());
+    document.querySelectorAll('[data-rok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rok;p.recados[i]=(p.recados[i]||'').trim();if(!p.recados[i])p.recados.splice(i,1);RC_ED=-1;folha()});
+    document.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{p.recados.splice(+b.dataset.rdel,1);RC_ED=-1;folha()});
+    document.querySelectorAll('[data-agadd]').forEach(b=>b.onclick=()=>{const u=EU();p[b.dataset.agadd].push({d:'',hi:'',hf:'',l:'',m:'',por:u.n,mat:u.m,em:agora()});folha()});
+    document.querySelectorAll('[data-ag]').forEach(i=>i.oninput=()=>{p[i.dataset.ag][+i.dataset.i][i.dataset.f]=i.value});
+    document.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{p[b.dataset.agdel].splice(+b.dataset.i,1);folha()});
     const reabre=sel=>{const d=document.querySelector(sel);if(d)d.open=true};
     document.querySelectorAll('input[data-at]').forEach(c=>c.onchange=()=>{if(c.checked)p.prog.push({a:c.value,b:[]});else p.prog=p.prog.filter(x=>x.a!==c.value);folha();reabre('#ddAt')});
     if(g('#atAdd')){const add=()=>{const v=g('#atNova').value.trim().replace(/\s+/g,' ');if(!v)return;const ja=parecida(v);let nome=ja;
@@ -353,14 +416,15 @@ details.dd[open] summary{background:#EEF3FB}
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.ativ.splice(+b.dataset.rm,1);folha()});
     if(g('#aAdd'))g('#aAdd').onclick=()=>{const a={posto:g('#aPo').value,ini:g('#aIni').value,fim:g('#aFim').value,desc:g('#aDesc').value.trim()};if(!a.posto||!a.ini||!a.fim||!a.desc){alert('Preencha posto, horários e o que foi feito.');return}p.ativ.push(a);p.ativ.sort((x,y)=>x.ini.localeCompare(y.ini));folha()};
   }
+  const agPdf=(tt,L,c)=>'<h2>'+tt+'</h2><table><tr><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map(x=>'<tr><td>'+dBR(x.d)+'</td><td>'+esc(x.hi)+' – '+esc(x.hf)+'</td><td>'+esc(x.l)+'</td><td>'+esc(x.m)+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="5">—</td></tr>')+'</table>';
   function pdf(p){
     const ck=b=>b?'[ X ]':'[   ]',t=(a,b)=>'<td><b>'+a+':</b><br>'+esc(b||'—').replace(/\n/g,'<br>')+'</td>';
-    const css='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase}.cab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}.box{border:1px solid #DDE2EA;background:#FAFBFC;padding:8px;white-space:pre-wrap;border-radius:4px}.ass{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ass div{border:1px solid #DDE2EA;border-left:4px solid #FCE61A;padding:10px;border-radius:4px}.ass div+div{border-left-color:#1F273F}.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
+    const css='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase}.cab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left;word-break:break-word;overflow-wrap:anywhere}tr{page-break-inside:avoid}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}.box{border:1px solid #DDE2EA;background:#FAFBFC;padding:8px;white-space:pre-wrap;border-radius:4px}.ass{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ass div{border:1px solid #DDE2EA;border-left:4px solid #FCE61A;padding:10px;border-radius:4px}.ass div+div{border-left-color:#1F273F}.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
     const h='<div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""><h1>Livro de passagem de plantão</h1><span>Brasil Gestão · Shopping Vila Velha<br>PRÉVIA – dados fictícios</span></div>'+
       '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
       '<h2>1 · EFETIVO E RECURSOS</h2><table><tr><td colspan="4"><b>Efetivo total no plantão:</b> '+p.efetivo+(p.nomes&&p.nomes.length?'<br>'+p.nomes.map((n,k)=>(k+1)+'. '+esc(n||'—')).join(' · '):'')+'</td></tr><tr>'+t('Trocas',p.trocas.length?p.trocas.map(x=>x.t+' ⇄ '+x.x).join('\n'):'Não houve trocas')+t('Bombeiro extra',p.extras.length?p.extras.map(e=>e.n+' – '+(e.m||'sem motivo')).join('\n'):'—')+t('Folga programada',p.folgas.length?p.folgas.map(x=>x.t+' (cobre: '+x.x+')').join('\n'):'—')+t('Observações',p.obsEf)+'</tr></table><h2>1.5 · PROGRAMAÇÃO</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td>'+esc(x.b.join(', ')||'—')+'</td></tr>').join(''):'<tr><td>—</td></tr>')+'</table>'+
-      '<h2>2 · RECADOS E ORIENTAÇÕES</h2><div class="box">'+esc(p.recados)+'</div>'+
-      '<h2>3 · TREINAMENTOS AGENDADOS</h2><table><tr><th>Data</th><th>Local</th><th>Horário</th><th>Matéria</th></tr><tr><td>'+esc(p.tData)+'</td><td>'+esc(p.tLocal)+'</td><td>'+esc(p.tHora)+'</td><td>'+esc(p.tMat)+'</td></tr></table>'+
+      '<h2>2 · RECADOS E ORIENTAÇÕES</h2>'+(p.recados.length?'<table>'+p.recados.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+String(i+1).padStart(2,'0')+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<div class="box">—</div>')+
+      agPdf('3 · TREINAMENTOS AGENDADOS (MINISTRADOS PELO BOMBEIRO)',p.trein,'Matéria')+agPdf('3.1 · ATIVIDADES AGENDADAS',p.agAt,'Atividade')+
       '<h2>4 · INTERCORRÊNCIAS (AVISADOS)</h2><div class="box"><b>'+ck(p.avM)+' Maurício</b> &nbsp; &nbsp; <b>'+ck(p.avJ)+' Jefferson</b></div>'+
       '<h2>RELATÓRIO DE ATIVIDADES POR POSTO</h2><table><tr><th>Posto</th><th>Início</th><th>Fim</th><th>O que foi feito</th></tr>'+(p.ativ.length?p.ativ.map(a=>'<tr><td>'+esc(a.posto)+'</td><td>'+a.ini+'</td><td>'+a.fim+'</td><td>'+esc(a.desc)+'</td></tr>').join(''):'<tr><td colspan="4">Nenhuma atividade registrada.</td></tr>')+'</table>'+
       '<h2>5 · AUTENTICAÇÃO ELETRÔNICA (PIN)</h2><div class="ass"><div><b>SERVIÇO PASSADO POR</b><br>'+esc(p.passou||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div><div><b>SERVIÇO ASSUMIDO POR</b><br>'+esc(p.recebeu||'(não assinado)')+'<br><small>'+(p.quando?'Assinado com PIN em '+p.quando:'')+'</small></div></div>'+
@@ -396,7 +460,16 @@ details.dd[open] summary{background:#EEF3FB}
     const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
     w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Crachás Brasil Gestão</title><style>'+css+'</style></head><body><div class="pg">'+sel.map(cr).join('')+'</div><script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>');w.document.close();
   };
-  function aba(t){$('#tCert').classList.toggle('on',t==='cert');$('#tLivro').classList.toggle('on',t==='livro');$('#tEquipe').classList.toggle('on',t==='equipe');$('#pCert').hidden=t!=='cert';$('#pLivro').hidden=t!=='livro';$('#pEquipe').hidden=t!=='equipe'}
+  function aba(t){['cert','livro','agenda','equipe'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda()}
+  function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
+  function agenda(){
+    const it=[];PL.forEach(p=>{p.trein.forEach(x=>it.push(Object.assign({tipo:'Treinamento'},x)));p.agAt.forEach(x=>it.push(Object.assign({tipo:'Atividade'},x)))});
+    const G={};it.forEach(x=>{const tu=turnoDe(x.d,x.hi);const key=tu?tu.d+'|'+tu.t:'~|Sem data ou hora';(G[key]=G[key]||[]).push(x)});
+    const ATUAL='2026-12-07|Diurno',ks=Object.keys(G).sort();
+    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='Treinamento'?'tt':'ta')+'">'+x.tipo+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+esc(x.em)+'</td></tr>';
+    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4><table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th></tr></thead><tbody>'+G[k].sort((a,b)=>(a.hi||'').localeCompare(b.hi||'')).map(linha).join('')+'</tbody></table></div>'};
+    $('#agenda').innerHTML=(G[ATUAL]?'':'<div class="agb agora"><h4>📍 Este turno · 07/12/2026 · Diurno (7h às 19h)</h4><p class="nota">Nada agendado para este turno.</p></div>')+ks.map(bloco).join('');
+  }
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
   document.querySelectorAll('.prev .sw button').forEach(b=>b.onclick=()=>{NIVEL=b.dataset.n;document.querySelectorAll('.prev .sw button').forEach(x=>x.classList.toggle('on',x===b));
     const adm=NIVEL==='adm';$('#tCert').hidden=!adm;$('#tEquipe').hidden=!adm;$('#quemNome').textContent=adm?'Magno':'Bombeiro A';const n=$('#quemNivel');n.textContent=adm?'Administrativo':'Bombeiro';n.classList.toggle('bo',!adm);
