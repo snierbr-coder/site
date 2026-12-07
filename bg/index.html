@@ -801,6 +801,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   const eqNome=e=>e?e[0]+e.slice(1).toLowerCase():'';
   const hoje=new Date(),MES_ATUAL=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0'),MES_PROX=depois(MES_ATUAL);
   let ESC=[],BOMB=[],FER={},CONT={},carregado=false,quem='';
+  const UNDO={},REDO={};
 
   async function carrega(){
     try{const {data:{session}}=await sb.auth.getSession();quem=session.user.email}catch(e){}
@@ -884,7 +885,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     const opc=sel=>{let o='<option value="">—</option>';const l=ativos.slice();const s=BOMB.find(b=>b.id===sel);if(s&&!l.includes(s))l.push(s);l.forEach(b=>o+='<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+esc(b.primeiro_nome||b.nome)+'</option>');return o};
     const cel=p=>{if(!p)return '<td class="vz">—</td>';const c=cf[p.id]?' cf':(p.bombeiro_id?'':' vz');
       return '<td class="'+c.trim()+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'">'+opc(p.bombeiro_id)+'</select>':(p.bombeiro_id?esc(nomeB(p.bombeiro_id)):'vazio'))+'</td>'};
-    let h='<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px"><h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">Escala '+Nome(x.mes)+'</h3><span style="color:var(--mut);font-size:13px">Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'')+'</span></div>';
+    let h='<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px"><h3 style="margin:0;font:700 18px \'Space Grotesk\',sans-serif">Escala '+Nome(x.mes)+'</h3><span style="color:var(--mut);font-size:13px">Shopping Vila Velha · '+P.filter(p=>p.bombeiro_id).length+' de '+diasMes(x.mes)*8+' plantões'+(msg.length?' · <b style="color:#B42318">'+msg.length+' conflito'+(msg.length>1?'s':'')+'</b>':'')+'</span>'+(editavel?'<span style="display:inline-flex;gap:6px;margin-left:6px"><button type="button" class="ebt sec mini" data-u="undo" title="Desfazer a última troca"'+((UNDO[x.id]||[]).length?'':' disabled')+'>↶ Desfazer</button><button type="button" class="ebt sec mini" data-u="redo" title="Refazer"'+((REDO[x.id]||[]).length?'':' disabled')+'>↷ Refazer</button></span>':'')+'</div>';
     h+='<div class="xl-wrap"><div class="xl-sc"><table class="xl"><thead><tr><th rowspan="2">Data</th><th rowspan="2">Dia</th><th colspan="6" class="hd">DIURNO</th><th colspan="4" class="hn">NOTURNO</th></tr><tr class="sub"><th>Equipe</th><th>01<br>07h–19h</th><th>02<br>07h–19h</th><th>03<br>07h–19h</th><th>04<br>10h–22h</th><th>05<br>10h–22h</th><th>Equipe</th><th>01<br>19h–07h</th><th>02<br>19h–07h</th><th>03<br>19h–07h</th></tr></thead><tbody>';
     for(let i=1;i<=diasMes(x.mes);i++){const d=x.mes+'-'+String(i).padStart(2,'0'),w=new Date(d+'T12:00:00').getDay(),pd=K[d+'|dia|1']||K[d+'|dia|2'],pn=K[d+'|noite|1']||K[d+'|noite|2'];
       h+='<tr class="'+(FER[d]?'fer':(w===0||w===6?'fds':''))+'"'+(FER[d]?' title="'+esc(FER[d])+'"':'')+'><td class="dt">'+d.slice(8)+'/'+d.slice(5,7)+'</td><td>'+SEM[w]+'</td><td class="eq">'+eqNome(pd&&pd.equipe)+'</td>';
@@ -894,17 +895,30 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     h+='</div><div class="elog"><h4>Relatório (prévia)</h4>'+relatorio(x,P)+'</div></div>';
     box.innerHTML=h;
     if(editavel)box.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>troca(s,P,x,box));
+    if(editavel)box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>volta(b.dataset.u,P,x,box));
   }
   function relatorio(x,P){
     const r={};P.forEach(p=>{if(!p.bombeiro_id)return;const o=r[p.bombeiro_id]=r[p.bombeiro_id]||{pl:0,no:0,fs:0,fe:0};const w=new Date(p.data+'T12:00:00').getDay();o.pl++;if(p.turno==='noite')o.no++;if(w===0||w===6)o.fs++;if(FER[p.data])o.fe++});
     const l=Object.keys(r).sort((a,b)=>nomeB(+a).localeCompare(nomeB(+b),'pt'));if(!l.length)return '<p>Sem plantões preenchidos.</p>';
     return '<table class="etab" style="font-size:13px;min-width:0"><thead><tr><th>Bombeiro</th><th>Plant.</th><th>Horas</th><th>Noites</th><th>Fim sem.</th><th>Feriado</th></tr></thead><tbody>'+l.map(id=>{const o=r[id];return '<tr><td>'+esc(nomeB(+id))+'</td><td>'+o.pl+'</td><td>'+o.pl*12+'</td><td>'+o.no+'</td><td>'+o.fs+'</td><td>'+o.fe+'</td></tr>'}).join('')+'</tbody></table><p style="font-size:11px">Prévia do planejado, não é folha. HE, adicional noturno e extras entram no próximo passo. A validar com o RH.</p>';
   }
+  async function volta(dir,P,x,box){
+    const de=dir==='undo'?UNDO[x.id]:REDO[x.id],para=dir==='undo'?(REDO[x.id]=REDO[x.id]||[]):(UNDO[x.id]=UNDO[x.id]||[]);
+    if(!de||!de.length)return;const it=de.pop(),p=P.find(q=>q.id===it.id);if(!p)return;
+    const alvo=dir==='undo'?it.de:it.para;
+    const r=await sb.from('bg_escala_postos').update({bombeiro_id:alvo}).eq('id',p.id);
+    if(r.error){de.push(it);alert('Não salvou: '+r.error.message);return}
+    p.bombeiro_id=alvo;para.push(it);
+    const onde=eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
+    const atual=dir==='undo'?it.para:it.de;
+    await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:dir==='undo'?'desfez':'refez',detalhe:(dir==='undo'?'Desfeito: ':'Refeito: ')+(alvo?(atual?nomeB(atual)+' → ':'')+nomeB(alvo):'retirado '+nomeB(atual))+' na '+onde,conflito:false});
+    grade(box,x,true);
+  }
   async function troca(s,P,x,box){
     const p=P.find(q=>String(q.id)===s.dataset.id),novo=s.value?+s.value:null,velho=p.bombeiro_id;
     s.disabled=true;const r=await sb.from('bg_escala_postos').update({bombeiro_id:novo}).eq('id',p.id);
     if(r.error){alert('Não salvou: '+r.error.message);s.disabled=false;return}
-    p.bombeiro_id=novo;
+    p.bombeiro_id=novo;(UNDO[x.id]=UNDO[x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[x.id]=[];
     const onde=eqNome(p.equipe)+' '+String(p.posto).padStart(2,'0')+' dia '+p.data.slice(8,10)+(p.turno==='noite'?' (noite)':'');
     const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' na '+onde:novo?'Inserido '+nomeB(novo)+' na '+onde:'Retirado '+nomeB(velho)+' da '+onde;
     const {cf}=conflitos(P);
