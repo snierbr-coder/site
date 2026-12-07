@@ -145,6 +145,13 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
 .atvf{display:grid;grid-template-columns:130px 110px 110px minmax(0,1fr) auto;gap:8px}
 .atvf select,.atvf input{font:14px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;min-height:38px;background:#fff;color:#0F2A44}
 @media(max-width:760px){.atvf{grid-template-columns:1fr 1fr}}
+.eqbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.eqbar label{font-weight:600;font-size:14.5px;display:flex;gap:6px;align-items:center}.eqbar .sp{flex:1}
+.eqbar input[type=checkbox],.eq-tb input[type=checkbox]{width:18px;height:18px;accent-color:#1F273F;cursor:pointer}
+.eqbar #eBusca{font:14px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:7px 10px;min-height:38px;min-width:220px}
+.foto{display:inline-flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.foto img{width:42px;height:56px;object-fit:cover;border-radius:5px;border:1px solid #C9D2DE;background:#E4E9F0}
+.foto span{font-size:11.5px;font-weight:600;color:#1F4E9A}.foto:hover img{outline:2px solid #FCE61A}
 
 </style>
 </head>
@@ -156,7 +163,7 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
 <main class="tr">
   <div class="prev"><span>👁 <b>Prévia</b> com dados fictícios. Nada aqui é gravado.</span><span>Ver como:</span><span class="sw"><button type="button" data-n="adm" class="on">Administrativo</button><button type="button" data-n="bom">Bombeiro</button></span></div>
   <div class="fcli"><img src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão dos Times de Resgate</b><span class="loc">Shopping Vila Velha</span><span class="quem"><span id="quemNome">Magno</span><span class="nivel" id="quemNivel">Administrativo</span><button type="button" class="sair">Sair</button></span></div>
-  <div class="tabs" role="tablist"><button type="button" data-t="cert" class="on" id="tCert">Gestão de certificados</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-t="cert" class="on" id="tCert">Gestão de certificados</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="equipe" id="tEquipe">Equipe e crachás</button></div>
 
   <section class="pane" id="pCert">
     <div class="cards"><div class="card ok"><b>9</b><span>Em dia</span></div><div class="card am"><b>3</b><span>Vencem nos próximos 60 dias</span></div><div class="card ve"><b>2</b><span>Vencidos</span></div><div class="card"><b>14</b><span>Certificados cadastrados</span></div></div>
@@ -170,6 +177,12 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
     <p class="nota">Cursos e prazos de validade são exemplos. Cada curso vai ter a validade da norma dele (1, 2 ou 5 anos), que você me passa. Ideia: aviso por e-mail ou WhatsApp 60 e 30 dias antes de vencer.</p>
   </section>
 
+  <section class="pane" id="pEquipe" hidden>
+    <div class="eqbar"><label><input type="checkbox" id="eTodos"> Selecionar todos</label><input id="eBusca" placeholder="Buscar nome ou matrícula"><span class="sp"></span><span id="eSel" class="nota" style="margin:0">0 selecionados</span><button type="button" class="btn" id="eCracha" disabled>⤓ Gerar crachás (PDF)</button></div>
+    <table class="tb eq-tb"><thead><tr><th></th><th>Foto 3x4</th><th>Nome completo</th><th>Matrícula</th><th>Admissão</th><th>Função 1</th><th>Função 2</th></tr></thead><tbody id="eLinhas"></tbody></table>
+    <p class="nota">Dados fictícios. Na versão de verdade, nome, matrícula, admissão e funções vêm da planilha de funcionários da BG (a mesma do Checklist). A foto entra aqui mesmo: clique no quadradinho e escolha o arquivo.</p>
+  </section>
+
   <section class="pane" id="pLivro" hidden>
     <div class="livro">
       <div class="lista" id="lista"></div>
@@ -181,7 +194,7 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
   <div class="login">
     <div><h4>🔑 Como fica o login</h4>Uma tela de login só. Ninguém escolhe o nível: o sistema já sabe se a pessoa é do <b>administrativo</b> (Magno, Guilherme, Maurício) ou <b>bombeiro</b> e abre só as abas dela.</div>
     <div><h4>👨‍🚒 Bombeiro</h4>Vê só o <b>Livro de passagem de plantão</b>. Escreve e edita o livro do próprio plantão enquanto ele vale (diurno 7h às 19h, noturno 19h às 7h). Às 19h01 (ou 7h01) o livro trava sozinho.</div>
-    <div><h4>🗂 Administrativo</h4>Vê as duas abas. Pode editar qualquer livro e <b>liberar</b> um livro fechado, com data e hora de início e de fim. O sistema abre e trava sozinho nesses horários.</div>
+    <div><h4>🗂 Administrativo</h4>Vê as três abas (certificados, livro e equipe/crachás). Pode editar qualquer livro e <b>liberar</b> um livro fechado, com data e hora de início e de fim. O sistema abre e trava sozinho nesses horários.</div>
   </div>
 </main>
 <script>
@@ -251,12 +264,40 @@ ul.atv li button{margin-left:auto;border:0;background:#FDECEC;color:#C62828;bord
     const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
     w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Livro '+p.data+' '+p.turno+' '+p.time+'</title><style>'+css+'</style></head><body>'+h+'<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>');w.document.close();
   }
-  function aba(t){$('#tCert').classList.toggle('on',t==='cert');$('#tLivro').classList.toggle('on',t==='livro');$('#pCert').hidden=t!=='cert';$('#pLivro').hidden=t!=='livro'}
+
+  // ===== Equipe e crachás (prévia) =====
+  const EQ=[
+    {n:'Bombeiro Exemplo Alfa da Silva',m:'000901',a:'2024-03-11',f1:'BPC',f2:'Condutor'},
+    {n:'Bombeira Exemplo Bravo Souza',m:'000902',a:'2023-08-01',f1:'BPC',f2:'Técnica de Enfermagem'},
+    {n:'Bombeiro Exemplo Charlie Lima',m:'000903',a:'2025-01-20',f1:'BPC',f2:''},
+    {n:'Bombeiro Exemplo Delta Rocha',m:'000904',a:'2022-11-07',f1:'Bombeiro Líder',f2:'Condutor'},
+    {n:'Bombeira Exemplo Eco Martins',m:'000905',a:'2025-06-02',f1:'BPC',f2:''}
+  ];
+  const SIL='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 40"><rect width="30" height="40" fill="#E4E9F0"/><circle cx="15" cy="15" r="7" fill="#AEB9C7"/><path d="M3 40c1-9 6-13 12-13s11 4 12 13z" fill="#AEB9C7"/></svg>');
+  const dBr=d=>d?d.split('-').reverse().join('/'):'';
+  function equipe(){
+    const q=($('#eBusca').value||'').toLowerCase();
+    $('#eLinhas').innerHTML=EQ.map((e,i)=>({e,i})).filter(({e})=>!q||e.n.toLowerCase().includes(q)||e.m.includes(q)).map(({e,i})=>'<tr><td><input type="checkbox" class="eck" data-i="'+i+'"'+(e.s?' checked':'')+' aria-label="Selecionar '+esc(e.n)+'"></td><td><label class="foto" title="Clique para escolher a foto"><img src="'+(e.foto||SIL)+'" alt=""><input type="file" accept="image/*" data-i="'+i+'" hidden><span>'+(e.foto?'Trocar':'＋ Foto')+'</span></label></td><td><b>'+esc(e.n)+'</b></td><td>'+e.m+'</td><td>'+dBr(e.a)+'</td><td>'+esc(e.f1)+'</td><td>'+esc(e.f2||'—')+'</td></tr>').join('');
+    document.querySelectorAll('.eck').forEach(c=>c.onchange=()=>{EQ[+c.dataset.i].s=c.checked;conta()});
+    document.querySelectorAll('.foto input').forEach(f=>f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{EQ[+f.dataset.i].foto=r.result;equipe()};r.readAsDataURL(fl)});
+    conta();
+  }
+  function conta(){const n=EQ.filter(e=>e.s).length;$('#eSel').textContent=n+(n===1?' selecionado':' selecionados');$('#eCracha').disabled=!n;$('#eTodos').checked=n===EQ.length}
+  $('#eTodos').onchange=()=>{EQ.forEach(e=>e.s=$('#eTodos').checked);equipe()};
+  $('#eBusca').oninput=equipe;
+  $('#eCracha').onclick=()=>{
+    const sel=EQ.filter(e=>e.s);
+    const cr=e=>'<div class="cr"><div class="ct"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""></div><div class="cf"><img src="'+(e.foto||SIL)+'" alt=""></div><div class="cn">'+esc(e.n)+'</div><div class="cfu">'+esc(e.f1)+(e.f2?'<br>'+esc(e.f2):'')+'</div><div class="cd"><span><small>MATRÍCULA</small>'+e.m+'</span><span><small>ADMISSÃO</small>'+dBr(e.a)+'</span></div><div class="cb">Shopping Vila Velha</div></div>';
+    const css='@page{size:A4;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Inter,Arial,sans-serif;color:#1F273F}.pg{display:grid;grid-template-columns:repeat(3,54mm);gap:6mm;justify-content:center}.cr{width:54mm;height:86mm;border:0.3mm solid #C9D2DE;border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;break-inside:avoid;background:#fff}.ct{width:100%;height:15mm;background:#1F273F;border-bottom:1.2mm solid #FCE61A;display:flex;align-items:center;justify-content:center}.ct img{height:8mm}.cf{margin-top:4mm;width:24mm;height:32mm;border:0.6mm solid #1F273F;border-radius:1.5mm;overflow:hidden;background:#E4E9F0}.cf img{width:100%;height:100%;object-fit:cover}.cn{margin:2.5mm 3mm 0;text-align:center;font:700 3.4mm/1.15 Arial,sans-serif;text-transform:uppercase}.cfu{margin-top:1.2mm;text-align:center;font:600 2.7mm/1.25 Arial;color:#4B5B6E}.cd{margin-top:auto;display:flex;width:100%;border-top:0.3mm solid #DDE2EA}.cd span{flex:1;text-align:center;font:700 3mm Arial;padding:1.5mm 0}.cd span+span{border-left:0.3mm solid #DDE2EA}.cd small{display:block;font:600 2mm Arial;color:#4B5B6E;letter-spacing:.2mm}.cb{width:100%;background:#FCE61A;color:#2E2A00;text-align:center;font:700 2.4mm Arial;padding:1.2mm 0;letter-spacing:.2mm;text-transform:uppercase}';
+    const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Crachás Brasil Gestão</title><style>'+css+'</style></head><body><div class="pg">'+sel.map(cr).join('')+'</div><script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>');w.document.close();
+  };
+  function aba(t){$('#tCert').classList.toggle('on',t==='cert');$('#tLivro').classList.toggle('on',t==='livro');$('#tEquipe').classList.toggle('on',t==='equipe');$('#pCert').hidden=t!=='cert';$('#pLivro').hidden=t!=='livro';$('#pEquipe').hidden=t!=='equipe'}
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
   document.querySelectorAll('.prev .sw button').forEach(b=>b.onclick=()=>{NIVEL=b.dataset.n;document.querySelectorAll('.prev .sw button').forEach(x=>x.classList.toggle('on',x===b));
-    const adm=NIVEL==='adm';$('#tCert').hidden=!adm;$('#quemNome').textContent=adm?'Magno':'Bombeiro A';const n=$('#quemNivel');n.textContent=adm?'Administrativo':'Bombeiro';n.classList.toggle('bo',!adm);
+    const adm=NIVEL==='adm';$('#tCert').hidden=!adm;$('#tEquipe').hidden=!adm;$('#quemNome').textContent=adm?'Magno':'Bombeiro A';const n=$('#quemNivel');n.textContent=adm?'Administrativo':'Bombeiro';n.classList.toggle('bo',!adm);
     aba(adm?'cert':'livro');lista();folha()});
-  lista();folha();
+  lista();folha();equipe();
 })();
 
 </script>
