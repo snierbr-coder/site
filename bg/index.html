@@ -160,7 +160,7 @@ td.du{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.du.rapido{color:#E03131;font-weight:700;cursor:help}
 th.c{text-align:center}
 .painel{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
-.painel.mes{grid-template-columns:1fr 1fr}.painel.mes section{border-top:3px solid var(--cli,#1F273F)}
+.painel.mes{grid-template-columns:1fr 1fr}.painel.mes.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.painel.mes.g3{grid-template-columns:1fr}}.painel.mes section{border-top:3px solid var(--cli,#1F273F)}
 .painel .sit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}.painel .sit h2{margin:0}.painel .sit .lin{margin:0;flex:1;min-width:280px}.painel .sit .t{margin:0}
 .barra-f{flex-wrap:wrap}.abas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0;padding-bottom:2px}
 .abas button{flex:none;font:600 13px Inter,sans-serif;min-height:38px;padding:0 12px;border-radius:8px 8px 0 0;border:1px solid var(--line);border-bottom:3px solid transparent;background:#fff;color:var(--mut);cursor:pointer;white-space:nowrap}
@@ -615,11 +615,12 @@ function abas(){
   dB.onclick=()=>{MES='diario';abas();mostraDiario();carregarDiario(true)};box.append(dB);
   
 }
-function totais(L){L=L.filter(i=>!i._falta);const a=document.getElementById('totCk'),b=document.getElementById('totIt');if(!a||!b)return;a.textContent=fmt(L.length);b.textContent=fmt(L.reduce((x,i)=>x+(i.n_itens||0),0))}
+const hms=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?fmt(h)+'h ':'')+String(m).padStart(h?2:1,'0')+'min '+String(s).padStart(2,'0')+'s'};
+function totais(L){L=L.filter(i=>!i._falta);const a=document.getElementById('totCk'),b=document.getElementById('totIt'),c=document.getElementById('totHr');if(!a||!b)return;a.textContent=fmt(L.length);b.textContent=fmt(L.reduce((x,i)=>x+(i.n_itens||0),0));if(c)c.textContent=hms(L.reduce((x,i)=>x+segs(i),0))}
 function resumoMes(){
-  const p=document.getElementById('mesres');p.replaceChildren();if(MES!=='geral')return;
-  if(MES==='geral'){
-    [['Total de checklists realizados','totCk'],['Total de itens inspecionados','totIt']].forEach(([t,id])=>{const sec=el('section');sec.append(el('h2',null,t));const d=el('div','total');const bb=el('b',null,'0');bb.id=id;d.append(bb);sec.append(d);p.append(sec)});
+  const p=document.getElementById('mesres');p.replaceChildren();p.classList.add('g3');if(MES==='diario')return;
+  {
+    [['Total de checklists realizados','totCk'],['Total de itens inspecionados','totIt'],['Tempo gasto com checklists','totHr']].forEach(([t,id])=>{const sec=el('section');sec.append(el('h2',null,t));const d=el('div','total');const bb=el('b',null,'0');bb.id=id;d.append(bb);sec.append(d);p.append(sec)});
     totais(filtra());
     return}
   const [y,mm]=MES.split('-').map(Number);const dias=new Date(y,mm,0).getDate();const hoje=ymDe(new Date());
@@ -649,7 +650,7 @@ function render(){encheBomb();
   const L=filtra();
   document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',!!SEL[b.dataset.col]));
   const tb=document.getElementById('tb');tb.replaceChildren();
-  if(MES==='geral')totais(L);
+  totais(L);
   if(!L.length){const tr=el('tr');const td=el('td','vazio','Nenhuma inspeção com esses filtros.');td.colSpan=12;tr.append(td);tb.append(tr);return}
   L.forEach((i,k)=>{
     const key=i.id+i.parte,tr=el('tr','l');
