@@ -1012,7 +1012,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     const opc=sel=>{let o='<option value="">—</option>';const l=ativos.slice();const s=BOMB.find(b=>b.id===sel);if(s&&!l.includes(s))l.push(s);l.forEach(b=>o+='<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+esc(b.primeiro_nome||b.nome)+'</option>');return o};
     const cel=p=>{if(!p)return '<td class="vz">—</td>';return '<td data-pid="'+p.id+'" title="'+esc(p.obs||'')+'">'+(editavel?'<select data-id="'+p.id+'"'+(trava?' disabled':'')+'>'+opc(p.bombeiro_id)+'</select>':'')+'</td>'};
     const ant=ESC.find(e=>e.mes===antes(x.mes));
-    let h='<div class="ehead"><div><h3>Escala '+Nome(x.mes)+'</h3><span class="e-info"></span></div><div class="eacoes">';
+    let h='<div class="ehead"><div><h3>Escala '+Nome(x.mes)+'</h3><div class="e-atu" style="font-size:13px;color:#555;margin:2px 0 6px">'+atuTxt(x)+'</div><span class="e-info"></span></div><div class="eacoes">';
     if(editavel)h+='<button type="button" class="eic" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="eic" data-u="redo" title="Refazer">↷ Refazer</button><span class="e-salvo"></span>';
     if(editavel&&tipo==='proxima')h+='<button type="button" class="ebt mini" data-b="copia"'+(ant&&!trava?'':' disabled')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero"'+(trava?' disabled':'')+'>Começar do zero</button>';
     h+='<span class="exp"><button type="button" class="ebt mini" data-x="abre">⤓ Exportar PDF ▾</button><div class="exp-m" hidden><button type="button" data-x="e">Só a escala<small>Para mandar aos bombeiros</small></button><button type="button" data-x="er">Escala e relatório</button><button type="button" data-x="elr">Escala, logbook e relatório<small>Completo</small></button></div></span>';
@@ -1024,7 +1024,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       h+='<tr class="'+(FER[d]?'fer':(w===0||w===6?'fds':''))+'"'+(FER[d]?' title="Feriado: '+esc(FER[d])+'"':'')+'><td class="cdia"><b>'+d.slice(8)+'</b><small>'+SEM[w]+(FER[d]?' · feriado':'')+'</small></td><td><span class="tm t-'+(pd?pd.equipe.toLowerCase():'')+'">'+eqNome(pd&&pd.equipe)+'</span></td>';
       [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="sep"><span class="tm t-'+(pn?pn.equipe.toLowerCase():'')+'">'+eqNome(pn&&pn.equipe)+'</span></td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
     h+='</tbody></table>'+(trava?'<div class="trava-msg">🔒 Marque as férias do mês (ou "Sem férias neste mês") para liberar a escala.</div>':'')+'</div>';
-    h+='<p class="nota"><span class="lg lg-fds"></span>fim de semana <span class="lg lg-fer"></span>feriado <span class="lg lg-vz"></span>vazio <span class="lg lg-cf"></span>conflito'+(editavel?' · Clique num nome para trocar; salva sozinho.':'')+'</p></div>';
+    h+='<p class="nota"><span class="lg lg-fds"></span>fim de semana <span class="lg lg-fer"></span>feriado <span class="lg lg-vz"></span>vazio <span class="lg lg-cf"></span>conflito'+(editavel?' · Clique num nome para trocar; o site pergunta antes de salvar.':'')+'</p></div>';
     h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
     h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
     box.innerHTML=h;
@@ -1071,13 +1071,18 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     st.L.unshift(Object.assign({quando:new Date().toISOString()},l));refresca(box);
     sb.from('bg_logbook').insert(l).then(()=>{});
   }
+  // "Escala atualizada em dd/mm/aaaa" (só a data). Muda quando a escala chega pelo WhatsApp ou é salva aqui.
+  function atuTxt(x){return x.atualizado_em?'Escala atualizada em '+new Date(x.atualizado_em).toLocaleDateString('pt-BR'):''}
+  function marcaAtu(box){const x=box._st.x;x.atualizado_em=new Date().toISOString();const e=box.querySelector('.e-atu');if(e)e.textContent=atuTxt(x);
+    sb.from('bg_escalas').update({atualizado_em:x.atualizado_em,atualizado_por:quem,atualizado_via:'site'}).eq('id',x.id).then(()=>{})}
   async function grava(box,p,valor){
     salvo(box,'Salvando…');const r=await sb.from('bg_escala_postos').update({bombeiro_id:valor}).eq('id',p.id);
     if(r.error){salvo(box,'Não salvou: '+r.error.message,true);return false}
-    p.bombeiro_id=valor;salvo(box,'Salvo ✓');return true;
+    p.bombeiro_id=valor;salvo(box,'Salvo ✓');marcaAtu(box);return true;
   }
   async function aplica(box,g){
     if(!g)return;const st=box._st,p=g.slot,velho=p.bombeiro_id;
+    if(!confirm('Salvar esta mudança?\n\n'+nomeB(velho)+' → '+nomeB(g.cand)+' no '+ondeP(p)))return;
     if(!await grava(box,p,g.cand))return;
     (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:g.cand});REDO[st.x.id]=[];
     const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=g.cand;
@@ -1085,6 +1090,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   }
   async function troca(s,box){
     const st=box._st,p=st.ID[s.dataset.id],novo=s.value?+s.value:null,velho=p.bombeiro_id;
+    if(!confirm('Salvar esta mudança?\n\n'+(novo&&velho?nomeB(velho)+' → '+nomeB(novo):novo?'Entra '+nomeB(novo):'Sai '+nomeB(velho))+' no '+ondeP(p))){s.value=velho||'';return}
     if(!await grava(box,p,novo)){s.value=velho||'';return}
     (UNDO[st.x.id]=UNDO[st.x.id]||[]).push({id:p.id,de:velho,para:novo});REDO[st.x.id]=[];
     const det=novo&&velho?'Trocado '+nomeB(velho)+' por '+nomeB(novo)+' no '+ondeP(p):novo?'Inserido '+nomeB(novo)+' no '+ondeP(p):'Retirado '+nomeB(velho)+' do '+ondeP(p);
@@ -1119,6 +1125,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       else{const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).eq('escala_id',x.id);if(r.error)throw r.error;
         await sb.from('bg_escalas').update({origem:'do zero'}).eq('id',x.id);x.origem='do zero';}
       UNDO[x.id]=[];REDO[x.id]=[];
+      x.atualizado_em=new Date().toISOString();await sb.from('bg_escalas').update({atualizado_em:x.atualizado_em,atualizado_por:quem,atualizado_via:'site'}).eq('id',x.id);
       await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:o==='copia'?'aproveitou':'zerou',detalhe:o==='copia'?'Escala preenchida com base em '+nomeMes(ant.mes)+(st.F.length?' (sem quem está de férias)':''):'Escala zerada (começar do zero)',conflito:false});
       grade(box,x,true,st.tipo);
     }catch(err){salvo(box,'Não salvou: '+(err.message||err),true);box.querySelectorAll('[data-b]').forEach(b=>b.disabled=false)}
