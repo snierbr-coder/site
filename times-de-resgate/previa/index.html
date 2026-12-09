@@ -219,6 +219,22 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 @media(max-width:640px){.tr2{grid-template-columns:1fr}}
 
 </style>
+<script>document.documentElement.style.visibility='hidden'</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script>
+// Só entra quem tem login do SNIER com acesso à Brasil Gestão (o mesmo login da Gestão de Recursos Materiais).
+(async()=>{
+  const nega=t=>{document.body.innerHTML='<div style="font:16px Inter,sans-serif;max-width:420px;margin:80px auto;text-align:center;color:#0F2A44"><p>'+t+'</p><p><a href="/times-de-resgate/">Voltar</a></p></div>';document.documentElement.style.visibility=''};
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){location.replace('/entrar/?volta='+encodeURIComponent(location.pathname));return}
+    const {data,error}=await sb.from('clientes').select('id').eq('id','bg').maybeSingle();
+    if(error||!data){if(document.body)nega('A sua conta não tem acesso à área da Brasil Gestão.');else addEventListener('DOMContentLoaded',()=>nega('A sua conta não tem acesso à área da Brasil Gestão.'));return}
+    document.documentElement.style.visibility='';
+  }catch(e){document.documentElement.style.visibility=''}
+})();
+</script>
 </head>
 <body>
 <header class="cab">
