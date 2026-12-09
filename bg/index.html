@@ -921,7 +921,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     try{const {data:{session}}=await sb.auth.getSession();quem=session.user.email}catch(e){}
     const [e,b,f]=await Promise.all([sb.from('bg_escalas').select('*').order('mes',{ascending:false}),sb.from('bg_bombeiros').select(window.SNIER_BCOLS).order('primeiro_nome'),sb.from('bg_feriados').select('*')]);
     if(e.error){$('eAtual').innerHTML='<p class="emsg erro">Não foi possível ler as escalas: '+esc(e.error.message)+'</p>';return}
-    ESC=e.data||[];BOMB=(b.data||[]).filter(x=>String(x.papel||'').toLowerCase()!=='administrador');FER={}; // administradores não entram nas listas da Escala(f.data||[]).forEach(x=>FER[x.data]=x.nome);
+    ESC=e.data||[];BOMB=(b.data||[]).filter(x=>!['administrador','teste'].includes(String(x.papel||'').toLowerCase()));FER={}; // administradores não entram nas listas da Escala(f.data||[]).forEach(x=>FER[x.data]=x.nome);
     CONT={};await Promise.all(ESC.map(async x=>{const r=await sb.from('bg_escala_postos').select('id',{count:'exact',head:true}).eq('escala_id',x.id).not('bombeiro_id','is',null);CONT[x.id]=r.count||0}));
     carregado=true;
     painel('eAtual',MES_ATUAL,'atual');painel('eProx',MES_PROX,'proxima');antigas();
@@ -931,7 +931,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
 
   function antigas(){
     const l=ESC.filter(x=>x.mes<MES_ATUAL);
-    $('eAntTb').innerHTML=l.length?l.map(x=>'<tr data-id="'+x.id+'"><td><b>'+Nome(x.mes)+'</b></td><td>'+esc(x.origem)+'</td><td>'+(CONT[x.id]||0)+' de '+diasMes(x.mes)*8+'</td><td>'+esc(String(x.criado_por||'').split('@')[0])+'</td><td><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button></td></tr>').join(''):'<tr><td colspan="5" class="vazio">Ainda não há escalas antigas no site.</td></tr>';
+    $('eAntTb').innerHTML=l.length?l.map(x=>'<tr data-id="'+x.id+'"><td><b>'+Nome(x.mes)+'</b></td><td>'+esc((window.snierNeutro||String)(x.origem))+'</td><td>'+(CONT[x.id]||0)+' de '+diasMes(x.mes)*8+'</td><td>'+esc(String(x.criado_por||'').split('@')[0])+'</td><td><button type="button" class="ebt sec mini" data-a="abrir">Abrir</button></td></tr>').join(''):'<tr><td colspan="5" class="vazio">Ainda não há escalas antigas no site.</td></tr>';
   }
   $('eAntTb').onclick=ev=>{const bt=ev.target.closest('button');if(!bt)return;const x=ESC.find(e=>String(e.id)===bt.closest('tr').dataset.id);
     $('eJanTit').textContent='Escala de '+nomeMes(x.mes);$('eJan').hidden=false;grade($('eJanCorpo'),x,false,'antiga')};
@@ -1061,7 +1061,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'—'});
     const u=box.querySelector('[data-u=undo]'),r=box.querySelector('[data-u=redo]');if(u){u.disabled=st.trava||!(UNDO[x.id]||[]).length;r.disabled=st.trava||!(REDO[x.id]||[]).length}
     let lg=lista.map((c,i)=>{const g=sugestao(P,c,FX);st.sug[i]=g;return '<div class="li li-cf"><span class="ico">!</span><div><p>'+esc(c.texto)+'</p><p class="sug"><b>Sugestão:</b> '+(g?'colocar <b>'+esc(nomeB(g.cand))+'</b> no '+esc(ondeP(g.slot))+', no lugar de '+esc(nomeB(c.id))+'. '+esc(nomeB(g.cand))+' está livre nesse horário e tem '+plant(g.n)+' no mês.'+(editavel&&!st.trava?' <button type="button" class="ebt mini" data-sug="'+i+'">Aplicar</button>':''):'nenhum bombeiro está livre nesse horário sem criar outro problema. Deixe o posto vazio ou chame um extra.')+'</p></div></div>'}).join('');
-    lg+=L.map(l=>'<div class="li'+(l.conflito?' li-cf':'')+'"><span class="ico">'+(ICO[l.acao]||'•')+'</span><div><p>'+esc(l.detalhe)+'</p><small>'+hora(l.quando)+' · '+esc(String(l.quem||'').split('@')[0])+'</small></div></div>').join('');
+    lg+=L.map(l=>'<div class="li'+(l.conflito?' li-cf':'')+'"><span class="ico">'+(ICO[l.acao]||'•')+'</span><div><p>'+esc(neutro(l.detalhe))+'</p><small>'+hora(l.quando)+' · '+esc(String(l.quem||'').split('@')[0])+'</small></div></div>').join('');
     box.querySelector('.e-log').innerHTML=lg||'<p class="vazio">Nenhum registro.</p>';
     box.querySelector('.e-logc').textContent=L.length+' registro'+(L.length===1?'':'s')+(lista.length?' · '+lista.length+' alerta'+(lista.length>1?'s':''):'');
     box.querySelector('.e-rel').innerHTML=relatorio(x,P,F,st.A);
@@ -1085,7 +1085,9 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     sb.from('bg_logbook').insert(l).then(()=>{});
   }
   // "Escala atualizada em dd/mm/aaaa" (só a data). Muda quando a escala chega pelo WhatsApp ou é salva aqui.
-  function atuTxt(x){return x.atualizado_em?'Escala atualizada em '+new Date(x.atualizado_em).toLocaleDateString('pt-BR'):''}
+  function atuTxt(x){if(!x.atualizado_em)return '';const d=new Date(x.atualizado_em);return 'Escala atualizada em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+  // De onde a escala veio (WhatsApp, arquivo) não aparece em nada visível do site: tela, histórico ou PDF.
+  const neutro=t=>String(t||'').replace(/\s*\(arquivo:[^)]*\)/gi,'').replace(/\s*pelo WhatsApp/gi,' (importada)').replace(/\s*WhatsApp\s*\(agente\)/gi,'importada').replace(/WhatsApp/gi,'importação');window.snierNeutro=neutro;
   function marcaAtu(box){const x=box._st.x;x.atualizado_em=new Date().toISOString();const e=box.querySelector('.e-atu');if(e)e.textContent=atuTxt(x);
     sb.from('bg_escalas').update({atualizado_em:x.atualizado_em,atualizado_por:quem,atualizado_via:'site'}).eq('id',x.id).then(()=>{})}
   // Versões anteriores do mês: uma por linha; "Abrir" mostra a escala inteira daquela versão (só leitura).
@@ -1321,7 +1323,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     const fer=F.length?'<p class="fer"><b>Férias:</b> '+F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+(f.substituto_id?', cobre '+esc(nomeB(f.substituto_id)):'')+')').join(' · ')+'</p>':'';
     const aus=A.length?'<p class="fer"><b>Ausências:</b> '+A.map(a=>esc(nomeB(a.bombeiro_id))+' – '+esc(TIPO[a.tipo]||a.tipo)+' ('+dm(a.inicio)+(a.fim!==a.inicio?' a '+dm(a.fim):'')+(a.substituto_id?', cobre '+esc(nomeB(a.substituto_id)):'')+')').join(' · ')+'</p>':'';
     let corpo='<section class="pg">'+g+fer+aus+'<p class="lg"><i class="l1"></i>fim de semana <i class="l2"></i>feriado <i class="l3"></i>posto vazio</p></section>';
-    if(modo==='elr')corpo+='<section class="pg quebra"><h2>Logbook</h2>'+(L.length?'<table class="lb"><thead><tr><th>Quando</th><th>Quem</th><th>O que foi feito</th></tr></thead><tbody>'+L.map(l=>'<tr><td>'+hora(l.quando)+'</td><td>'+esc(String(l.quem||'').split('@')[0])+'</td><td>'+esc(l.detalhe)+'</td></tr>').join('')+'</tbody></table>':'<p>Nenhum registro.</p>')+'</section>';
+    if(modo==='elr')corpo+='<section class="pg quebra"><h2>Logbook</h2>'+(L.length?'<table class="lb"><thead><tr><th>Quando</th><th>Quem</th><th>O que foi feito</th></tr></thead><tbody>'+L.map(l=>'<tr><td>'+hora(l.quando)+'</td><td>'+esc(String(l.quem||'').split('@')[0])+'</td><td>'+esc((window.snierNeutro||String)(l.detalhe))+'</td></tr>').join('')+'</tbody></table>':'<p>Nenhum registro.</p>')+'</section>';
     if(modo!=='e')corpo+='<section class="pg quebra"><h2>Relatório por bombeiro <small>prévia do planejado</small></h2>'+relatorio(x,P,F,A)+'</section>';
     const css='@page{size:A4 landscape;margin:9mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:10.5px Inter,Arial,sans-serif;color:#1F273F}'+
       '.cab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.cab img{height:34px}.cab h1{margin:0;font:700 19px "Space Grotesk",Arial,sans-serif}.cab span{margin-left:auto;font-size:11px;color:#C9D3E3;text-align:right}'+
