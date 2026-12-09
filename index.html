@@ -36,8 +36,6 @@ button:hover,.btn:hover{border-color:var(--or)}
 #wires circle{opacity:0}
 #logoHit{position:fixed;border-radius:50%;cursor:grab;z-index:3;touch-action:none}
 #logoHit:active{cursor:grabbing}
-#logoHit::after{content:"Arraste para girar · clique para abrir a página atual";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .2s}
-#logoHit:hover::after,#logoHit:focus-visible::after{opacity:1}
 </style>
 <div id="bg" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
@@ -51,11 +49,11 @@ button:hover,.btn:hover{border-color:var(--or)}
 .brand small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mute);margin-top:4px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #skip{background:rgba(232,89,12,.28);border-color:rgba(242,122,51,.6)}
-@media(max-width:600px){.brand small{display:none}#replay{padding:0 14px}}
+@media(max-width:600px){.brand small{display:none}}
 </style>
 <header class="top">
-  <div class="brand">SNIER<small>Sistema Nacional Integrado de Emergência e Resgate</small></div>
-  <div class="ctl"><button id="replay" type="button">Repetir</button><a id="skip" class="btn" href="/inicio/">Pular ›</a></div>
+  <div class="brand">SNIER<small>Sistema Nacional Integrado<br>de Emergência e Resgate</small></div>
+  <div class="ctl"><a id="skip" class="btn" href="/inicio/" title="Vai para a página Início, sem a animação">Ir para o Início ›</a></div>
 </header>
 
 <style>
@@ -97,8 +95,8 @@ const MENUS=[
   ['Interrogatório pré-despacho','Perguntas para quem liga pedindo socorro',null],
   ['Instruções pós-despacho','Orientação até o recurso chegar',null],
   ['Gestão de Recursos Materiais','Veículos, equipamentos e inspeções','/recursos-materiais/'],
-  ['Gestão dos Times de Resgate','Certificados e cursos com validade',null],
-  ['Protocolo Nacional (PNER)','Protocolos no padrão ABNT',null],
+  ['Gestão dos Times de Resgate','Certificados e cursos com validade','/times-de-resgate/'],
+  ['Protocolo Nacional (PNER)','Protocolos no padrão ABNT','/protocolo-nacional/'],
   ['Avaliações','Provas que validam o profissional',null]
 ];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -119,7 +117,7 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTim
 let shown=-1,tShown=0;const skip=document.getElementById('skip');
 function setShown(n){
   for(let i=0;i<items.length;i++){const on=i<n;items[i].classList.toggle('on',on);paths[i].classList.toggle('on',on);dots[i].classList.toggle('on',on)}
-  tShown=performance.now();shown=n;skip.textContent=n>=items.length?'Página atual ›':'Pular ›';
+  tShown=performance.now();shown=n;
 }
 
 /* linha do tempo (segundos). Mais lenta: plasmar 3,2 s, desplasmar 2,8 s */
@@ -139,7 +137,6 @@ function state(t){
 }
 
 let t0=performance.now();
-document.getElementById('replay').addEventListener('click',()=>{t0=performance.now();setShown(0)});
 
 function noGL(){document.body.classList.add('nogl');setShown(6);document.getElementById('logoHit').style.cssText='left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px';}
 
