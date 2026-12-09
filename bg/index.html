@@ -1003,7 +1003,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou.
   async function grade(box,x,editavel,tipo){
     box.innerHTML='<p class="vazio">Carregando a escala…</p>';
-    const [pr,lr,fr,ar]=await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300),sb.from('bg_ferias').select('*').eq('escala_id',x.id),sb.from('bg_ausencias').select('*').eq('escala_id',x.id).order('inicio')]);
+    const [pr,lr,fr,ar]=x._postos?[{data:x._postos.map((p,i)=>Object.assign({},p,{id:'v'+i}))},{data:[]},{data:[]},{data:[]}]:await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300),sb.from('bg_ferias').select('*').eq('escala_id',x.id),sb.from('bg_ausencias').select('*').eq('escala_id',x.id).order('inicio')]);
     if(pr.error){box.innerHTML='<p class="emsg erro">'+esc(pr.error.message)+'</p>';return}
     const P=pr.data,L=lr.data||[],F=fr.error?[]:(fr.data||[]),K={},ID={};P.forEach(p=>{K[p.data+'|'+p.turno+'|'+p.posto]=p;ID[p.id]=p});
     const trava=editavel&&tipo==='proxima'&&!x.ferias_ok;
@@ -1025,9 +1025,11 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="sep"><span class="tm t-'+(pn?pn.equipe.toLowerCase():'')+'">'+eqNome(pn&&pn.equipe)+'</span></td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
     h+='</tbody></table>'+(trava?'<div class="trava-msg">🔒 Marque as férias do mês (ou "Sem férias neste mês") para liberar a escala.</div>':'')+'</div>';
     h+='<p class="nota"><span class="lg lg-fds"></span>fim de semana <span class="lg lg-fer"></span>feriado <span class="lg lg-vz"></span>vazio <span class="lg lg-cf"></span>conflito'+(editavel?' · Clique num nome para trocar; o site pergunta antes de salvar.':'')+'</p></div>';
+    if(!x._postos)h+='<section class="ecard e-vers" hidden><div class="ecard-h"><h4>Versões anteriores</h4><span class="eprev">a mais nova em cima</span></div><div class="e-vl"></div></section>';
     h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
     h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
     box.innerHTML=h;
+    if(!x._postos)versoes(box,x);
     const em=box.querySelector('.exp-m');box.querySelectorAll('[data-x]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.x==='abre'){em.hidden=!em.hidden;return}em.hidden=true;exporta(box,b.dataset.x)});
     document.addEventListener('click',ev=>{if(!ev.target.closest('.exp'))em.hidden=true});
     if(editavel){
@@ -1075,8 +1077,25 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   function atuTxt(x){return x.atualizado_em?'Escala atualizada em '+new Date(x.atualizado_em).toLocaleDateString('pt-BR'):''}
   function marcaAtu(box){const x=box._st.x;x.atualizado_em=new Date().toISOString();const e=box.querySelector('.e-atu');if(e)e.textContent=atuTxt(x);
     sb.from('bg_escalas').update({atualizado_em:x.atualizado_em,atualizado_por:quem,atualizado_via:'site'}).eq('id',x.id).then(()=>{})}
+  // Versões anteriores do mês: uma por linha; "Abrir" mostra a escala inteira daquela versão (só leitura).
+  async function versoes(box,x){
+    const s=box.querySelector('.e-vers');if(!s)return;
+    const {data,error}=await sb.from('bg_escala_versoes').select('id,valida_desde,valida_ate,n_preenchidos').eq('mes',x.mes).order('valida_ate',{ascending:false});
+    if(error||!data||!data.length)return;
+    const dt=q=>q?new Date(q).toLocaleDateString('pt-BR'):'—';
+    s.querySelector('.e-vl').innerHTML=data.map(v=>'<div class="vlin" data-v="'+v.id+'" style="display:flex;align-items:center;gap:14px;padding:9px 6px;border-bottom:1px solid #eee;cursor:pointer"><b style="min-width:92px">'+dt(v.valida_desde)+'</b><span style="flex:1;font-size:13px;color:#555">válida até '+dt(v.valida_ate)+' · '+plant(v.n_preenchidos||0)+'</span><button type="button" class="ebt sec mini">Abrir</button></div>').join('');
+    s.hidden=false;
+    s.onclick=async ev=>{const l=ev.target.closest('.vlin');if(!l)return;const v=data.find(z=>String(z.id)===l.dataset.v);if(!v)return;
+      $('eJanTit').textContent='Escala de '+nomeMes(x.mes)+' · versão de '+dt(v.valida_desde);$('eJan').hidden=false;$('eJanCorpo').innerHTML='<p class="vazio">Carregando…</p>';
+      const r=await sb.from('bg_escala_versoes').select('postos').eq('id',v.id).single();
+      if(r.error){$('eJanCorpo').innerHTML='<p class="emsg erro">'+esc(r.error.message)+'</p>';return}
+      grade($('eJanCorpo'),{id:x.id,mes:x.mes,atualizado_em:v.valida_desde,ferias_ok:true,_postos:r.data.postos||[]},false,'versao')};
+  }
+  // Antes da 1ª mudança do dia feita aqui, o banco guarda uma cópia da escala (vira uma versão anterior).
+  const GV={};
+  async function gv(box){const x=box&&box._st&&box._st.x;if(!x||x._postos)return;const d=new Date().toLocaleDateString('pt-BR');if(GV[x.id]===d)return;GV[x.id]=d;try{await sb.rpc('bg_escala_guarda_versao',{p_escala_id:x.id})}catch(e){}}
   async function grava(box,p,valor){
-    salvo(box,'Salvando…');const r=await sb.from('bg_escala_postos').update({bombeiro_id:valor}).eq('id',p.id);
+    salvo(box,'Salvando…');const r=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:valor}).eq('id',p.id);
     if(r.error){salvo(box,'Não salvou: '+r.error.message,true);return false}
     p.bombeiro_id=valor;salvo(box,'Salvo ✓');marcaAtu(box);return true;
   }
@@ -1108,7 +1127,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   async function tiraFerias(box){
     const st=box._st,ids=st.P.filter(p=>p.bombeiro_id&&deFerias(st.F,p.bombeiro_id,p.data));
     if(!ids.length)return 0;
-    const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).in('id',ids.map(p=>p.id));if(r.error)throw r.error;
+    const r=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:null}).in('id',ids.map(p=>p.id));if(r.error)throw r.error;
     const por={};ids.forEach(p=>{(por[p.bombeiro_id]=por[p.bombeiro_id]||[]).push(dm(p.data));p.bombeiro_id=null;const s=box.querySelector('select[data-id="'+p.id+'"]');if(s)s.value=''});
     for(const id in por)await sb.from('bg_logbook').insert({escala_id:st.x.id,quem,acao:'ferias',detalhe:'Retirado '+nomeB(+id)+' por férias ('+por[id].length+' plantão'+(por[id].length>1?'ões':'')+': '+por[id].join(', ')+')',conflito:false});
     return ids.length;
@@ -1120,9 +1139,9 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     try{
       if(o==='copia'){const lin=await copia(ant,x.mes),M={};lin.forEach(l=>{if(l.bombeiro_id&&deFerias(FA(st),l.bombeiro_id,l.data))l.bombeiro_id=null;M[l.data+'|'+l.turno+'|'+l.posto]=l});
         const up=st.P.map(p=>{const l=M[p.data+'|'+p.turno+'|'+p.posto];return {id:p.id,escala_id:x.id,data:p.data,equipe:l?l.equipe:p.equipe,turno:p.turno,posto:p.posto,bombeiro_id:l?l.bombeiro_id:null,obs:p.obs}});
-        const r=await sb.from('bg_escala_postos').upsert(up);if(r.error)throw r.error;
+        const r=await (await gv(box),sb).from('bg_escala_postos').upsert(up);if(r.error)throw r.error;
         await sb.from('bg_escalas').update({origem:'baseada em '+ant.mes}).eq('id',x.id);x.origem='baseada em '+ant.mes;}
-      else{const r=await sb.from('bg_escala_postos').update({bombeiro_id:null}).eq('escala_id',x.id);if(r.error)throw r.error;
+      else{const r=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:null}).eq('escala_id',x.id);if(r.error)throw r.error;
         await sb.from('bg_escalas').update({origem:'do zero'}).eq('id',x.id);x.origem='do zero';}
       UNDO[x.id]=[];REDO[x.id]=[];
       x.atualizado_em=new Date().toISOString();await sb.from('bg_escalas').update({atualizado_em:x.atualizado_em,atualizado_por:quem,atualizado_via:'site'}).eq('id',x.id);
@@ -1203,7 +1222,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
         await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Férias de '+nomeMes(x.mes)+': '+novas.map(f=>nomeB(f.bombeiro_id)+' ('+dm(f.inicio)+' a '+dm(f.fim)+')').join(', '),conflito:false});
         await tiraFerias(box);
         for(const c of cob){const sub=c.f.substituto_id,ids=c.slots.filter(p=>p.bombeiro_id!==sub).map(p=>p.id);if(!ids.length)continue;
-          const u=await sb.from('bg_escala_postos').update({bombeiro_id:sub}).in('id',ids);if(u.error)throw u.error;c.slots.forEach(p=>p.bombeiro_id=sub);
+          const u=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:sub}).in('id',ids);if(u.error)throw u.error;c.slots.forEach(p=>p.bombeiro_id=sub);
           await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ferias',detalhe:'Cobertura de férias: '+nomeB(sub)+' cobre '+nomeB(c.f.bombeiro_id)+' em '+plant(c.slots.length)+' ('+c.slots.map(p=>dm(p.data)).join(', ')+')',conflito:false})}
         grade(box,x,true,st.tipo);
       }catch(err){m.textContent='Não salvou: '+(err.message||err);m.style.color='#C62828'}
@@ -1258,7 +1277,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       try{
         let r=await sb.from('bg_ausencias').insert({escala_id:x.id,bombeiro_id:bid,tipo,inicio:a,fim:b,substituto_id:sl.length?sub:null,obs:obs||null,postos:sl.map(p=>p.id),criado_por:quem}).select();
         if(r.error)throw r.error;st.A.push(r.data[0]);
-        if(sl.length){r=await sb.from('bg_escala_postos').update({bombeiro_id:sl.length?sub:null}).in('id',sl.map(p=>p.id));if(r.error)throw r.error;sl.forEach(p=>p.bombeiro_id=sub)}
+        if(sl.length){r=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:sl.length?sub:null}).in('id',sl.map(p=>p.id));if(r.error)throw r.error;sl.forEach(p=>p.bombeiro_id=sub)}
         const det=TIPO[tipo]+': '+nomeB(bid)+' de '+dm(a)+(b!==a?' a '+dm(b):'')+(sl.length?' ('+plant(sl.length)+': '+plantoesTxt(sl)+'). '+(sub?nomeB(sub)+' cobre.':'Posto'+(sl.length>1?'s ficam vazios':' fica vazio')+'.'):' (sem plantão nesses dias).')+(obs?' Obs.: '+obs:'');
         await sb.from('bg_logbook').insert({escala_id:x.id,quem,acao:'ausencia',detalhe:det,conflito:false});
         grade(box,x,true,st.tipo);
@@ -1271,7 +1290,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     if(!confirm('Remover a ausência de '+nomeB(a.bombeiro_id)+' ('+(TIPO[a.tipo]||a.tipo)+')? Ele(a) volta para os plantões desses dias que ainda estão '+(a.substituto_id?'com '+nomeB(a.substituto_id):'vazios')+'.'))return;
     try{
       const ids=(a.postos||[]).map(Number),volta=st.P.filter(p=>ids.includes(p.id)&&(p.bombeiro_id||null)===(a.substituto_id||null));
-      if(volta.length){const r=await sb.from('bg_escala_postos').update({bombeiro_id:a.bombeiro_id}).in('id',volta.map(p=>p.id));if(r.error)throw r.error}
+      if(volta.length){const r=await (await gv(box),sb).from('bg_escala_postos').update({bombeiro_id:a.bombeiro_id}).in('id',volta.map(p=>p.id));if(r.error)throw r.error}
       const r=await sb.from('bg_ausencias').delete().eq('id',id);if(r.error)throw r.error;
       await sb.from('bg_logbook').insert({escala_id:st.x.id,quem,acao:'ausencia',detalhe:'Ausência removida: '+(TIPO[a.tipo]||a.tipo)+' de '+nomeB(a.bombeiro_id)+' ('+dm(a.inicio)+(a.fim!==a.inicio?' a '+dm(a.fim):'')+').'+(volta.length?' Voltou para '+plant(volta.length)+'.':''),conflito:false});
       grade(box,st.x,true,st.tipo);
