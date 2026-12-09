@@ -196,6 +196,11 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .hh{display:flex;align-items:center;gap:4px;margin-top:3px}.hh input{margin-top:0}.hh i{font-style:normal;color:#4B5B6E}
 .agq{display:block;margin-top:6px;color:#6B7A8C;font-size:12px}
 @media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
+.agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
+.agl.agform>label:nth-child(5){grid-column:1/3}.agl.agform>label:nth-child(6){grid-column:3/5}
+.agl.agform output{line-height:1.35;text-transform:none;letter-spacing:0;font-size:14px}
+@media(max-width:860px){.agl.agform{grid-template-columns:1fr 1fr}.agl.agform>label:nth-child(4),.agl.agform>label:nth-child(5),.agl.agform>label:nth-child(6){grid-column:1/-1}}
+
 .agb{margin-bottom:16px}.agb h4{margin:0 0 6px;font:700 14.5px Inter,sans-serif;color:#1F273F}.agb.agora{background:#FFFBE0;border:1px solid #F3E38A;border-radius:10px;padding:10px}
 .tp{display:inline-block;border-radius:99px;padding:1px 8px;font:700 11.5px Inter,sans-serif}.tp.tt{background:#E3EDFB;color:#1F3F78}.tp.ta{background:#E3F5EA;color:#14532D}
 .lst1{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important}
@@ -529,7 +534,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),tu0=turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes())),ATUAL=tu0.d+'|'+tu0.t;
     const ks=Object.keys(G).sort().filter(k=>k===ATUAL||k.startsWith('~')||k>=tu0.d);
     const form=x=>{const T=x.tipo==='treinamento';return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:12px"><b>'+(x.id?'Editar':'Novo')+' '+(T?'treinamento agendado':'atividade agendada')+'</b>'+
-      '<div class="agl" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início<input type="time" id="agHi" value="'+esc(x.hi||'')+'"></label><label>Hora fim<input type="time" id="agHf" value="'+esc(x.hf||'')+'"></label><label>Turno <small>(automático)</small><output id="agTu" style="display:block;min-height:36px;padding:7px 4px;font-weight:700;color:#1F3F78">'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</output></label>'+
+      '<div class="agl agform" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início<input type="time" id="agHi" value="'+esc(x.hi||'')+'"></label><label>Hora fim<input type="time" id="agHf" value="'+esc(x.hf||'')+'"></label><label>Turno <small>(automático)</small><output id="agTu" style="display:block;min-height:36px;padding:7px 4px;font-weight:700;color:#1F3F78">'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</output></label>'+
       '<label>Local<input id="agL" value="'+esc(x.l||'')+'" placeholder="Ex.: Sala da brigada"></label><label>'+(T?'Matéria':'Atividade')+'<input id="agM"'+(T?'':' list="dlCatAg"')+' value="'+esc(x.m||'')+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"></label></div>'+
       (T?'':'<datalist id="dlCatAg">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="agSalva">💾 Salvar</button><button type="button" class="btn sec" id="agCanc">Cancelar</button><small id="agMsg" class="nota" style="margin:0"></small></div></div>'};
