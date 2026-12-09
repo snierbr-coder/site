@@ -4,7 +4,7 @@
 <script>if(location.protocol==='http:'&&/snier\.com\.br$/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SNIER · Times de Resgate · Brasil Gestão (prévia)</title>
+<title>SNIER · Times de Resgate · Brasil Gestão</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -279,13 +279,14 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     p.fim=p.st==='ab'?'às '+hhmm(r.trava):(r.finalizado_em?'em '+dhs(r.finalizado_em)+' (assinado)':'em '+dhs(r.trava));
     p.lib=lib?dhs(r.liberado_de)+' até '+dhs(r.liberado_ate):'';
     p.passou=p.assP?p.assP.nome.split(' ')[0]:'';
-    p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
+    p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>String(x).trim()!==''):p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
   function pessoasIds(p){const n=[];p.nomes.forEach(x=>n.push(x));p.trocas.forEach(x=>{n.push(x.t);n.push(x.x)});p.extras.forEach(x=>n.push(x.n));p.folgas.forEach(x=>n.push(x.x));
     return [...new Set(n.filter(x=>ROT[x]).map(x=>+ROT[x].id))].sort((a,b)=>a-b)}
   let SALVANDO=Promise.resolve();
   const marca=(t,erro)=>{const m=document.getElementById('salvoMsg');if(m){m.textContent=t;m.style.color=erro?'#B91C1C':'#1E8E4E'}};
   const salva=(p,k,v)=>{SALVANDO=SALVANDO.then(async()=>{marca('Salvando…');const r=await sb.rpc('bg_livro_salva',{p_id:p.id,p_item:k,p_valor:v});if(r.error)throw r.error;marca('Salvo ✓')}).catch(e=>{marca('Não salvou: '+(e.message||e),1);setTimeout(()=>recarrega(),1500)})};
-  function sync(p){if(!p||!p.edita)return;KEYS.forEach(k=>{const v=JSON.stringify(p[k]);if(v===p._s[k])return;p._s[k]=v;salva(p,k,JSON.parse(v))});
+  const LIMPA=['obs','recados','inter'];
+  function sync(p){if(!p||!p.edita)return;KEYS.forEach(k=>{const v=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>String(x).trim()!==''):p[k]);if(v===p._s[k])return;p._s[k]=v;salva(p,k,JSON.parse(v))});
     const ids=pessoasIds(p),vi=JSON.stringify(ids);if(ids.length&&vi!==p._s.pessoas_ids){p._s.pessoas_ids=vi;salva(p,'pessoas_ids',ids)}}
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
