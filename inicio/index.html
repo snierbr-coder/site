@@ -196,7 +196,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
     const cs=getComputedStyle(heroi),hr=heroi.getBoundingClientRect(),
       L=hr.left+parseFloat(cs.paddingLeft),W=hr.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const vr=vis.getBoundingClientRect(),cr=cena.getBoundingClientRect();
-    dx=(L+W*0.2)-(vr.left+vr.width/2);dy=(cr.top+cr.height/2)-(vr.top+vr.height/2);
+    dx=(L+W*0.2)-(vr.left+vr.width/2);dy=(cr.top+Math.max(vr.height/2+16,cr.height/2-120))-(vr.top+vr.height/2);
     blocos.style.left=(L+W*0.42-cr.left)+"px";blocos.style.width=(W*0.58)+"px";
     anima();
   }
@@ -206,7 +206,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
     const p=cl(-palco.getBoundingClientRect().top/(tot||1));
     const t=ease(cl(p/0.22)),a=ease(cl(p/0.4));
     txt.style.opacity=1-t;txt.style.transform="translateX("+(-60*t)+"px)";
-    vis.style.transform="translate("+(dx*a)+"px,"+(dy*a)+"px) scale("+(1+0.08*a)+")";
+    vis.style.transform="translate("+(dx*a)+"px,"+(dy*a)+"px)";
     const h=ease(cl((p-0.3)/0.12));
     [tit,lead].forEach(e=>{e.style.opacity=h;e.style.transform="translateY("+(40*(1-h))+"px)"});
     cards.forEach((c,i)=>{const k=ease(cl((p-0.38-i*0.08)/0.14));c.style.opacity=k;c.style.transform="translateY("+(70*(1-k))+"px)";c.style.pointerEvents=k>.6?"auto":"none"});
