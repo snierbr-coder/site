@@ -259,7 +259,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       <div class="lista" id="lista"></div>
       <div class="folha" id="folha"></div>
     </div>
-    <p class="nota">O livro abre 1 hora antes do turno (diurno às 6h, noturno às 18h). Só quem é do plantão edita; cada mudança grava na hora. Trava quando os dois assinam ou 1 hora depois do fim do turno. Para editar um livro fechado, peça ao administrador.</p>
+    <p class="nota">O livro abre 1 hora antes do turno (diurno às 6h, noturno às 18h). Qualquer bombeiro da BG edita o livro aberto, e tudo fica registrado no logbook (quem, quando e o quê); cada mudança grava na hora. Trava quando os dois assinam ou 1 hora depois do fim do turno. Para editar um livro fechado, peça ao administrador.</p>
   </section>
 
 </main>
@@ -393,7 +393,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const p=PL[SEL];if(!p){$('#folha').innerHTML='<p class="nota">Nenhum livro ainda. Use o botão <b>📖 Abrir o livro</b> ao lado (aparece 1 hora antes do turno).</p>';return}
     sync(p);const adm=NIVEL==='adm',edita=p.edita,dis=edita?'':' disabled';
     let av='';
-    if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Só quem é deste plantão edita; você pode ler.')+'</span></div>';
+    if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Você pode ler este livro.')+'</span></div>';
     if(p.st==='fe')av='<div class="aviso fe"><span><b>Status:</b> 🔒 Plantão encerrado ('+p.fim+'). '+(adm?'Você é do administrativo: pode editar ou liberar para o time.':'Só o administrativo pode liberar a edição.')+'</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bLib">🔓 Liberar edição</button>':'')+'</div>';
     if(p.st==='li')av='<div class="aviso li"><span><b>Status:</b> 🔓 Liberado pelo administrativo para edição: <b>'+p.lib+'</b>. Depois disso trava de novo sozinho.</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bTrava">🔒 Travar agora</button>':'')+'</div>';
     const lib=adm?'<div class="libera" id="pLib"><label>Liberar de<input type="datetime-local" value="'+dtl(0)+'"></label><label>até<input type="datetime-local" value="'+dtl(2)+'"></label><button type="button" class="btn" id="bOk">Liberar</button><button type="button" class="btn sec" id="bCan">Cancelar</button></div>':'';
