@@ -269,6 +269,7 @@ async function ler(session){
   if(error||!t){doc.innerHTML='<p class="pn-vazio">Não foi possível abrir o protocolo agora.</p>';return}
   doc.innerHTML='';const raiz=doc.attachShadow?(doc.shadowRoot||doc.attachShadow({mode:'closed'})):doc;
   raiz.innerHTML='<style>'+CAPA_CSS+'</style>'+capa(alvo,c)+t.html;
+  raiz.addEventListener('click',ev=>{const l=ev.target.closest('a[href^="#"]');if(l){ev.preventDefault();try{raiz.querySelector(l.getAttribute('href'))?.scrollIntoView({behavior:'smooth'})}catch(_){}}});
   for(const u of urls)URL.revokeObjectURL(u);urls=[];
   for(const im of raiz.querySelectorAll('img[data-fig]')){
     im.draggable=false;
