@@ -129,6 +129,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
       <h2>Acesso ao PNER</h2>
       <p style="margin:0;color:#5B6F84;font-size:15px">Entre ou crie a sua conta para ler <span id="pn-alvo"></span>.</p>
       <div class="pn-abas" role="tablist"><button id="ab-ent" role="tab" aria-selected="true">Entrar</button><button id="ab-cri" role="tab" aria-selected="false">Criar conta</button></div>
+      <div id="pn-ok" hidden style="background:#EAF6EE;border:2px solid #1F9D55;border-radius:12px;padding:16px;margin:6px 0 4px"><b style="font-size:18px;color:#1F7A44">✓ Conta criada!</b><p style="margin:8px 0 0">Enviamos um e-mail para <b id="pn-ok-mail"></b> com o link de confirmação.</p><p style="margin:8px 0 0">1. Abra o e-mail do SNIER (veja também o spam).<br>2. Clique no link para confirmar.<br>3. Depois, digite aqui embaixo a senha que você criou e clique em Entrar.</p></div>
       <form id="f-ent">
         <label for="e-mail">E-mail</label><input id="e-mail" type="email" autocomplete="email" required>
         <label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required>
@@ -152,7 +153,6 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
         <button class="pn-btn" type="submit">Criar conta</button>
         <p class="pn-priv">Seus dados (nome, e-mail e telefone) ficam só com o SNIER, para o acesso aos protocolos e avisos de cursos e novidades, conforme a LGPD. Você pode pedir a exclusão pelo e-mail snier.br@gmail.com.</p>
       </form>
-      <div id="pn-ok" hidden style="background:#EAF6EE;border:2px solid #1F9D55;border-radius:12px;padding:16px;margin-top:14px"><b style="font-size:18px;color:#1F7A44">✓ Conta criada!</b><p style="margin:8px 0 0">Enviamos um e-mail para <b id="pn-ok-mail"></b> com o link de confirmação.</p><p style="margin:8px 0 0">1. Abra o e-mail do SNIER (veja também o spam).<br>2. Clique no link para confirmar.<br>3. Volte aqui e entre com o seu e-mail e a senha que você criou.</p></div>
       <p id="pn-m" class="pn-msg" role="status"></p>
       <button class="pn-btn pn-sec" type="button" id="pn-volta">← Voltar à lista</button>
     </div>
@@ -278,7 +278,7 @@ async function ler(session){
   }
 }
 
-function aba(q){$('pn-ok').hidden=true;document.querySelector('.pn-abas').hidden=false;$('ab-ent').setAttribute('aria-selected',q==='ent');$('ab-cri').setAttribute('aria-selected',q==='cri');$('f-ent').hidden=q!=='ent';$('f-cri').hidden=q!=='cri';msg('')}
+function aba(q){$('pn-ok').hidden=true;$('ab-ent').setAttribute('aria-selected',q==='ent');$('ab-cri').setAttribute('aria-selected',q==='cri');$('f-ent').hidden=q!=='ent';$('f-cri').hidden=q!=='cri';msg('')}
 function msg(t,tipo){const m=$('pn-m');m.textContent=t;m.className='pn-msg '+(tipo||'');if(t)m.scrollIntoView({block:'nearest'})}
 $('ab-ent').onclick=()=>aba('ent');$('ab-cri').onclick=()=>aba('cri');
 $('pn-volta').onclick=$('pn-volta2').onclick=()=>{history.replaceState(null,'',location.pathname);mostra('pn-lista')};
@@ -312,8 +312,8 @@ $('f-cri').onsubmit=async e=>{e.preventDefault();
   if(error){const sg=(error.message.match(/after (\d+) second/)||[])[1];
     msg(sg?'Aguarde '+sg+' segundos para tentar de novo. Se você já clicou em Criar conta, confira o seu e-mail (e a caixa de spam): o link de confirmação pode já ter sido enviado.':/registered|exists/i.test(error.message)?'Este e-mail já tem conta. Use a aba Entrar.':/rate limit/i.test(error.message)?'Muitos cadastros agora. Tente de novo em alguns minutos.':'Não foi possível criar a conta. Confira os dados e tente de novo.','erro');return}
   if(data.session){ler(data.session);return}
-  $('f-cri').hidden=true;$('f-ent').hidden=true;document.querySelector('.pn-abas').hidden=true;
-  msg('');$('pn-ok').hidden=false;$('pn-ok-mail').textContent=email;$('pn-ok').scrollIntoView({block:'center'})};
+  aba('ent');$('e-mail').value=email;$('e-senha').value='';
+  $('pn-ok').hidden=false;$('pn-ok-mail').textContent=email;$('pn-ok').scrollIntoView({block:'center'})};
 
 // travas
 document.addEventListener('copy',e=>{if($('pn-ler').hidden)return;e.preventDefault();aviso('O conteúdo do PNER não pode ser copiado.')});
