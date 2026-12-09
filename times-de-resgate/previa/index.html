@@ -471,9 +471,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 
   function aba(t){['cert','livro','agenda'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
-  // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_agenda), não mais no livro.
+  // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;
-  async function carregaAgenda(){const r=await sb.from('bg_agenda').select('*').order('d').order('hi');AG=r.error?[]:(r.data||[]);agenda()}
+  async function carregaAgenda(){const r=await sb.from('bg_turno_agenda').select('*').order('d').order('hi');AG=r.error?[]:(r.data||[]);agenda()}
   function agenda(){
     if(AG===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
     const TIPO={treinamento:'Treinamento',atividade:'Atividade'};
@@ -492,11 +492,11 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     document.querySelectorAll('[data-agnovo]').forEach(b=>b.onclick=()=>{AGED={tipo:b.dataset.agnovo};agenda()});
     document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{AGED=Object.assign({},AG.find(x=>String(x.id)===b.dataset.age));agenda();scrollTo({top:0,behavior:'smooth'})});
     document.querySelectorAll('[data-agx]').forEach(b=>b.onclick=async()=>{const x=AG.find(y=>String(y.id)===b.dataset.agx);if(!confirm('Apagar '+TIPO[x.tipo].toLowerCase()+' "'+(x.m||'')+'" de '+dBR(x.d)+'?'))return;
-      const r=await sb.from('bg_agenda').delete().eq('id',x.id);if(r.error)return alert(r.error.message);carregaAgenda()});
+      const r=await sb.from('bg_turno_agenda').delete().eq('id',x.id);if(r.error)return alert(r.error.message);carregaAgenda()});
     if($('#agCanc'))$('#agCanc').onclick=()=>{AGED=null;agenda()};
     if($('#agSalva'))$('#agSalva').onclick=async()=>{const o={tipo:AGED.tipo,d:$('#agD').value||null,hi:$('#agHi').value,hf:$('#agHf').value,l:$('#agL').value.trim(),m:$('#agM').value.trim()};
       if(!o.d||!o.hi||!o.m){$('#agMsg').textContent='Preencha data, hora de início e '+(o.tipo==='treinamento'?'matéria':'atividade')+'.';return}
-      const r=AGED.id?await sb.from('bg_agenda').update(o).eq('id',AGED.id):await sb.from('bg_agenda').insert(Object.assign(o,{por:EU().n,mat:EU().m}));
+      const r=AGED.id?await sb.from('bg_turno_agenda').update(o).eq('id',AGED.id):await sb.from('bg_turno_agenda').insert(Object.assign(o,{por:EU().n,mat:EU().m}));
       if(r.error){$('#agMsg').textContent='Não salvou: '+r.error.message;return}AGED=null;aviso('✔ Salvo na agenda');carregaAgenda()};
   }
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
