@@ -305,9 +305,11 @@ $('f-cri').onsubmit=async e=>{e.preventDefault();
     if(dom!==site&&!dom.endsWith('.'+site)){msg('O e-mail precisa ter o mesmo domínio do site ('+site+').','erro');return}
     Object.assign(meta,{empresa:$('c-emp').value.trim(),site,cnpj:$('c-cnpj').value.trim()});
   }
-  msg('Criando a conta…');
+  const btn=$('f-cri').querySelector('button[type=submit]');btn.disabled=true;msg('Criando a conta…');
   const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:meta,emailRedirectTo:'https://snier.com.br/protocolo-nacional/'+(alvo?'#'+alvo.codigo:'')}});
-  if(error){msg(/registered|exists/i.test(error.message)?'Este e-mail já tem conta. Use a aba Entrar.':'Não foi possível criar a conta: '+error.message,'erro');return}
+  btn.disabled=false;
+  if(error){const sg=(error.message.match(/after (\d+) second/)||[])[1];
+    msg(sg?'Aguarde '+sg+' segundos para tentar de novo. Se você já clicou em Criar conta, confira o seu e-mail (e a caixa de spam): o link de confirmação pode já ter sido enviado.':/registered|exists/i.test(error.message)?'Este e-mail já tem conta. Use a aba Entrar.':/rate limit/i.test(error.message)?'Muitos cadastros agora. Tente de novo em alguns minutos.':'Não foi possível criar a conta. Confira os dados e tente de novo.','erro');return}
   if(data.session){ler(data.session);return}
   msg('Conta criada! Enviamos um link para '+email+'. Clique nele para confirmar e voltar aqui.','ok')};
 
