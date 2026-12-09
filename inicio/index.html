@@ -46,6 +46,20 @@
   .bloco p{margin:0;color:#4B5B6E;font-size:15px}
   .sit{align-self:flex-start;font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:#EDF1F5;color:#4B5B6E}
   .bloco.op .sit{background:#E3F4EA;color:#1E8E4E}
+
+/* efeito de rolagem (só em tela grande) */
+body.efeito #palco{height:300vh;position:relative}
+body.efeito .cena{position:sticky;top:var(--cabH,100px);height:calc(100vh - var(--cabH,100px));overflow:hidden;background:#0F2A44}
+body.efeito .cena .heroi{height:100%;align-items:center;padding-top:0;padding-bottom:0}
+body.efeito .heroi .txt,body.efeito .heroi .vis,body.efeito .bloco,body.efeito .blocos h2,body.efeito .blocos .lead{will-change:transform,opacity}
+body.efeito .cena .blocos{position:absolute;top:0;bottom:0;background:transparent;padding:0;display:flex;align-items:center;pointer-events:none}
+body.efeito .cena .blocos .in{width:100%}
+body.efeito .cena .blocos h2{color:#fff;font-size:clamp(24px,2.4vw,32px)}
+body.efeito .cena .blocos .lead{color:#C9D6E3;font-size:14px;margin-bottom:16px}
+body.efeito .cena .grade{grid-template-columns:repeat(3,1fr);gap:12px}
+body.efeito .cena .bloco{padding:14px;gap:6px;pointer-events:auto}
+body.efeito .cena .bloco h3{font-size:16px}
+body.efeito .cena .bloco p{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   footer{text-align:center;padding:22px;color:#8FA4BA;font-size:13px}
   @media(prefers-reduced-motion:reduce){.fatia,.mapa{transition:none}.fatia.ativa{transform:none}}
 
@@ -101,6 +115,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
   <nav class="faixa-menu" aria-label="Páginas do SNIER"><ul><li><a href="/inicio/" class="atual" aria-current="page"><svg class="num" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="padding:3px;box-sizing:border-box"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Início</a></li><li><span class="off" aria-disabled="true" title="Em breve">Interrogatório pré-despacho</span></li><li><span class="off" aria-disabled="true" title="Em breve">Instruções pós-despacho</span></li><li><a href="/recursos-materiais/">Gestão de Recursos Materiais</a></li><li><a href="/times-de-resgate/">Gestão dos Times de Resgate</a></li><li><a href="/protocolo-nacional/">Protocolo Nacional (PNER)</a></li><li><span class="off" aria-disabled="true" title="Em breve">Avaliações</span></li></ul></nav>
 </header>
 <main>
+<div id="palco"><div class="cena">
   <section class="heroi">
     <div class="txt">
       <h1>Sistema Nacional Integrado de Emergência e Resgate</h1>
@@ -121,12 +136,13 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
         <div class="bloco"><span class="n">1</span><h3>Interrogatório pré-despacho</h3><p>As perguntas certas para quem liga pedindo socorro, para classificar a ocorrência e despachar o recurso adequado.</p><span class="sit">Em desenvolvimento</span></div>
         <div class="bloco"><span class="n">2</span><h3>Instruções pós-despacho</h3><p>O que o despachante orienta a quem está no local enquanto o socorro está a caminho.</p><span class="sit">Em desenvolvimento</span></div>
         <a class="bloco op" href="/recursos-materiais/"><span class="n">3</span><h3>Gestão de Recursos Materiais</h3><p>Inspeção de veículos, equipamentos e materiais de emergência, com registro de quem inspecionou, quando, quanto tempo levou e o estado de cada item.</p><span class="sit">Em operação</span></a>
-        <div class="bloco"><span class="n">4</span><h3>Gestão dos Times de Resgate</h3><p>Cursos e certificados dos profissionais de emergência e resgate, com aviso antes do vencimento.</p><span class="sit">Em desenvolvimento</span></div>
-        <div class="bloco"><span class="n">5</span><h3>Protocolo Nacional (PNER)</h3><p>Protocolo Nacional de Emergência e Resgate: protocolos padronizados, na estrutura das normas técnicas, baseados nas referências e nos manuais dos fabricantes.</p><span class="sit">Em desenvolvimento</span></div>
+        <a class="bloco op" href="/times-de-resgate/"><span class="n">4</span><h3>Gestão dos Times de Resgate</h3><p>Cursos e certificados dos profissionais de emergência e resgate, com aviso antes do vencimento.</p><span class="sit">Em operação</span></a>
+        <a class="bloco op" href="/protocolo-nacional/"><span class="n">5</span><h3>Protocolo Nacional (PNER)</h3><p>Protocolo Nacional de Emergência e Resgate: protocolos padronizados, na estrutura das normas técnicas, baseados nas referências e nos manuais dos fabricantes.</p><span class="sit">Em operação</span></a>
         <div class="bloco"><span class="n">6</span><h3>Avaliações (skills)</h3><p>Provas práticas e teóricas que validam o conhecimento dos profissionais da área.</p><span class="sit">Em desenvolvimento</span></div>
       </div>
     </div>
   </section>
+</div></div>
 </main>
 <template id="t-padrao"><span>Passe o mouse sobre a logo: cada fatia é um bloco do sistema, e o mapa mostra o Brasil.</span></template>
   <template id="t-brasil">
@@ -161,6 +177,43 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
   padrao();
 }
 </script>
+<script>
+{
+  const pode=()=>innerWidth>=1000&&innerHeight>=620&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const palco=document.getElementById("palco"),cena=palco.querySelector(".cena"),heroi=cena.querySelector(".heroi"),
+    txt=heroi.querySelector(".txt"),vis=heroi.querySelector(".vis"),blocos=cena.querySelector(".blocos"),
+    tit=blocos.querySelector("h2"),lead=blocos.querySelector(".lead"),cards=[...blocos.querySelectorAll(".bloco")];
+  const cl=v=>Math.max(0,Math.min(1,v)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  let dx=0,dy=0,ativo=false;
+  const limpa=()=>{[txt,vis,tit,lead,...cards].forEach(e=>{e.style.transform="";e.style.opacity=""});blocos.style.left=blocos.style.width="";};
+  function mede(){
+    ativo=pode();document.body.classList.toggle("efeito",ativo);limpa();
+    if(!ativo)return;
+    document.documentElement.style.setProperty("--cabH",document.querySelector(".cab").offsetHeight+"px");
+    const cs=getComputedStyle(heroi),hr=heroi.getBoundingClientRect(),
+      L=hr.left+parseFloat(cs.paddingLeft),W=hr.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const vr=vis.getBoundingClientRect(),cr=cena.getBoundingClientRect();
+    dx=(L+W*0.2)-(vr.left+vr.width/2);dy=(cr.top+cr.height/2)-(vr.top+vr.height/2);
+    blocos.style.left=(L+W*0.42-cr.left)+"px";blocos.style.width=(W*0.58)+"px";
+    anima();
+  }
+  function anima(){
+    if(!ativo)return;
+    const tot=palco.offsetHeight-cena.offsetHeight;
+    const p=cl(-palco.getBoundingClientRect().top/(tot||1));
+    const t=ease(cl(p/0.22)),a=ease(cl(p/0.4));
+    txt.style.opacity=1-t;txt.style.transform="translateX("+(-60*t)+"px)";
+    vis.style.transform="translate("+(dx*a)+"px,"+(dy*a)+"px) scale("+(1+0.08*a)+")";
+    const h=ease(cl((p-0.3)/0.12));
+    [tit,lead].forEach(e=>{e.style.opacity=h;e.style.transform="translateY("+(40*(1-h))+"px)"});
+    cards.forEach((c,i)=>{const k=ease(cl((p-0.38-i*0.08)/0.14));c.style.opacity=k;c.style.transform="translateY("+(70*(1-k))+"px)";c.style.pointerEvents=k>.6?"auto":"none"});
+  }
+  addEventListener("scroll",()=>requestAnimationFrame(anima),{passive:true});
+  addEventListener("resize",mede);
+  if(document.fonts)document.fonts.ready.then(mede);
+  mede();
+}
+</script>
 <footer class="rod">
   <div class="rod-in">
     <div>
@@ -175,7 +228,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
         <li class="off">Interrogatório pré-despacho</li>
         <li class="off">Instruções pós-despacho</li>
         <li><a href="/recursos-materiais/">Gestão de Recursos Materiais</a></li>
-        <li class="off">Gestão dos Times de Resgate</li>
+        <li><a href="/times-de-resgate/">Gestão dos Times de Resgate</a></li>
         <li><a href="/protocolo-nacional/">Protocolo Nacional (PNER)</a></li>
         <li class="off">Avaliações</li>
       </ul>
