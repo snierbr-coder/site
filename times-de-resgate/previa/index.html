@@ -282,9 +282,14 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>typeof x!=='string'||x.trim()!==''):p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
   function pessoasIds(p){const n=[];p.nomes.forEach(x=>n.push(x));p.trocas.forEach(x=>{n.push(x.t);n.push(x.x)});p.extras.forEach(x=>n.push(x.n));p.folgas.forEach(x=>n.push(x.x));
     return [...new Set(n.filter(x=>ROT[x]).map(x=>+ROT[x].id))].sort((a,b)=>a-b)}
-  let SALVANDO=Promise.resolve();
+  let SALVANDO=Promise.resolve(),EMVOO=0;
+  // Há algo digitado e ainda não salvo? (texto aberto no livro, recado ou agenda em edição, ou gravação em andamento)
+  function pendente(){const q=x=>document.querySelector(x),v=x=>{const e=q(x);return e&&String(e.value||'').trim()!==''};
+    return v('#folha textarea[data-rc]')||v('#recT')||(!!q('#agSalva')&&(v('#agM')||v('#agL')||v('#agHi')))||EMVOO>0}
+  function salvaTudo(){const t=document.querySelector('#folha textarea[data-rc]');if(t){const b=document.querySelector('#folha [data-rok]');if(b)b.click()}
+    const r=document.getElementById('recOk');if(r)r.click();const a=document.getElementById('agSalva');if(a)a.click();sync(PL[SEL])}
   const marca=(t,erro)=>{const m=document.getElementById('salvoMsg');if(m){m.textContent=t;m.style.color=erro?'#B91C1C':'#1E8E4E'}if(erro&&typeof aviso==='function')aviso('⚠ '+t)};
-  const salva=(p,k,v)=>{SALVANDO=SALVANDO.then(async()=>{marca('Salvando…');const r=await sb.rpc('bg_livro_salva',{p_id:p.id,p_item:k,p_valor:v});if(r.error)throw r.error;marca('Salvo ✓')}).catch(e=>{marca('Não salvou: '+(e.message||e),1);setTimeout(()=>recarrega(),1500)})};
+  const salva=(p,k,v)=>{EMVOO++;SALVANDO=SALVANDO.then(async()=>{marca('Salvando…');const r=await sb.rpc('bg_livro_salva',{p_id:p.id,p_item:k,p_valor:v});if(r.error)throw r.error;marca('Salvo ✓')}).catch(e=>{marca('Não salvou: '+(e.message||e),1);setTimeout(()=>recarrega(),1500)}).finally(()=>{EMVOO--})};
   const LIMPA=['obs','recados','inter'];
   // Item 5 (09/12/2026): cada recado vai para um plantão (o próximo ou outro escolhido) e aparece na Agenda daquele turno.
   let PROX=[],RED=null;
@@ -509,6 +514,12 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
   // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;
+  // Turno(s) responsável(is) pela data e horário: diurno 7h–19h, noturno 19h–7h. Se pegar dois turnos, mostra os dois.
+  function turnosTxt(d,hi,hf){if(!d||!hi)return '';const mn=h=>{const [a,b]=h.split(':').map(Number);return a*60+b},base=Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/6e4;
+    const ini=base+mn(hi);let fim=hf?base+mn(hf):ini+1;if(fim<=ini)fim+=1440;const out=[];
+    for(let k=-1;k<=1;k++){const dd=base+k*1440,dia=new Date(dd*6e4).toISOString().slice(0,10);
+      [['diurno',dd+420,dd+1140],['noturno',dd+1140,dd+1860]].forEach(([t,a,b])=>{if(ini<b&&fim>a){const pl=PROX.find(y=>y.data===dia&&y.turno===t);out.push((pl?'Time '+nmEq(pl.equipe)+' · ':'')+dBR(dia).slice(0,5)+' '+(t==='diurno'?'diurno':'noturno'))}})}
+    return out.join(' + ')}
   async function carregaAgenda(){const r=await sb.from('bg_turno_agenda').select('*').order('d').order('hi');AG=r.error?[]:(r.data||[]);agenda()}
   function agenda(){
     if(AG===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
@@ -518,13 +529,13 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),tu0=turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes())),ATUAL=tu0.d+'|'+tu0.t;
     const ks=Object.keys(G).sort().filter(k=>k===ATUAL||k.startsWith('~')||k>=tu0.d);
     const form=x=>{const T=x.tipo==='treinamento';return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:12px"><b>'+(x.id?'Editar':'Novo')+' '+(T?'treinamento agendado':'atividade agendada')+'</b>'+
-      '<div class="agl" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início – fim<span class="hh"><input type="time" id="agHi" value="'+esc(x.hi||'')+'"><i>–</i><input type="time" id="agHf" value="'+esc(x.hf||'')+'"></span></label>'+
+      '<div class="agl" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início<input type="time" id="agHi" value="'+esc(x.hi||'')+'"></label><label>Hora fim<input type="time" id="agHf" value="'+esc(x.hf||'')+'"></label><label>Turno <small>(automático)</small><output id="agTu" style="display:block;min-height:36px;padding:7px 4px;font-weight:700;color:#1F3F78">'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</output></label>'+
       '<label>Local<input id="agL" value="'+esc(x.l||'')+'" placeholder="Ex.: Sala da brigada"></label><label>'+(T?'Matéria':'Atividade')+'<input id="agM"'+(T?'':' list="dlCatAg"')+' value="'+esc(x.m||'')+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"></label></div>'+
       (T?'':'<datalist id="dlCatAg">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="agSalva">💾 Salvar</button><button type="button" class="btn sec" id="agCanc">Cancelar</button><small id="agMsg" class="nota" style="margin:0"></small></div></div>'};
-    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='treinamento'?'tt':'ta')+'">'+TIPO[x.tipo]+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por||'—')+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+dhs(x.em)+'</td><td style="white-space:nowrap"><button type="button" class="addb" data-age="'+x.id+'">✏️</button> <button type="button" class="addb" data-agx="'+x.id+'" title="Apagar">✕</button></td></tr>';
+    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='treinamento'?'tt':'ta')+'">'+TIPO[x.tipo]+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por||'—')+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+dhs(x.em)+'</td><td style="white-space:nowrap"><button type="button" class="addb" data-age="'+x.id+'">✏️</button> <button type="button" class="addb" data-agx="'+x.id+'" title="Apagar">✕</button></td></tr>';
     const recBloco=k=>RG[k]?'<div style="background:#EEF4FF;border:1px solid #C9D8F5;border-radius:10px;padding:8px 10px;margin-bottom:8px"><b style="color:#1F3F78">📨 Recados e orientações para este turno</b>'+RG[k].map((x,i)=>'<div style="margin-top:6px"><b>Recado '+z2(i+1)+':</b> '+esc(x.r.t)+'<br><small class="nota">de: Time '+esc(x.de.time)+' · livro de '+x.de.data.slice(0,5)+' '+x.de.turno.toLowerCase()+'</small></div>').join('')+'</div>':'';
-    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4>'+recBloco(k)+(G[k].length?'<table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th><th></th></tr></thead><tbody>'+G[k].sort((a,b)=>(a.hi||'').localeCompare(b.hi||'')).map(linha).join('')+'</tbody></table>':'')+'</div>'};
+    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4>'+recBloco(k)+(G[k].length?'<table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Turno</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th><th></th></tr></thead><tbody>'+G[k].sort((a,b)=>(a.hi||'').localeCompare(b.hi||'')).map(linha).join('')+'</tbody></table>':'')+'</div>'};
     $('#agenda').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn" data-agnovo="treinamento">＋ Treinamento agendado</button><button type="button" class="btn" data-agnovo="atividade">＋ Atividade agendada</button></div>'+(AGED?form(AGED):'')+
       (G[ATUAL]?'':'<div class="agb agora"><h4>📍 Este turno · '+dBR(tu0.d)+' · '+tu0.t+' ('+(tu0.t==='Diurno'?'7h às 19h':'19h às 7h')+')</h4><p class="nota">Nada agendado para este turno.</p></div>')+ks.map(bloco).join('');
     document.querySelectorAll('[data-agnovo]').forEach(b=>b.onclick=()=>{AGED={tipo:b.dataset.agnovo};agenda()});
@@ -532,6 +543,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     document.querySelectorAll('[data-agx]').forEach(b=>b.onclick=async()=>{const x=AG.find(y=>String(y.id)===b.dataset.agx);if(!confirm('Apagar '+TIPO[x.tipo].toLowerCase()+' "'+(x.m||'')+'" de '+dBR(x.d)+'?'))return;
       const r=await sb.from('bg_turno_agenda').delete().eq('id',x.id);if(r.error)return alert(r.error.message);carregaAgenda()});
     if($('#agCanc'))$('#agCanc').onclick=()=>{AGED=null;agenda()};
+    ['agD','agHi','agHf'].forEach(id=>{const e=$('#'+id);if(e)e.oninput=()=>{$('#agTu').textContent=turnosTxt($('#agD').value,$('#agHi').value,$('#agHf').value)||'—'}});
     if($('#agSalva'))$('#agSalva').onclick=async()=>{const o={tipo:AGED.tipo,d:$('#agD').value||null,hi:$('#agHi').value,hf:$('#agHf').value,l:$('#agL').value.trim(),m:$('#agM').value.trim()};
       if(!o.d||!o.hi||!o.m){$('#agMsg').textContent='Preencha data, hora de início e '+(o.tipo==='treinamento'?'matéria':'atividade')+'.';return}
       const r=AGED.id?await sb.from('bg_turno_agenda').update(o).eq('id',AGED.id):await sb.from('bg_turno_agenda').insert(Object.assign(o,{por:EU().n,mat:EU().m}));
@@ -553,7 +565,11 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     aba('agenda');await recarrega();
     setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED)return;sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
     let tm;document.getElementById('folha').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>sync(PL[SEL]),1200)});
-    addEventListener('beforeunload',()=>sync(PL[SEL]));
+    // Edição sem salvar: lembrete depois de 3 min parado e pergunta antes de fechar a página.
+    let ULT=Date.now(),AVISADO=false;['input','keydown','click'].forEach(ev=>addEventListener(ev,()=>{ULT=Date.now();AVISADO=false;const b=document.getElementById('lembSalvar');if(b&&!pendente())b.remove()},true));
+    setInterval(()=>{if(AVISADO||!pendente()||Date.now()-ULT<180000)return;AVISADO=true;let b=document.getElementById('lembSalvar');if(!b){b=document.createElement('div');b.id='lembSalvar';b.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;background:#B45309;color:#fff;font:700 16px Inter,sans-serif;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px #0004;display:flex;gap:12px;align-items:center';
+      b.innerHTML='⚠ Você precisa salvar sua última edição.<button type="button" style="font:700 14px Inter,sans-serif;border:0;border-radius:8px;padding:8px 12px;cursor:pointer">💾 Salvar agora</button>';document.body.append(b);b.querySelector('button').onclick=()=>{salvaTudo();b.remove()}}},30000);
+    addEventListener('beforeunload',e=>{sync(PL[SEL]);if(pendente()){e.preventDefault();e.returnValue='Salve antes de fechar a página.';return e.returnValue}});
   };
 })();
 
