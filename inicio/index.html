@@ -52,6 +52,9 @@ body.efeito #palco{height:300vh;position:relative}
 body.efeito .cena{position:sticky;top:var(--cabH,100px);height:calc(100vh - var(--cabH,100px));overflow:hidden;background:#0F2A44}
 body.efeito .cena .heroi{height:100%;align-items:center;padding-top:0;padding-bottom:0}
 body.efeito .heroi .txt,body.efeito .heroi .vis,body.efeito .bloco,body.efeito .blocos h2,body.efeito .blocos .lead{will-change:transform,opacity}
+body.efeito .heroi .vis{position:relative;margin-bottom:64px}
+body.efeito .emblema{width:max(220px,min(clamp(220px,30vw,340px),calc(100vh - 400px)))}
+body.efeito .info{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:14px;height:auto;max-height:15.5em}
 body.efeito .cena .blocos{position:absolute;top:0;bottom:0;background:transparent;padding:0;display:flex;align-items:center;pointer-events:none}
 body.efeito .cena .blocos .in{width:100%}
 body.efeito .cena .blocos h2{color:#fff;font-size:clamp(24px,2.4vw,32px)}
