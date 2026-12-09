@@ -921,7 +921,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     try{const {data:{session}}=await sb.auth.getSession();quem=session.user.email}catch(e){}
     const [e,b,f]=await Promise.all([sb.from('bg_escalas').select('*').order('mes',{ascending:false}),sb.from('bg_bombeiros').select(window.SNIER_BCOLS).order('primeiro_nome'),sb.from('bg_feriados').select('*')]);
     if(e.error){$('eAtual').innerHTML='<p class="emsg erro">Não foi possível ler as escalas: '+esc(e.error.message)+'</p>';return}
-    ESC=e.data||[];BOMB=(b.data||[]).filter(x=>!['administrador','teste'].includes(String(x.papel||'').toLowerCase()));FER={}; // administradores não entram nas listas da Escala(f.data||[]).forEach(x=>FER[x.data]=x.nome);
+    ESC=e.data||[];BOMB=(b.data||[]).filter(x=>String(x.papel||'').toLowerCase()!=='administrador'&&String(x.classificacao||'').toLowerCase()!=='teste'); // bombeiro de teste (999999) também fica foraFER={}; // administradores não entram nas listas da Escala(f.data||[]).forEach(x=>FER[x.data]=x.nome);
     CONT={};await Promise.all(ESC.map(async x=>{const r=await sb.from('bg_escala_postos').select('id',{count:'exact',head:true}).eq('escala_id',x.id).not('bombeiro_id','is',null);CONT[x.id]=r.count||0}));
     carregado=true;
     painel('eAtual',MES_ATUAL,'atual');painel('eProx',MES_PROX,'proxima');antigas();
