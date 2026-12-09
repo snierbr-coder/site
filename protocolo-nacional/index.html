@@ -332,7 +332,7 @@ const LOGO='<svg viewBox="0 0 200 200" ><g stroke="#FFFFFF" stroke-opacity="0.6"
 function capa(p,c){return `<article class="sheet"><header class="band">${LOGO}<div class="brand"><b>SNIER</b><span>Sistema Nacional Integrado de Emergência e Resgate – <i style="color:#FFB48A">www.snier.com.br</i></span></div><div class="code"><i>PNER</i><b>${esc(p.codigo)}</b></div></header><div class="stripe"></div>
 <div><div class="kind">Protocolo Nacional de Emergência e Resgate – PNER</div><div class="meta"><div><small>Data de publicação</small><strong>${dataBR(c.publicado_em)}</strong></div><div><small>Válida a partir de</small><strong>${dataBR(c.valido_de)}</strong></div><div><small>Previsão de revisão</small><strong>${esc(c.revisao_prevista)}</strong></div><div><small>Versão</small><strong>${esc(c.versao)}</strong></div></div></div>
 <div class="titles"><h2>${esc(p.titulo_pt)}</h2><p>${esc(p.titulo_en)}</p></div>
-<div class="seal"><img src="/img/pner-chancela.jpg" alt="Chancela do Comitê de Apoio Técnico do SNIER" draggable="false"><div><h3>Validado pelo Comitê de Apoio Técnico do SNIER</h3><p>Protocolo nacional de uso de equipamentos no atendimento pré-hospitalar ao trauma.</p></div></div>
+<div class="seal"><img src="/img/pner-chancela.jpg" alt="Chancela do Comitê de Apoio Técnico do SNIER" draggable="false"><div><h3>Validado pelo Comitê de Apoio Técnico do SNIER</h3></div></div>
 <footer class="foot"><span>Número de referência<br><b>${esc(c.referencia)}</b></span><span style="text-align:right">Total de páginas<br><b>${esc(c.paginas)} páginas</b></span></footer></article>`}
 
 async function ler(session){
