@@ -560,7 +560,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 // O nível vem do login: administrador vê tudo; bombeiro não vê certificados nem equipe. Sem botão de trocar.
 (async()=>{
   const $=q=>document.querySelector(q);
-  const sw=$('.prev .sw');if(sw){sw.hidden=true;const v=sw.previousElementSibling;if(v)v.hidden=true}
+  const sw=$('.prev .sw');if(sw){sw.style.display='none';const v=sw.previousElementSibling;if(v)v.style.display='none'}
   const aviso=$('.prev span');if(aviso)aviso.innerHTML='ℹ️ <b>Dados de exemplo.</b> O livro e os certificados ainda não gravam: esta área entra em uso quando ligarmos ao banco.';
   const sairBt=$('.fcli .sair');if(sairBt)sairBt.onclick=()=>window.snierSair&&window.snierSair();
   try{
