@@ -385,6 +385,8 @@ body{padding-top:var(--cab,0px);transition:padding-top .45s ease}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
+<script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
+window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
 (async()=>{
   const ok=()=>{document.getElementById('trava').remove();document.body.classList.remove('travado');window.dispatchEvent(new Event('snier-login'))};
@@ -832,7 +834,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   const tipoTxt=b=>esc(b.tipo)+(ehAdm(b)?(b.tipo?' ':'')+'<span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'');
   async function carrega(){
     msg('Carregando…');
-    const {data,error}=await sb.from('bg_bombeiros').select('*').order('nome');
+    const {data,error}=await sb.from('bg_bombeiros').select(window.SNIER_BCOLS).order('nome');
     if(error){msg('Não foi possível ler a lista: '+error.message,true);return}
     BOMB=(data||[]).sort((x,y)=>(ehAdm(x)-ehAdm(y))||String(x.nome).localeCompare(String(y.nome),'pt'));carregado=true;msg(''); // aqui aparecem todos, administradores no fim; a Escala continua sem eles
     const uni=k=>[...new Set(BOMB.map(b=>b[k]).filter(Boolean))].sort();
@@ -881,7 +883,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       if(EDIT==='novo'?o.celular:(b&&so(b.celular)!==so(o.celular)&&(!b.whatsapp||so(b.whatsapp)===so(b.celular))))o.whatsapp=o.celular;
       if(o.matricula&&BOMB.some(x=>x.matricula===o.matricula&&String(x.id)!==id)){msg('Já existe um bombeiro com a matrícula '+o.matricula+'.',true);return}
       bt.disabled=true;
-      const r=EDIT==='novo'?await sb.from('bg_bombeiros').insert(Object.assign({ativo:true},o)).select().single():await sb.from('bg_bombeiros').update(o).eq('id',b.id).select().single();
+      const r=EDIT==='novo'?await sb.from('bg_bombeiros').insert(Object.assign({ativo:true},o)).select(window.SNIER_BCOLS).single():await sb.from('bg_bombeiros').update(o).eq('id',b.id).select(window.SNIER_BCOLS).single();
       bt.disabled=false;
       if(r.error){msg('Não salvou: '+r.error.message,true);return}
       if(EDIT==='novo')BOMB.push(r.data);else Object.assign(b,r.data);
@@ -917,7 +919,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
 
   async function carrega(){
     try{const {data:{session}}=await sb.auth.getSession();quem=session.user.email}catch(e){}
-    const [e,b,f]=await Promise.all([sb.from('bg_escalas').select('*').order('mes',{ascending:false}),sb.from('bg_bombeiros').select('*').order('primeiro_nome'),sb.from('bg_feriados').select('*')]);
+    const [e,b,f]=await Promise.all([sb.from('bg_escalas').select('*').order('mes',{ascending:false}),sb.from('bg_bombeiros').select(window.SNIER_BCOLS).order('primeiro_nome'),sb.from('bg_feriados').select('*')]);
     if(e.error){$('eAtual').innerHTML='<p class="emsg erro">Não foi possível ler as escalas: '+esc(e.error.message)+'</p>';return}
     ESC=e.data||[];BOMB=(b.data||[]).filter(x=>String(x.papel||'').toLowerCase()!=='administrador');FER={}; // administradores não entram nas listas da Escala(f.data||[]).forEach(x=>FER[x.data]=x.nome);
     CONT={};await Promise.all(ESC.map(async x=>{const r=await sb.from('bg_escala_postos').select('id',{count:'exact',head:true}).eq('escala_id',x.id).not('bombeiro_id','is',null);CONT[x.id]=r.count||0}));

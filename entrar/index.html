@@ -86,7 +86,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
     <h1>Entrar</h1>
     <p class="sub">Use o e-mail cadastrado e a sua senha.</p>
     <form id="fEntrar">
-      <label>E-mail<input id="eEmail" type="email" autocomplete="username" required></label>
+      <label>E-mail ou matrícula<input id="eEmail" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="seu e-mail · bombeiro: sua matrícula"></label>
       <label>Senha<input id="eSenha" type="password" autocomplete="current-password" required></label>
       <button class="prim" type="submit">Entrar</button>
       <p class="msg" id="mEntrar" aria-live="polite"></p>
@@ -174,7 +174,7 @@ async function destino(){
   const {data:p}=await sb.from('perfis').select('papel,cliente_id,ativo').eq('user_id',user.id).maybeSingle();
   if(!p||!p.ativo){await sb.auth.signOut();mostra('vEntrar');return msg('mEntrar','Sua conta ainda não foi liberada. Fale com o SNIER.')}
   if(volta&&volta.startsWith('/'))return location.replace(volta);
-  location.replace(p.papel==='admin'?'/recursos-materiais/':(p.cliente_id==='bg'?'/bg/':'/inicio/'));
+  location.replace(p.papel==='admin'?'/recursos-materiais/':p.papel==='bombeiro'?'/times-de-resgate/previa/':(p.cliente_id==='bg'?'/bg/':'/inicio/'));
 }
 // regras da senha, ao vivo
 const R={tam:s=>s.length>=8,mai:s=>/[A-Z]/.test(s),min:s=>/[a-z]/.test(s),num:s=>/[0-9]/.test(s)};
@@ -186,9 +186,17 @@ $('fSenha').addEventListener('submit',async e=>{e.preventDefault();const s=$('nS
   if(error)return msg('mSenha','Não foi possível salvar: '+(error.message||'tente de novo.'));
   history.replaceState(null,'',location.pathname+location.search);msg('mSenha','Senha salva! Entrando…',true);destino()});
 $('fEntrar').addEventListener('submit',async e=>{e.preventDefault();msg('mEntrar','');
-  const {error}=await sb.auth.signInWithPassword({email:$('eEmail').value.trim(),password:$('eSenha').value});
+  const u=$('eEmail').value.trim(),pw=$('eSenha').value;
+  if(!u.includes('@')){ // bombeiro: matrícula (com ou sem zeros) + a mesma senha do app
+    if(!/^\d{1,6}$/.test(u.replace(/\D/g,''))||/[^\d\s.-]/.test(u))return msg('mEntrar','Digite o seu e-mail ou, se for bombeiro, a sua matrícula.');
+    const r=await sb.rpc('bg_login_bombeiro',{p_matricula:u,p_senha:pw});
+    if(r.error||!r.data)return msg('mEntrar','Não foi possível entrar agora. Tente de novo.');
+    if(!r.data.ok)return msg('mEntrar',r.data.msg||'Matrícula ou senha incorretas.');
+    const {error}=await sb.auth.signInWithPassword({email:r.data.email,password:pw});
+    if(error)return msg('mEntrar','Não foi possível entrar agora. Tente de novo.');return destino()}
+  const {error}=await sb.auth.signInWithPassword({email:u,password:pw});
   if(error)return msg('mEntrar','E-mail ou senha incorretos.');destino()});
-$('irEsqueci').onclick=()=>{$('rEmail').value=$('eEmail').value;mostra('vEsqueci')};
+$('irEsqueci').onclick=()=>{const u=$('eEmail').value.trim();if(u&&!u.includes('@'))return msg('mEntrar','Bombeiro: a sua senha é a mesma do app Checklist BG. Para trocar, troque no app.');$('rEmail').value=u;mostra('vEsqueci')};
 $('voltarEntrar').onclick=()=>mostra('vEntrar');
 $('fEsqueci').addEventListener('submit',async e=>{e.preventDefault();
   const {error}=await sb.auth.resetPasswordForEmail($('rEmail').value.trim(),{redirectTo:'https://snier.com.br/entrar/'});
