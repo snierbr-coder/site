@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Livro de passagem de plantão · SNIER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/livro-doc.js"></script>
+</head>
+<body style="font:16px Arial,sans-serif;color:#1F273F">
+<p id="msg" style="padding:20px">Carregando o livro…</p>
+<script>
+// Página do QR Code: mostra a cópia do livro exatamente como foi exportada (código no endereço).
+(async()=>{
+  const m=document.getElementById('msg');
+  const c=new URLSearchParams(location.search).get('c')||'';
+  if(!/^[0-9a-f-]{36}$/i.test(c)){m.textContent='Código do livro inválido.';return}
+  try{
+    const r=await sb.rpc('bg_livro_export_publico',{p_codigo:c});
+    if(r.error||!r.data){m.textContent='Livro não encontrado.';return}
+    const d=r.data,p=livroNormaliza(d);
+    const h=livroDoc(p,{gerado:d.gerado_em});
+    document.open();document.write(h.replace('</body>','<p style="text-align:center;font:11px Arial;color:#5B6B80;margin:14px 0">Cópia do livro como foi exportada em '+new Date(d.gerado_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.</p></body>'));document.close();
+  }catch(e){m.textContent='Não foi possível abrir o livro agora.'}
+})();
+</script>
+</body>
+</html>

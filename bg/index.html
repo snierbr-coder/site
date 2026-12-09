@@ -463,7 +463,7 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
   </section>
   <section id="clientes" hidden aria-label="Gráficos clientes"></section>
   <section id="bombeiros" hidden aria-label="Bombeiros">
-      <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
+      <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><button type="button" class="ebt sec" id="bLista" title="Lista dos funcionários ativos e, em seguida, os crachás">⤓ Lista de funcionários (PDF)</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
       <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Celular</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
       <p class="emsg" id="bMsg" aria-live="polite"></p>
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
@@ -834,6 +834,23 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   });
   window.snierBombCarrega=()=>{if(!carregado)carrega()};
   const eqNome=v=>{const x=String(v||'').trim().toLowerCase();return EQ.find(e=>e.toLowerCase()===x)||v||''};
+
+  // Lista de funcionários ativos do contrato + crachás (09/12/2026). Só a Função 0 (funcao) aparece; Funções 1 e 2 são internas.
+  $('bLista').onclick=async()=>{
+    if(!carregado)await carrega();
+    const dB=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'—',e_=t=>esc(t==null?'':t);
+    const L=BOMB.filter(b=>b.ativo!==false&&String(b.papel||'').toLowerCase()!=='administrador'&&String(b.classificacao||'').toLowerCase()!=='teste').sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+    if(!L.length)return alert('Nenhum funcionário ativo.');
+    const SIL='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 40"><rect width="30" height="40" fill="#E4E9F0"/><circle cx="15" cy="15" r="7" fill="#AEB9C7"/><path d="M3 40c1-9 6-13 12-13s11 4 12 13z" fill="#AEB9C7"/></svg>');
+    const hoje=new Date().toLocaleDateString('pt-BR');
+    const ccss='@page{size:A4;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Inter,Arial,sans-serif;color:#1F273F}.pg{display:grid;grid-template-columns:repeat(3,54mm);gap:6mm;justify-content:center}.cr{width:54mm;height:86mm;border:0.3mm solid #C9D2DE;border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;break-inside:avoid;background:#fff}.ct{width:100%;height:15mm;background:#1F273F;border-bottom:1.2mm solid #FCE61A;display:flex;align-items:center;justify-content:center}.ct img{height:8mm}.cf{margin-top:4mm;width:24mm;height:32mm;border:0.6mm solid #1F273F;border-radius:1.5mm;overflow:hidden;background:#E4E9F0}.cf img{width:100%;height:100%;object-fit:cover}.cn{margin:2.5mm 3mm 0;text-align:center;font:700 3.4mm/1.15 Arial,sans-serif;text-transform:uppercase}.cfu{margin-top:1.2mm;text-align:center;font:600 2.7mm/1.25 Arial;color:#4B5B6E}.cd{margin-top:auto;display:flex;width:100%;border-top:0.3mm solid #DDE2EA}.cd span{flex:1;text-align:center;font:700 3mm Arial;padding:1.5mm 0}.cd span+span{border-left:0.3mm solid #DDE2EA}.cd small{display:block;font:600 2mm Arial;color:#4B5B6E;letter-spacing:.2mm}.cb{width:100%;background:#FCE61A;color:#2E2A00;text-align:center;font:700 2.4mm Arial;padding:1.2mm 0;letter-spacing:.2mm;text-transform:uppercase}';
+    const lcss='.lp{break-after:page}.lcab{display:flex;align-items:center;gap:14px;background:#1F273F;color:#fff;padding:10px 16px;border-bottom:4px solid #FCE61A;border-radius:8px 8px 0 0}.lcab img{height:30px}.lcab h1{margin:0;font:700 17px Arial}.lcab span{margin-left:auto;text-align:right;font-size:11px;color:#C9D3E3}.lt{width:100%;border-collapse:collapse;font:11px Arial;margin-top:8px}.lt th{background:#1F273F;color:#fff;text-align:left;padding:6px;font-size:10px;text-transform:uppercase}.lt td{border-bottom:1px solid #DDE2EA;padding:6px}.lt tr{break-inside:avoid}.ln{color:#5B6B80;font:10px Arial;margin-top:8px}';
+    const lista='<section class="lp"><div class="lcab"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""><h1>Relação de funcionários ativos</h1><span>Brasil Gestão · Shopping Vila Velha<br>Emitida em '+hoje+'</span></div><table class="lt"><thead><tr><th>Nº</th><th>Nome completo</th><th>Matrícula</th><th>Admissão</th><th>Função</th><th>Time</th></tr></thead><tbody>'+
+      L.map((b,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+e_(b.nome)+'</b></td><td>'+e_(b.matricula)+'</td><td>'+dB(b.data_admissao)+'</td><td>'+e_(b.funcao||'—')+'</td><td>'+e_(eqNome(b.equipe)||'—')+'</td></tr>').join('')+'</tbody></table><p class="ln">Total: '+L.length+' funcionário'+(L.length>1?'s':'')+'. Nas páginas seguintes, os mesmos funcionários em formato de crachá.</p></section>';
+    const cr=b=>'<div class="cr"><div class="ct"><img src="'+location.origin+'/img/bg-logo-branco.png" alt=""></div><div class="cf"><img src="'+SIL+'" alt=""></div><div class="cn">'+e_(b.nome)+'</div><div class="cfu">'+e_(b.funcao||'')+'</div><div class="cd"><span><small>MATRÍCULA</small>'+e_(b.matricula)+'</span><span><small>ADMISSÃO</small>'+dB(b.data_admissao)+'</span></div><div class="cb">Shopping Vila Velha</div></div>';
+    const w=window.open('','_blank');if(!w){alert('Permita pop-ups para snier.com.br.');return}
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Funcionários e crachás · Brasil Gestão</title><style>'+ccss+lcss+'</style></head><body>'+lista+'<div class="pg">'+L.map(cr).join('')+'</div><script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>');w.document.close();
+  };
   const ehAdm=b=>String(b.papel||'').toLowerCase()==='administrador'?1:0;
   const so=v=>String(v||'').replace(/\D/g,'');
   const fone=v=>{let d=so(v);if(d.length===13&&d.startsWith('55'))d=d.slice(2);return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):(v||'')};
