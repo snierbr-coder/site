@@ -268,7 +268,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[];
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
-  const KEYS=['efetivo','nomes','trocas','extras','folgas','obs','prog','recados','trein','agAt','real','inter'];
+  const KEYS=['efetivo','nomes','trocas','extras','folgas','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
   const dhs=q=>{if(!q)return '';const d=new Date(q);return d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})};
   const hhmm=q=>new Date(q).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
@@ -283,9 +283,12 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function pessoasIds(p){const n=[];p.nomes.forEach(x=>n.push(x));p.trocas.forEach(x=>{n.push(x.t);n.push(x.x)});p.extras.forEach(x=>n.push(x.n));p.folgas.forEach(x=>n.push(x.x));
     return [...new Set(n.filter(x=>ROT[x]).map(x=>+ROT[x].id))].sort((a,b)=>a-b)}
   let SALVANDO=Promise.resolve();
-  const marca=(t,erro)=>{const m=document.getElementById('salvoMsg');if(m){m.textContent=t;m.style.color=erro?'#B91C1C':'#1E8E4E'}};
+  const marca=(t,erro)=>{const m=document.getElementById('salvoMsg');if(m){m.textContent=t;m.style.color=erro?'#B91C1C':'#1E8E4E'}if(erro&&typeof aviso==='function')aviso('⚠ '+t)};
   const salva=(p,k,v)=>{SALVANDO=SALVANDO.then(async()=>{marca('Salvando…');const r=await sb.rpc('bg_livro_salva',{p_id:p.id,p_item:k,p_valor:v});if(r.error)throw r.error;marca('Salvo ✓')}).catch(e=>{marca('Não salvou: '+(e.message||e),1);setTimeout(()=>recarrega(),1500)})};
   const LIMPA=['obs','recados','inter'];
+  const DICA={prog:'São as atividades que estão programadas para realização no turno de hoje.',real:'Registrar todas as atividades realizadas durante o plantão.'};
+  const sv=()=>'<button type="button" class="addb svb" data-sv>💾 Salvar</button>';
+  const aviso=t=>{let d=document.getElementById('toastLv');if(!d){d=document.createElement('div');d.id='toastLv';d.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99;background:#1E8E4E;color:#fff;font:700 15px Inter,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 4px 14px #0003';document.body.append(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2500)};
   function sync(p){if(!p||!p.edita)return;KEYS.forEach(k=>{const v=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>String(x).trim()!==''):p[k]);if(v===p._s[k])return;p._s[k]=v;salva(p,k,JSON.parse(v))});
     const ids=pessoasIds(p),vi=JSON.stringify(ids);if(ids.length&&vi!==p._s.pessoas_ids){p._s.pessoas_ids=vi;salva(p,'pessoas_ids',ids)}}
   const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado ',li:'🔓 Liberado: '};
@@ -303,16 +306,16 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   const inp=(lb,v,dis,cls,tag)=>'<div class="campo'+(cls?' '+cls:'')+'"><label>'+lb+(tag?' <span class="esc">'+tag+'</span>':'')+'</label><input'+dis+' value="'+esc(v)+'"></div>';
   const chips=(l,vazio)=>l.length?l.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>';
   function parHtml(p,key,lb,edita){
-    const F=key==='folgas',opt=(s,extra)=>'<option value="">'+s+'</option>'+(extra||'')+TODOS.map(n=>'<option>'+n+'</option>').join('');
+    const F=key==='folgas',turno=(p.nomes||[]).filter(Boolean),fora=TODOS.filter(n=>!turno.includes(n)),opt=(s,lst,extra)=>'<option value="">'+s+'</option>'+(extra||'')+lst.map(n=>'<option>'+esc(n)+'</option>').join('');
     const A=F?'Bombeiro de folga':'Bombeiro do turno',B=F?'Quem cobre a folga':'Bombeiro da troca',btn=F?'＋ Registrar folga':'＋ Registrar troca',vazio=F?'✔ Nenhuma folga programada':'✔ Não houve trocas',seta=F?' ← cobre ':' ⇄ ';
     return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"><summary>'+btn+'</summary><div class="tr2"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt('Escolha…')+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',F?'<option value="—">Sem cobertura</option>':'')+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div></details>':'')+
+      (edita?'<details class="dd"><summary>'+btn+'</summary><div class="tr2"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt(turno.length?'Escolha (quem está no turno)…':'Preencha o efetivo primeiro',turno)+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',F?TODOS:fora,F?'<option value="—">Sem cobertura</option>':'')+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div></details>':'')+
       '<div class="caixa">'+(p[key].length?p[key].map((t,k)=>'<span class="ch tr"><b>'+esc(t.t)+'</b>'+(F?' · folga · cobre: '+esc(t.x):seta+esc(t.x))+(edita?' <button type="button" data-rt="'+k+'" data-key="'+key+'" title="Tirar">✕</button>':'')+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>')+'</div></div>';
   }
   function multiHtml(p,k,lb,edita,dica){
     const nomes=p.extras.map(e=>e.n);
     return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>'<label><input type="checkbox" data-k="extras" value="'+n+'"'+(nomes.includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details>':'')+
+      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+'</div></details>':'')+
       (p.extras.length?'<div class="exl">'+p.extras.map((e,i)=>'<div class="exr"><b>'+esc(e.n)+'</b>'+(edita?'<input data-mot="'+i+'" placeholder="Motivo deste bombeiro extra (ex.: evento na praça central)" value="'+esc(e.m)+'"><button type="button" data-rx="'+i+'" title="Tirar">✕</button>':'<span>'+esc(e.m||'—')+'</span>')+'</div>').join('')+'</div>':'<div class="caixa"><span class="ch nada">Nenhum bombeiro extra</span></div>')+'</div>';
   }
   function ajustaNomes(p){if(!p.nomes)p.nomes=[];while(p.nomes.length<p.efetivo)p.nomes.push('');p.nomes.length=p.efetivo}
@@ -334,7 +337,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function progHtml(p,edita){
     if(!p.prog)p.prog=[];
     const usadas=p.prog.map(x=>x.a);
-    let h='<div class="campo"><label>1.5 Programação</label>';
+    let h='<h4 class="sec" title="'+DICA.prog+'">2 · Atividades programadas <span class="info" title="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
     if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+
       '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
     h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+':</span>'+
@@ -359,8 +362,8 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   const hmTxt=x=>{const m=mins(x),n=+x.n||1;return m?fmt(m)+' × '+n+' bombeiro'+(n>1?'s':'')+' = '+fmt(m*n):'informe início e fim'};
   const totTxt=p=>{const t=p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0);return '<b>Total de atividades realizadas:</b> '+fmt(t)+' <small>(tempo × nº de bombeiros, somando todas as linhas)</small>'};
   function agHtml(p,k,edita){
-    const T=k==='trein',R=k==='real',L=p[k],D=edita?'':' disabled';
-    if(!L.length)return '<div class="caixa"><span class="ch nada">'+(T?'Nenhum treinamento agendado':R?'Nenhuma atividade realizada':'Nenhuma atividade agendada')+'</span></div>';
+    const T=k==='trein'||k==='treinReal',R=k==='real',L=p[k],D=edita?'':' disabled';
+    if(!L.length)return '<div class="caixa"><span class="ch nada">'+(k==='treinReal'?'Nenhum treinamento realizado':T?'Nenhum treinamento agendado':R?'Nenhuma atividade realizada':'Nenhuma atividade agendada')+'</span></div>';
     const dl=T?'':' list="dlCat"',a=(i,f)=>' data-ag="'+k+'" data-i="'+i+'" data-f="'+f+'"';
     return (T||R?'':'<datalist id="dlCat">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'<div class="ags">'+L.map((x,i)=>'<div class="ag"><div class="agl'+(R?' agr':'')+'"><span class="agn">'+String(i+1).padStart(2,'0')+'.</span>'+
       '<label>Data<input type="date"'+a(i,'d')+' value="'+esc(x.d)+'"'+D+'></label>'+
@@ -375,7 +378,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function assHtml(p,edita){
     const box=(tt,c,papel,a)=>{if(a)return '<div class="abox '+c+' ok"><b>'+tt+'</b><p>✔ <b>'+esc(a.nome)+'</b> · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dhs(a.quando)+'</small></p></div>';
       if(!edita)return '<div class="abox '+c+'"><b>'+tt+'</b><p class="nota">Ainda não assinado.</p></div>';
-      return '<div class="abox '+c+'"><b>'+tt+'</b><div class="campo"><label>Bombeiro</label><select data-asb="'+papel+'"><option value="">Escolha o bombeiro…</option>'+TODOS.map(n=>'<option value="'+ROT[n].id+'">'+esc(n)+' · '+esc(ROT[n].matricula)+'</option>').join('')+'</select></div><div class="campo"><label>Senha do app</label><input type="password" inputmode="numeric" maxlength="12" data-ass="'+papel+'" autocomplete="off"></div><button type="button" class="btn" data-assok="'+papel+'">✔ Assinar</button><div class="vst" data-asm="'+papel+'"></div></div>'};
+      return '<div class="abox '+c+'"><b>'+tt+'</b><div class="campo"><label>Bombeiro</label><select data-asb="'+papel+'"><option value="">Escolha o bombeiro…</option>'+TODOS.map(n=>'<option value="'+ROT[n].id+'">'+esc(n)+' · '+esc(ROT[n].matricula)+'</option>').join('')+'</select></div><div class="campo"><label>Senha do app</label><input type="password" inputmode="numeric" maxlength="12" data-ass="'+papel+'" autocomplete="off"></div><button type="button" class="btn" data-assok="'+papel+'">✔ Assinar e fechar o livro</button><div class="vst" data-asm="'+papel+'"></div></div>'};
     return '<div class="g2 ass">'+box('Passando o plantão','pas','passa',p.assP)+box('Assumindo o plantão','ass2','assume',p.assA)+'</div>'+
       (p.assP&&p.assA?'<p class="nota">✔ Plantão finalizado com as duas assinaturas. O livro travou.</p>':'<p class="nota">Cada um escolhe o próprio nome e digita a senha do app. Com as duas assinaturas, o livro trava sozinho.</p>');
   }
@@ -400,15 +403,14 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const _set=h=>{$('#folha').innerHTML=h;document.querySelectorAll('#folha .campo>label').forEach(l=>{if(/^\s*\d+(\.\d+)?[\s.]/.test(l.textContent))l.classList.add('tit')})};
     _set('<div class="fh"><div><h3>Plantão '+p.data+'</h3><p class="sub2">Turno '+p.turno+' · '+(p.turno==='Diurno'?'7h às 19h':'19h às 7h')+' · Time '+p.time+'</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><button type="button" class="btn sec" id="bPdf">⤓ Exportar PDF</button><small id="salvoMsg" class="nota" style="margin:0"></small></div></div>'+av+lib+
       '<div class="g3">'+inp('Turno',p.turno,' disabled','','automático')+inp('Time',p.time,' disabled','','da escala')+inp('Data',p.data,' disabled','','automático')+'</div>'+
-      '<h4 class="sec">1 · Efetivo e recursos</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
+      '<h4 class="sec">1 · Efetivo e recursos'+(edita?sv():'')+'</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+
-      '<div class="campo"><label class="tit sub3">1.4 Observações'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
-      '<h4 class="sec">2 · Recados e orientações'+(edita?addB('recados'):'')+'</h4>'+listaNum(p,'recados',edita,'Nenhum recado')+
-      '<h4 class="sec">3 · Treinamentos agendados <small>(ministrados pelo bombeiro)</small>'+(edita?'<button type="button" class="addb" data-agadd="trein">＋ Adicionar</button>':'')+'</h4>'+agHtml(p,'trein',edita)+
-      '<div class="campo"><label class="tit sub3">3.1 Atividades agendadas'+(edita?'<button type="button" class="addb" data-agadd="agAt">＋ Adicionar</button>':'')+'</label>'+agHtml(p,'agAt',edita)+'</div>'+
-      '<div class="campo"><label class="tit sub3">3.2 Atividades realizadas'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>':'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
-      '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?addB('inter'):'')+'</h4>'+listaNum(p,'inter',edita,'Nenhuma intercorrência')+
-      '<h4 class="sec">5 · Assinatura eletrônica <small>(senha do app)</small></h4>'+assHtml(p,edita)+
+      '<div class="campo"><label class="tit sub3">1.4 Observações sobre efetivo, extra, folga programada ou trocas de plantão'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
+      '<div class="campo"><label class="tit sub3" title="'+DICA.real+'">2.1 Atividades realizadas <span class="info" title="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
+      '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv():'')+'</h4>'+agHtml(p,'treinReal',edita)+
+      '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?addB('inter')+sv():'')+'</h4>'+listaNum(p,'inter',edita,'Nenhuma intercorrência')+
+      '<h4 class="sec">5 · Recados e orientações para a troca de turno'+(edita?addB('recados')+sv():'')+'</h4>'+listaNum(p,'recados',edita,'Nenhum recado')+
+      '<h4 class="sec">6 · Assinatura eletrônica <small>(senha do app)</small></h4>'+assHtml(p,edita)+
       (adm?'<h4 class="sec">🕵️ Logbook deste livro <small>(só administrador)</small></h4><div id="lgb"><button type="button" class="btn sec" id="bLog">Ver quem mexeu, quando e o quê</button></div>':''));
     if($('#bLog'))$('#bLog').onclick=()=>logbook(p);
     const g=id=>$(id);
@@ -432,7 +434,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const fecha=(k,i)=>{p[k][i]=(p[k][i]||'').trim();if(!p[k][i])p[k].splice(i,1);ED='';folha()};
     document.querySelectorAll('textarea[data-rc]').forEach(t=>{grow(t);t.focus();t.setSelectionRange(t.value.length,t.value.length);const [k,i]=lk(t);
       t.oninput=()=>{p[k][i]=t.value;grow(t)};t.onblur=()=>{if(ED!==k+':'+i)return;p[k][i]=t.value;fecha(k,i)}});
-    document.querySelectorAll('[data-rok],[data-rdel]').forEach(b=>b.onmousedown=e=>e.preventDefault());
+    document.querySelectorAll('[data-rok],[data-rdel],[data-sv]').forEach(b=>b.onmousedown=e=>e.preventDefault());
+    document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const t=document.querySelector('#folha textarea[data-rc]');if(t){const [k,i]=lk(t);p[k][i]=t.value;fecha(k,i)}else sync(p);
+      await SALVANDO;aviso('✔ Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))});
     document.querySelectorAll('[data-rok]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);fecha(k,i)});
     document.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);p[k].splice(i,1);ED='';folha()});
     document.querySelectorAll('[data-assok]').forEach(b=>b.onclick=async()=>{const k=b.dataset.assok,bid=document.querySelector('[data-asb="'+k+'"]').value,sx=document.querySelector('[data-ass="'+k+'"]').value,m=document.querySelector('[data-asm="'+k+'"]');
@@ -467,13 +471,33 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 
   function aba(t){['cert','livro','agenda'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
+  // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_agenda), não mais no livro.
+  let AG=null,AGED=null;
+  async function carregaAgenda(){const r=await sb.from('bg_agenda').select('*').order('d').order('hi');AG=r.error?[]:(r.data||[]);agenda()}
   function agenda(){
-    const it=[];PL.forEach(p=>{p.trein.forEach(x=>it.push(Object.assign({tipo:'Treinamento'},x)));p.agAt.forEach(x=>it.push(Object.assign({tipo:'Atividade'},x)))});
-    const G={};it.forEach(x=>{const tu=turnoDe(x.d,x.hi);const key=tu?tu.d+'|'+tu.t:'~|Sem data ou hora';(G[key]=G[key]||[]).push(x)});
-    const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),tu0=turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes())),ATUAL=tu0.d+'|'+tu0.t,ks=Object.keys(G).sort();
-    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='Treinamento'?'tt':'ta')+'">'+x.tipo+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+esc(x.em)+'</td></tr>';
-    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4><table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th></tr></thead><tbody>'+G[k].sort((a,b)=>(a.hi||'').localeCompare(b.hi||'')).map(linha).join('')+'</tbody></table></div>'};
-    $('#agenda').innerHTML=(G[ATUAL]?'':'<div class="agb agora"><h4>📍 Este turno · '+dBR(tu0.d)+' · '+tu0.t+' ('+(tu0.t==='Diurno'?'7h às 19h':'19h às 7h')+')</h4><p class="nota">Nada agendado para este turno.</p></div>')+ks.map(bloco).join('');
+    if(AG===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
+    const TIPO={treinamento:'Treinamento',atividade:'Atividade'};
+    const G={};AG.forEach(x=>{const tu=turnoDe(x.d,x.hi);const key=tu?tu.d+'|'+tu.t:'~|Sem data ou hora';(G[key]=G[key]||[]).push(x)});
+    const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),tu0=turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes())),ATUAL=tu0.d+'|'+tu0.t;
+    const ks=Object.keys(G).sort().filter(k=>k===ATUAL||k.startsWith('~')||k>=tu0.d);
+    const form=x=>{const T=x.tipo==='treinamento';return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:12px"><b>'+(x.id?'Editar':'Novo')+' '+(T?'treinamento agendado':'atividade agendada')+'</b>'+
+      '<div class="agl" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início – fim<span class="hh"><input type="time" id="agHi" value="'+esc(x.hi||'')+'"><i>–</i><input type="time" id="agHf" value="'+esc(x.hf||'')+'"></span></label>'+
+      '<label>Local<input id="agL" value="'+esc(x.l||'')+'" placeholder="Ex.: Sala da brigada"></label><label>'+(T?'Matéria':'Atividade')+'<input id="agM"'+(T?'':' list="dlCatAg"')+' value="'+esc(x.m||'')+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"></label></div>'+
+      (T?'':'<datalist id="dlCatAg">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+
+      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="agSalva">💾 Salvar</button><button type="button" class="btn sec" id="agCanc">Cancelar</button><small id="agMsg" class="nota" style="margin:0"></small></div></div>'};
+    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='treinamento'?'tt':'ta')+'">'+TIPO[x.tipo]+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por||'—')+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+dhs(x.em)+'</td><td style="white-space:nowrap"><button type="button" class="addb" data-age="'+x.id+'">✏️</button> <button type="button" class="addb" data-agx="'+x.id+'" title="Apagar">✕</button></td></tr>';
+    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4><table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th><th></th></tr></thead><tbody>'+G[k].sort((a,b)=>(a.hi||'').localeCompare(b.hi||'')).map(linha).join('')+'</tbody></table></div>'};
+    $('#agenda').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn" data-agnovo="treinamento">＋ Treinamento agendado</button><button type="button" class="btn" data-agnovo="atividade">＋ Atividade agendada</button></div>'+(AGED?form(AGED):'')+
+      (G[ATUAL]?'':'<div class="agb agora"><h4>📍 Este turno · '+dBR(tu0.d)+' · '+tu0.t+' ('+(tu0.t==='Diurno'?'7h às 19h':'19h às 7h')+')</h4><p class="nota">Nada agendado para este turno.</p></div>')+ks.map(bloco).join('');
+    document.querySelectorAll('[data-agnovo]').forEach(b=>b.onclick=()=>{AGED={tipo:b.dataset.agnovo};agenda()});
+    document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{AGED=Object.assign({},AG.find(x=>String(x.id)===b.dataset.age));agenda();scrollTo({top:0,behavior:'smooth'})});
+    document.querySelectorAll('[data-agx]').forEach(b=>b.onclick=async()=>{const x=AG.find(y=>String(y.id)===b.dataset.agx);if(!confirm('Apagar '+TIPO[x.tipo].toLowerCase()+' "'+(x.m||'')+'" de '+dBR(x.d)+'?'))return;
+      const r=await sb.from('bg_agenda').delete().eq('id',x.id);if(r.error)return alert(r.error.message);carregaAgenda()});
+    if($('#agCanc'))$('#agCanc').onclick=()=>{AGED=null;agenda()};
+    if($('#agSalva'))$('#agSalva').onclick=async()=>{const o={tipo:AGED.tipo,d:$('#agD').value||null,hi:$('#agHi').value,hf:$('#agHf').value,l:$('#agL').value.trim(),m:$('#agM').value.trim()};
+      if(!o.d||!o.hi||!o.m){$('#agMsg').textContent='Preencha data, hora de início e '+(o.tipo==='treinamento'?'matéria':'atividade')+'.';return}
+      const r=AGED.id?await sb.from('bg_agenda').update(o).eq('id',AGED.id):await sb.from('bg_agenda').insert(Object.assign(o,{por:EU().n,mat:EU().m}));
+      if(r.error){$('#agMsg').textContent='Não salvou: '+r.error.message;return}AGED=null;aviso('✔ Salvo na agenda');carregaAgenda()};
   }
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
   const dtl=h=>{const d=new Date(Date.now()+h*36e5);return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())+'T'+z2(d.getHours())+':'+z2(d.getMinutes())};
@@ -482,7 +506,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     if(l.error){$('#lista').innerHTML='<p class="nota err">Não foi possível ler os livros: '+esc(l.error.message)+'</p>';return}
     const id=manter||(PL[SEL]&&PL[SEL].id);PL=(l.data||[]).map(norm);ABERTOS=ab.data||[];
     let i=PL.findIndex(p=>p.id===id);if(i<0)i=PL.findIndex(p=>p.edita&&p.st==='ab');SEL=Math.max(0,i);
-    lista();folha();if(!$('#pAgenda').hidden)agenda();
+    lista();folha();if(!$('#pAgenda').hidden&&!AGED)carregaAgenda();
   }
   window.snierLivroInit=async function(nivel,eu){NIVEL=nivel;EUo=eu||{};
     const [pe,ca]=await Promise.all([sb.rpc('bg_livro_pessoas'),sb.from('bg_livro_catalogo').select('atividade').order('atividade')]);
