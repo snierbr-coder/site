@@ -128,7 +128,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
   <p class="sub">Protocolo Nacional de Emergência e Resgate: protocolos de uso de equipamentos e de atendimento à vítima, validados pelo Comitê de Apoio Técnico do SNIER.</p>
 
   <section id="pn-lista">
-    <div class="pn-busca"><input id="pn-q" type="search" placeholder="Buscar por código (ex.: 42.T.02.01) ou pelo nome, em português ou inglês" aria-label="Buscar protocolo" autocomplete="off"></div>
+    <div class="pn-busca"><input id="pn-q" type="search" placeholder="Buscar pelo número (ex.: 501) ou pelo nome, em português ou inglês" aria-label="Buscar protocolo" autocomplete="off"></div>
     <p class="pn-dica">Para ler um protocolo completo é preciso entrar com e-mail e senha. O cadastro é gratuito.</p>
     <div id="pn-arvore" class="pn-arvore" aria-live="polite"><p class="pn-vazio">Carregando protocolos…</p></div>
   </section>
@@ -309,7 +309,7 @@ async function ler(session){
   for(const u of urls)URL.revokeObjectURL(u);urls=[];
   for(const im of raiz.querySelectorAll('img[data-fig]')){
     im.draggable=false;
-    sb.storage.from('pner-figuras').download(alvo.codigo+'/'+im.dataset.fig).then(({data})=>{if(data){const u=URL.createObjectURL(data);urls.push(u);im.src=u}});
+    sb.storage.from('pner-figuras').download(((c&&c.pasta)||alvo.codigo)+'/'+im.dataset.fig).then(({data})=>{if(data){const u=URL.createObjectURL(data);urls.push(u);im.src=u}});
   }
 }
 
