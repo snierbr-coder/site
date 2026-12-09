@@ -236,7 +236,7 @@ const soCod=v=>norm(v).replace(/[^a-z0-9]/g,'');
 const dataBR=d=>d?d.split('-').reverse().join('/'):'';
 let lista=[],alvo=null,urls=[],recuperar=false;
 const qa=new URLSearchParams(location.search).get('abrir');
-const precisaSenha=u=>u?.user_metadata?.origem==='pner'&&u.user_metadata.senha_definida!==true;
+const precisaSenha=u=>u?.user_metadata?.origem==='pner'&&u.user_metadata.senha_definida===false;
 function pedeSenha(s,nova){$('s-mail').value=s.user.email;$('s-1').value='';$('s-2').value='';
   $('s-tit').textContent=nova?'Crie uma nova senha':'Crie a sua senha';
   $('s-sub').textContent=nova?'Digite a nova senha duas vezes.':'E-mail confirmado! Agora crie a senha para entrar no PNER.';mostra('pn-senha')}
@@ -295,6 +295,8 @@ function capa(p,c){return `<article class="sheet"><header class="band">${LOGO}<d
 
 async function ler(session){
   if(precisaSenha(session.user)){pedeSenha(session);return}
+  if(!alvo){history.replaceState(null,'',location.pathname);mostra('pn-lista');aviso('Você entrou. Escolha um protocolo para ler.');return}
+  history.replaceState(null,'',location.pathname+'#'+alvo.codigo);
   mostra('pn-ler');$('pn-quem').textContent=session.user.email;
   const doc=$('pn-doc');doc.innerHTML='<p class="pn-vazio">Carregando o protocolo…</p>';
   const [{data:c},{data:t,error}]=await Promise.all([
