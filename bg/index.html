@@ -458,7 +458,7 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
   <section id="clientes" hidden aria-label="Gráficos clientes"></section>
   <section id="bombeiros" hidden aria-label="Bombeiros">
       <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
-      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Celular</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
       <p class="emsg" id="bMsg" aria-live="polite"></p>
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
   </section>
@@ -826,11 +826,15 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   });
   window.snierBombCarrega=()=>{if(!carregado)carrega()};
   const eqNome=v=>{const x=String(v||'').trim().toLowerCase();return EQ.find(e=>e.toLowerCase()===x)||v||''};
+  const ehAdm=b=>String(b.papel||'').toLowerCase()==='administrador'?1:0;
+  const so=v=>String(v||'').replace(/\D/g,'');
+  const fone=v=>{let d=so(v);if(d.length===13&&d.startsWith('55'))d=d.slice(2);return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):(v||'')};
+  const tipoTxt=b=>esc(b.tipo)+(ehAdm(b)?(b.tipo?' ':'')+'<span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'');
   async function carrega(){
     msg('Carregando…');
     const {data,error}=await sb.from('bg_bombeiros').select('*').order('nome');
     if(error){msg('Não foi possível ler a lista: '+error.message,true);return}
-    BOMB=(data||[]).filter(b=>String(b.papel||'').toLowerCase()!=='administrador');carregado=true;msg(''); // administradores não entram nas listas da Escala
+    BOMB=(data||[]).sort((x,y)=>(ehAdm(x)-ehAdm(y))||String(x.nome).localeCompare(String(y.nome),'pt'));carregado=true;msg(''); // aqui aparecem todos, administradores no fim; a Escala continua sem eles
     const uni=k=>[...new Set(BOMB.map(b=>b[k]).filter(Boolean))].sort();
     $('dlFun').innerHTML=uni('funcao').map(v=>'<option value="'+esc(v)+'">').join('');
     $('dlTipo').innerHTML=uni('tipo').map(v=>'<option value="'+esc(v)+'">').join('');
@@ -838,7 +842,7 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   }
   function linhaEdit(b){
     const eqOp='<option value="">—</option>'+EQ.map(e=>'<option'+(eqNome(b.equipe)===e?' selected':'')+'>'+e+'</option>').join('');
-    return '<tr data-id="'+esc(b.id||'')+'"><td><input data-k="matricula" value="'+esc(b.matricula)+'" placeholder="sem"></td><td><input data-k="nome" value="'+esc(b.nome)+'" placeholder="Nome completo"></td><td><input data-k="primeiro_nome" value="'+esc(b.primeiro_nome)+'" placeholder="Como aparece"></td><td><select data-k="equipe">'+eqOp+'</select></td><td><input data-k="funcao" list="dlFun" value="'+esc(b.funcao)+'"></td><td><input data-k="tipo" list="dlTipo" value="'+esc(b.tipo)+'"></td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt mini" data-a="salvar">Salvar</button> <button type="button" class="ebt sec mini" data-a="cancelar">Cancelar</button></td></tr>';
+    return '<tr data-id="'+esc(b.id||'')+'"><td><input data-k="matricula" value="'+esc(b.matricula)+'" placeholder="sem"></td><td><input data-k="nome" value="'+esc(b.nome)+'" placeholder="Nome completo"></td><td><input data-k="primeiro_nome" value="'+esc(b.primeiro_nome)+'" placeholder="Como aparece"></td><td><select data-k="equipe">'+eqOp+'</select></td><td><input data-k="funcao" list="dlFun" value="'+esc(b.funcao)+'"></td><td><input data-k="tipo" list="dlTipo" value="'+esc(b.tipo)+'"></td><td><input data-k="celular" inputmode="tel" value="'+esc(fone(b.celular))+'" placeholder="(27) 99999-9999" style="min-width:130px"></td><td><input data-k="email" type="email" value="'+esc(b.email)+'" placeholder="nome@email.com" style="min-width:170px"></td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt mini" data-a="salvar">Salvar</button> <button type="button" class="ebt sec mini" data-a="cancelar">Cancelar</button></td></tr>';
   }
   function desenha(){
     const ver=$('bInat').checked;
@@ -847,9 +851,9 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     if(EDIT==='novo')h+=linhaEdit({ativo:true});
     lista.forEach(b=>{
       if(EDIT===b.id){h+=linhaEdit(b);return}
-      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td>'+esc(b.tipo)+'</td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="editar">Editar</button> <button type="button" class="ebt sec mini" data-a="ativo">'+(b.ativo===false?'Reativar':'Desativar')+'</button></td></tr>';
+      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td>'+tipoTxt(b)+'</td><td style="white-space:nowrap">'+(b.celular?esc(fone(b.celular)):'<em style="color:#B54708">sem</em>')+'</td><td>'+(b.email?esc(b.email):'<span style="color:#999">—</span>')+'</td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="editar">Editar</button> <button type="button" class="ebt sec mini" data-a="ativo">'+(b.ativo===false?'Reativar':'Desativar')+'</button></td></tr>';
     });
-    $('bTb').innerHTML=h||'<tr><td colspan="8" class="vazio">Nenhum bombeiro.</td></tr>';
+    $('bTb').innerHTML=h||'<tr><td colspan="10" class="vazio">Nenhum bombeiro.</td></tr>';
     const at=BOMB.filter(b=>b.ativo!==false).length;
     $('bCont').textContent=at+' ativo'+(at===1?'':'s')+(BOMB.length>at?' · '+(BOMB.length-at)+' desativado'+(BOMB.length-at===1?'':'s'):'');
   }
@@ -872,13 +876,16 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       const o={};tr.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim();o[i.dataset.k]=v||null});
       if(!o.nome){msg('Preencha o nome completo.',true);return}
       if(!o.primeiro_nome)o.primeiro_nome=o.nome.split(/\s+/)[0];
+      if(o.celular){o.celular=so(o.celular);if(o.celular.length===13&&o.celular.startsWith('55'))o.celular=o.celular.slice(2);if(o.celular.length<10||o.celular.length>11){msg('Celular incompleto: use DDD + número, ex.: (27) 99999-9999.',true);return}}
+      if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){msg('E-mail inválido.',true);return}
+      if(EDIT==='novo'?o.celular:(b&&so(b.celular)!==so(o.celular)&&(!b.whatsapp||so(b.whatsapp)===so(b.celular))))o.whatsapp=o.celular;
       if(o.matricula&&BOMB.some(x=>x.matricula===o.matricula&&String(x.id)!==id)){msg('Já existe um bombeiro com a matrícula '+o.matricula+'.',true);return}
       bt.disabled=true;
       const r=EDIT==='novo'?await sb.from('bg_bombeiros').insert(Object.assign({ativo:true},o)).select().single():await sb.from('bg_bombeiros').update(o).eq('id',b.id).select().single();
       bt.disabled=false;
       if(r.error){msg('Não salvou: '+r.error.message,true);return}
       if(EDIT==='novo')BOMB.push(r.data);else Object.assign(b,r.data);
-      BOMB.sort((x,y)=>String(x.nome).localeCompare(String(y.nome),'pt'));
+      BOMB.sort((x,y)=>(ehAdm(x)-ehAdm(y))||String(x.nome).localeCompare(String(y.nome),'pt'));
       msg((r.data.primeiro_nome||r.data.nome)+' salvo.');EDIT=null;desenha();
     }
   };
