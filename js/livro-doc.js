@@ -1,6 +1,7 @@
 // SNIER – documento do Livro de passagem de plantão (PDF e página do QR Code). Usado por /times-de-resgate/previa/ e /times-de-resgate/livro/.
 (function(){
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nmT=e=>e?e[0]+e.slice(1).toLowerCase():'';
   const dBR=d=>d?String(d).split('-').reverse().join('/'):'';
   const mins=x=>{if(!x.hi||!x.hf)return 0;const [a,b]=x.hi.split(':').map(Number),[c,d]=x.hf.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return m};
   const fmt=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
@@ -19,7 +20,7 @@
       '<h2>2.1 · ATIVIDADES REALIZADAS</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Nº bomb.</th><th>Tempo total</th></tr>'+(p.real.length?p.real.map((x,i)=>'<tr><td><b>'+String(i+1).padStart(2,'0')+'</b></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi)+' – '+esc(x.hf)+'</td><td>'+esc(x.l)+'</td><td>'+esc(x.m)+'</td><td>'+(+x.n||1)+'</td><td>'+fmt(mins(x)*(+x.n||1))+'</td></tr>').join('')+'<tr><td colspan="6" style="text-align:right"><b>Total</b></td><td><b>'+fmt(p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0))+'</b></td></tr>':'<tr><td colspan="7">—</td></tr>')+'</table>'+
       agPdf('3 · TREINAMENTOS REALIZADOS',p.treinReal||[],'Matéria')+
       '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+(p.inter.length?'<table>'+p.inter.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+String(i+1).padStart(2,'0')+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<div class="box">—</div>')+
-      '<h2>5 · RECADOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+(p.recados.length?'<table>'+p.recados.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+String(i+1).padStart(2,'0')+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<div class="box">—</div>')+
+      '<h2>5 · RECADOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+(p.recados.length?'<table>'+p.recados.map(r=>typeof r==='string'?r:(r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t).map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+String(i+1).padStart(2,'0')+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<div class="box">—</div>')+
       '<h2>6 · ASSINATURA ELETRÔNICA (SENHA DO APP)</h2><div class="ass">'+as('PLANTÃO PASSADO POR',p.assP)+as('PLANTÃO ASSUMIDO POR',p.assA)+'</div>'+
       (o.qr?'<div class="qr">'+o.qr+'<div><b>Confira este livro no celular</b><br>Aponte a câmera para o QR Code: abre esta mesma cópia, como foi exportada.<br><small>'+esc(o.url||'')+'</small></div></div>':'')+
       '<p class="rod">SNIER · snier.com.br · Gestão dos Times de Resgate</p>';
