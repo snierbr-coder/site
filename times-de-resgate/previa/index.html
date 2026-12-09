@@ -556,5 +556,23 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   </div>
   <div class="base">© 2026 SNIER · snier.com.br</div>
 </footer>
+<script>
+// O nível vem do login: administrador vê tudo; bombeiro não vê certificados nem equipe. Sem botão de trocar.
+(async()=>{
+  const $=q=>document.querySelector(q);
+  const sw=$('.prev .sw');if(sw){sw.hidden=true;const v=sw.previousElementSibling;if(v)v.hidden=true}
+  const aviso=$('.prev span');if(aviso)aviso.innerHTML='ℹ️ <b>Dados de exemplo.</b> O livro e os certificados ainda não gravam: esta área entra em uso quando ligarmos ao banco.';
+  const sairBt=$('.fcli .sair');if(sairBt)sairBt.onclick=()=>window.snierSair&&window.snierSair();
+  try{
+    const {data:{session}}=await sb.auth.getSession();if(!session)return;
+    const u=session.user;
+    const [pf,bb]=await Promise.all([sb.from('perfis').select('papel').eq('user_id',u.id).maybeSingle(),sb.from('bg_bombeiros').select('primeiro_nome,papel').or('user_id.eq.'+u.id+',email.eq.'+u.email).limit(1)]);
+    const b=(bb.data||[])[0];
+    const adm=(pf.data&&pf.data.papel==='admin')||(b&&String(b.papel||'').toLowerCase()==='administrador');
+    const bt=$('.prev .sw button[data-n="'+(adm?'adm':'bom')+'"]');if(bt)bt.click();
+    const nome=(b&&b.primeiro_nome)||String(u.email||'').split('@')[0];const qn=$('#quemNome');if(qn)qn.textContent=nome;
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
