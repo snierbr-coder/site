@@ -449,19 +449,19 @@ seloEl.querySelector('a').addEventListener('click',e=>{e.preventDefault();if(cab
     <tbody id="tb"></tbody>
   </table></div>
   <section id="escala" hidden aria-label="Escala">
-    <div class="esub" role="tablist" aria-label="Escalas"><button type="button" data-e="antigas">Escalas antigas</button><button type="button" data-e="atual" class="on">Escala atual</button><button type="button" data-e="proxima">Próxima escala</button><button type="button" data-e="bombeiros" style="margin-left:18px">Bombeiros</button></div>
+    <div class="esub" role="tablist" aria-label="Escalas"><button type="button" data-e="antigas">Escalas antigas</button><button type="button" data-e="atual" class="on">Escala atual</button><button type="button" data-e="proxima">Próxima escala</button></div>
     <div class="ecaixa" data-ep="antigas" hidden><div style="overflow-x:auto"><table class="etab"><thead><tr><th>Mês</th><th>Origem</th><th>Plantões preenchidos</th><th>Criada por</th><th></th></tr></thead><tbody id="eAntTb"></tbody></table></div></div>
     <div class="ecaixa" data-ep="atual"><div id="eAtual"><p class="vazio">Carregando…</p></div></div>
     <div class="ecaixa" data-ep="proxima" hidden><div id="eProx"><p class="vazio">Carregando…</p></div></div>
     <div id="eJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="eJanTit" hidden style="padding-top:30px"><div class="jcaixa" style="width:min(1400px,96vw)"><div class="jtopo"><h2 id="eJanTit">Escala</h2><button type="button" id="eJanFecha" aria-label="Fechar">✕</button></div><div id="eJanCorpo" style="padding:14px 18px;max-height:82vh;overflow:auto"></div></div></div>
-    <div class="ecaixa" data-ep="bombeiros" hidden>
+  </section>
+  <section id="clientes" hidden aria-label="Gráficos clientes"></section>
+  <section id="bombeiros" hidden aria-label="Bombeiros">
       <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
       <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
       <p class="emsg" id="bMsg" aria-live="polite"></p>
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
-    </div>
   </section>
-  <section id="clientes" hidden aria-label="Gráficos clientes"></section>
   <section id="diario" hidden>
     <div class="dsub" role="tablist" aria-label="O que ver no diário"><button type="button" data-s="registro" class="on">Registro</button><button type="button" data-s="mensagens">Mensagens</button><button type="button" data-s="relatorios">Relatórios ao supervisor</button><button type="button" data-s="emails">E-mails</button></div>
     <div class="tw dtw t-reg"><table>
@@ -611,6 +611,8 @@ function abas(){
   eB.onclick=()=>{MES='escala';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(eB);
   const cB=el('button','clientes-ab','Gráficos clientes');cB.type='button';cB.setAttribute('role','tab');cB.setAttribute('aria-selected',MES==='clientes');cB.title='Gráficos para os clientes';
   cB.onclick=()=>{MES='clientes';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(cB);
+  const bB=el('button','bombeiros-ab','Bombeiros');bB.type='button';bB.setAttribute('role','tab');bB.setAttribute('aria-selected',MES==='bombeiros');bB.title='Cadastro dos bombeiros (Supabase): incluir, corrigir, ativar e desativar';
+  bB.onclick=()=>{MES='bombeiros';mostraDiario();for(const k in SEL)delete SEL[k];abas();if(window.snierBombCarrega)window.snierBombCarrega()};box.append(bB);
   const dB=el('button','diario','Diário de bordo');dB.type='button';dB.setAttribute('role','tab');dB.setAttribute('aria-selected',MES==='diario');dB.title='Tudo o que o agente fez, recebeu e decidiu';
   dB.onclick=()=>{MES='diario';abas();mostraDiario();carregarDiario(true)};box.append(dB);
   
@@ -706,7 +708,7 @@ const DCOL={
  emails:['Recebido em','Nome','E-mail','Situação','Decidido por','Decidido em','Código enviado em','Observação']};
 const DCLS={registro:'t-reg',mensagens:'t-msg',relatorios:'t-msg',emails:'t-mail'};
 const DUN={registro:['registro','registros'],mensagens:['mensagem','mensagens'],relatorios:['relatório','relatórios'],emails:['e-mail','e-mails']};
-function mostraDiario(){const on=MES==='diario',cl=MES==='clientes'||MES==='escala';document.getElementById('escala').hidden=MES!=='escala';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('lbBomb').hidden=on;if(on)document.getElementById('dBomb').value='';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=MES!=='clientes';document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
+function mostraDiario(){const on=MES==='diario',cl=MES==='clientes'||MES==='escala'||MES==='bombeiros';document.getElementById('escala').hidden=MES!=='escala';document.getElementById('bombeiros').hidden=MES!=='bombeiros';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('lbBomb').hidden=on;if(on)document.getElementById('dBomb').value='';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=MES!=='clientes';document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
 function refiltra(){if(MES==='diario')renderDiario();else if(D)render()}
 async function carregarDiario(novo){
   const f=DFONTE[DSUB],sub=DSUB;
@@ -821,8 +823,8 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   document.querySelectorAll('.esub button').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.esub button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('#escala [data-ep]').forEach(p=>p.hidden=p.dataset.ep!==b.dataset.e);
-    if(b.dataset.e==='bombeiros'&&!carregado)carrega();
   });
+  window.snierBombCarrega=()=>{if(!carregado)carrega()};
   const eqNome=v=>{const x=String(v||'').trim().toLowerCase();return EQ.find(e=>e.toLowerCase()===x)||v||''};
   async function carrega(){
     msg('Carregando…');
