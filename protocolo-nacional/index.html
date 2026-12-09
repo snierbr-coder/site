@@ -129,7 +129,7 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
       <h2>Acesso ao PNER</h2>
       <p style="margin:0;color:#5B6F84;font-size:15px">Entre ou crie a sua conta para ler <span id="pn-alvo"></span>.</p>
       <div class="pn-abas" role="tablist"><button id="ab-ent" role="tab" aria-selected="true">Entrar</button><button id="ab-cri" role="tab" aria-selected="false">Criar conta</button></div>
-      <div id="pn-ok" hidden style="background:#EAF6EE;border:2px solid #1F9D55;border-radius:12px;padding:16px;margin:6px 0 4px"><b style="font-size:18px;color:#1F7A44">✓ Conta criada!</b><p style="margin:8px 0 0">Enviamos um e-mail para <b id="pn-ok-mail"></b> com o link de confirmação.</p><p style="margin:8px 0 0">1. Abra o e-mail do SNIER (veja também o spam).<br>2. Clique no link para confirmar.<br>3. Depois, digite aqui embaixo a senha que você criou e clique em Entrar.</p></div>
+      <div id="pn-ok" hidden style="background:#EAF6EE;border:2px solid #1F9D55;border-radius:12px;padding:16px;margin:6px 0 4px"><b style="font-size:18px;color:#1F7A44">✓ Conta criada!</b><p style="margin:8px 0 0">Enviamos um e-mail para <b id="pn-ok-mail"></b> com o link de confirmação.</p><p style="margin:8px 0 0">1. Abra o e-mail do SNIER (veja também o spam).<br>2. Clique no link para confirmar.<br>3. Você volta para esta página e cria a sua senha.</p></div>
       <form id="f-ent">
         <label for="e-mail">E-mail</label><input id="e-mail" type="email" autocomplete="email" required>
         <label for="e-senha">Senha</label><input id="e-senha" type="password" autocomplete="current-password" required>
@@ -148,13 +148,27 @@ footer.rod{width:100%;align-self:stretch;margin-top:48px;text-align:left;padding
           <label for="c-cnpj">CNPJ (opcional)</label><input id="c-cnpj" inputmode="numeric">
           <p class="pn-priv">Use o e-mail da empresa, com o mesmo domínio do site (não vale Gmail, Hotmail etc.).</p>
         </div>
-        <label for="c-senha">Senha</label><input id="c-senha" type="password" autocomplete="new-password" required>
-        <p class="pn-priv">Mínimo 8 caracteres, com letra maiúscula, minúscula e número.</p>
+        <p class="pn-priv">Depois de enviar, você recebe um link no e-mail. Ao clicar, volta para cá e cria a sua senha.</p>
         <button class="pn-btn" type="submit">Criar conta</button>
         <p class="pn-priv">Seus dados (nome, e-mail e telefone) ficam só com o SNIER, para o acesso aos protocolos e avisos de cursos e novidades, conforme a LGPD. Você pode pedir a exclusão pelo e-mail snier.br@gmail.com.</p>
       </form>
       <p id="pn-m" class="pn-msg" role="status"></p>
       <button class="pn-btn pn-sec" type="button" id="pn-volta">← Voltar à lista</button>
+    </div>
+  </section>
+
+  <section id="pn-senha" hidden>
+    <div class="pn-caixa">
+      <h2 id="s-tit">Crie a sua senha</h2>
+      <p id="s-sub" style="margin:0;color:#5B6F84;font-size:15px">E-mail confirmado! Agora crie a senha para entrar no PNER.</p>
+      <form id="f-senha">
+        <label for="s-mail">E-mail de acesso (login)</label><input id="s-mail" type="email" readonly style="background:#F5F7FA">
+        <label for="s-1">Senha</label><input id="s-1" type="password" autocomplete="new-password" required>
+        <label for="s-2">Repita a senha</label><input id="s-2" type="password" autocomplete="new-password" required>
+        <p class="pn-priv">Mínimo 8 caracteres, com letra maiúscula, minúscula e número.</p>
+        <button class="pn-btn" type="submit">Criar senha e entrar</button>
+      </form>
+      <p id="pn-m2" class="pn-msg" role="status"></p>
     </div>
   </section>
 
@@ -211,15 +225,24 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const soCod=v=>norm(v).replace(/[^a-z0-9]/g,'');
 const dataBR=d=>d?d.split('-').reverse().join('/'):'';
-let lista=[],alvo=null,urls=[];
+let lista=[],alvo=null,urls=[],recuperar=false;
+const qa=new URLSearchParams(location.search).get('abrir');
+const precisaSenha=u=>u?.user_metadata?.origem==='pner'&&u.user_metadata.senha_definida!==true;
+function pedeSenha(s,nova){$('s-mail').value=s.user.email;$('s-1').value='';$('s-2').value='';
+  $('s-tit').textContent=nova?'Crie uma nova senha':'Crie a sua senha';
+  $('s-sub').textContent=nova?'Digite a nova senha duas vezes.':'E-mail confirmado! Agora crie a senha para entrar no PNER.';mostra('pn-senha')}
 
 function aviso(t){const a=$('pn-aviso');a.textContent=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',3500)}
-function mostra(sec){for(const s of ['pn-lista','pn-login','pn-ler'])$(s).hidden=s!==sec;window.scrollTo(0,0)}
+function mostra(sec){for(const s of ['pn-lista','pn-login','pn-senha','pn-ler'])$(s).hidden=s!==sec;window.scrollTo(0,0)}
 
 async function carregaLista(){
   const {data,error}=await sb.from('protocolos').select('codigo,area,tipo,titulo_pt,titulo_en,grupo,referencia').order('codigo');
   if(error){$('pn-arvore').innerHTML='<p class="pn-vazio">Não foi possível carregar os protocolos agora.</p>';return}
   lista=data||[];desenha();
+  if(qa&&!alvo)alvo=lista.find(x=>x.codigo===qa)||null;
+  const {data:{session:ss}}=await sb.auth.getSession();
+  if(ss&&precisaSenha(ss.user)){pedeSenha(ss);return}
+  if(qa&&alvo&&ss){history.replaceState(null,'',location.pathname+'#'+alvo.codigo);ler(ss);return}
   const h=decodeURIComponent(location.hash.slice(1));if(h){const p=lista.find(x=>x.codigo===h);if(p)abre(p)}
 }
 function desenha(){
@@ -262,6 +285,7 @@ function capa(p,c){return `<article class="sheet"><header class="band">${LOGO}<d
 <footer class="foot"><span>Número de referência<br><b>${esc(c.referencia)}</b></span><span style="text-align:right">Total de páginas<br><b>${esc(c.paginas)} páginas</b></span></footer></article>`}
 
 async function ler(session){
+  if(precisaSenha(session.user)){pedeSenha(session);return}
   mostra('pn-ler');$('pn-quem').textContent=session.user.email;
   const doc=$('pn-doc');doc.innerHTML='<p class="pn-vazio">Carregando o protocolo…</p>';
   const [{data:c},{data:t,error}]=await Promise.all([
@@ -289,15 +313,14 @@ $('f-ent').onsubmit=async e=>{e.preventDefault();msg('Entrando…');
   const {data,error}=await sb.auth.signInWithPassword({email:$('e-mail').value.trim(),password:$('e-senha').value});
   if(error){msg(/confirm/i.test(error.message)?'Confirme o seu e-mail pelo link que enviamos antes de entrar.':'E-mail ou senha incorretos.','erro');return}
   ler(data.session)};
-$('e-esq').onclick=async()=>{const m=$('e-mail').value.trim();if(!m){msg('Digite o seu e-mail acima e clique de novo.','erro');return}
-  await sb.auth.resetPasswordForEmail(m,{redirectTo:'https://snier.com.br/entrar/'});msg('Se o e-mail estiver cadastrado, você vai receber um link para criar nova senha.','ok')};
+$('e-esq').onclick=async()=>{recuperar=true;const m=$('e-mail').value.trim();if(!m){msg('Digite o seu e-mail acima e clique de novo.','erro');return}
+  await sb.auth.resetPasswordForEmail(m,{redirectTo:'https://snier.com.br/protocolo-nacional/'});msg('Se o e-mail estiver cadastrado, você vai receber um link para criar nova senha.','ok')};
 
 const LIVRES=['gmail','hotmail','outlook','live','yahoo','icloud','bol','uol','terra','ig','msn','aol','proton','protonmail','zoho','gmx','yandex','me'];
 $('f-cri').onsubmit=async e=>{e.preventDefault();
-  const tipo=$('c-tipo').value,nome=$('c-nome').value.trim(),email=$('c-mail').value.trim().toLowerCase(),tel=$('c-tel').value.trim(),senha=$('c-senha').value;
-  if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(senha)){msg('A senha precisa ter 8 caracteres, com maiúscula, minúscula e número.','erro');return}
+  const tipo=$('c-tipo').value,nome=$('c-nome').value.trim(),email=$('c-mail').value.trim().toLowerCase(),tel=$('c-tel').value.trim(),senha=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36)).join('')+'Aa1!';
   if(tel.replace(/\D/g,'').length<10){msg('Informe o telefone com DDD.','erro');return}
-  const meta={origem:'pner',nome,telefone:tel,tipo};
+  const meta={origem:'pner',nome,telefone:tel,tipo,senha_definida:false};
   if(tipo==='fabricante'){
     const site=$('c-site').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
     const dom=email.split('@')[1]||'';
@@ -307,7 +330,7 @@ $('f-cri').onsubmit=async e=>{e.preventDefault();
     Object.assign(meta,{empresa:$('c-emp').value.trim(),site,cnpj:$('c-cnpj').value.trim()});
   }
   const btn=$('f-cri').querySelector('button[type=submit]');btn.disabled=true;msg('Criando a conta…');
-  const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:meta,emailRedirectTo:'https://snier.com.br/protocolo-nacional/'+(alvo?'#'+alvo.codigo:'')}});
+  const {data,error}=await sb.auth.signUp({email,password:senha,options:{data:meta,emailRedirectTo:'https://snier.com.br/protocolo-nacional/'+(alvo?'?abrir='+encodeURIComponent(alvo.codigo):'')}});
   btn.disabled=false;
   if(error){const sg=(error.message.match(/after (\d+) second/)||[])[1];
     msg(sg?'Aguarde '+sg+' segundos para tentar de novo. Se você já clicou em Criar conta, confira o seu e-mail (e a caixa de spam): o link de confirmação pode já ter sido enviado.':/registered|exists/i.test(error.message)?'Este e-mail já tem conta. Use a aba Entrar.':/rate limit/i.test(error.message)?'Muitos cadastros agora. Tente de novo em alguns minutos.':'Não foi possível criar a conta. Confira os dados e tente de novo.','erro');return}
@@ -325,7 +348,15 @@ document.addEventListener('keydown',e=>{if($('pn-ler').hidden)return;const k=e.k
   if((e.ctrlKey||e.metaKey)&&['c','x','s','p','u','a'].includes(k)){e.preventDefault();aviso(k==='p'?'A impressão do PNER não é permitida.':'Conteúdo protegido · SNIER')}});
 document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'&&!$('pn-ler').hidden){try{navigator.clipboard.writeText('Conteúdo protegido · SNIER')}catch(_){};const v=$('pn-veu');v.style.display='flex';setTimeout(()=>v.style.display='none',1500);aviso('Captura de tela não permitida.')}});
 
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s&&alvo&&$('pn-ler').hidden&&!$('pn-login').hidden)ler(s)});
+$('f-senha').onsubmit=async e=>{e.preventDefault();const a=$('s-1').value,b=$('s-2').value,m=$('pn-m2');
+  if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(a)){m.textContent='A senha precisa ter 8 caracteres, com maiúscula, minúscula e número.';m.className='pn-msg erro';return}
+  if(a!==b){m.textContent='As duas senhas não são iguais.';m.className='pn-msg erro';return}
+  const btn=$('f-senha').querySelector('button');btn.disabled=true;m.textContent='Salvando…';m.className='pn-msg';
+  const {error}=await sb.auth.updateUser({password:a,data:{senha_definida:true}});btn.disabled=false;
+  if(error){m.textContent=/different|same/i.test(error.message)?'A nova senha precisa ser diferente da anterior.':'Não foi possível salvar a senha. Tente de novo.';m.className='pn-msg erro';return}
+  recuperar=false;m.textContent='';const {data:{session}}=await sb.auth.refreshSession();
+  if(alvo&&session){history.replaceState(null,'',location.pathname+'#'+alvo.codigo);ler(session)}else{history.replaceState(null,'',location.pathname);mostra('pn-lista');aviso('Senha criada! Escolha um protocolo para ler.')}};
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'&&s){setTimeout(()=>pedeSenha(s,true),0);return}if(ev==='SIGNED_IN'&&s&&alvo&&$('pn-ler').hidden&&!$('pn-login').hidden)ler(s)});
 carregaLista();
 }
 </script>
