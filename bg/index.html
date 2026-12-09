@@ -395,8 +395,12 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const {data:{session}}=await sb.auth.getSession();
     if(!session){location.replace('/entrar/?volta='+encodeURIComponent(location.pathname));return}
     const {data,error}=await sb.from('clientes').select('url_ponte,chave_ponte').eq('id','bg').maybeSingle();
-    if(error||!data||!data.chave_ponte)return nega('A sua conta não tem acesso aos dados da Brasil Gestão.');
-    window.SNIER_K=data.chave_ponte;window.SNIER_PONTE=data.url_ponte;ok();
+    if(!error&&data&&data.chave_ponte){window.SNIER_K=data.chave_ponte;window.SNIER_PONTE=data.url_ponte;ok();return}
+    // Nível Bombeiro (09/12/2026): só leitura. Recebe a chave de leitura da ponte (checklists e calendário; sem Diário, WhatsApp e e-mails).
+    const b=await sb.rpc('bg_ponte_leitura');
+    if(b.error||!b.data||!b.data.k)return nega('A sua conta não tem acesso aos dados da Brasil Gestão.');
+    window.SNIER_NIVEL='bombeiro';document.body.classList.add('nivel-bombeiro');
+    window.SNIER_K=b.data.k;window.SNIER_PONTE=b.data.url;ok();
   }catch(e){nega('Não foi possível verificar o acesso agora. Tente de novo.')}
 })();
 </script>
@@ -412,7 +416,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       try{const r=await sb.from('perfis').select('nome').eq('user_id',session.user.id).maybeSingle(); nome=(r.data&&r.data.nome)||''}catch(e){}
       if(!nome)nome=mail.split('@')[0];
       const curto=nome.trim().split(/\s+/)[0];
-      $('usrNome').textContent=curto;$('usrNome2').textContent=nome;$('usrMail').textContent=mail;$('usr').hidden=false;
+      $('usrNome').textContent=curto;$('usrNome2').textContent=nome;$('usrMail').textContent=/@bombeiros\.snier\.com\.br$/i.test(mail)?'Matrícula '+mail.split('@')[0]:mail;$('usr').hidden=false;
     }catch(e){}
   }
   const bt=()=>$('usrBt'),mn=()=>$('usrMenu');
@@ -613,6 +617,7 @@ function abas(){
   eB.onclick=()=>{MES='escala';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(eB);
   const cB=el('button','clientes-ab','Gráficos clientes');cB.type='button';cB.setAttribute('role','tab');cB.setAttribute('aria-selected',MES==='clientes');cB.title='Gráficos para os clientes';
   cB.onclick=()=>{MES='clientes';mostraDiario();for(const k in SEL)delete SEL[k];abas()};box.append(cB);
+  if(window.SNIER_NIVEL==='bombeiro')return; // nível Bombeiro: sem as abas Bombeiros e Diário de bordo
   const bB=el('button','bombeiros-ab','Bombeiros');bB.type='button';bB.setAttribute('role','tab');bB.setAttribute('aria-selected',MES==='bombeiros');bB.title='Cadastro dos bombeiros (Supabase): incluir, corrigir, ativar e desativar';
   bB.onclick=()=>{MES='bombeiros';mostraDiario();for(const k in SEL)delete SEL[k];abas();if(window.snierBombCarrega)window.snierBombCarrega()};box.append(bB);
   const dB=el('button','diario','Diário de bordo');dB.type='button';dB.setAttribute('role','tab');dB.setAttribute('aria-selected',MES==='diario');dB.title='Tudo o que o agente fez, recebeu e decidiu';
@@ -713,6 +718,7 @@ const DUN={registro:['registro','registros'],mensagens:['mensagem','mensagens'],
 function mostraDiario(){const on=MES==='diario',cl=MES==='clientes'||MES==='escala'||MES==='bombeiros';document.getElementById('escala').hidden=MES!=='escala';document.getElementById('bombeiros').hidden=MES!=='bombeiros';document.getElementById('dMes').hidden=cl;document.getElementById('dCont').style.display='none';document.querySelector('.dfiltros').style.display=cl?'none':'';document.getElementById('lbBomb').hidden=on;if(on)document.getElementById('dBomb').value='';document.getElementById('diario').hidden=!on;document.getElementById('clientes').hidden=MES!=='clientes';document.querySelector('.tw:not(.dtw)').hidden=on||cl;if(!on&&!cl&&D)render()}
 function refiltra(){if(MES==='diario')renderDiario();else if(D)render()}
 async function carregarDiario(novo){
+  if(window.SNIER_NIVEL==='bombeiro')return;
   const f=DFONTE[DSUB],sub=DSUB;
   const tb=document.getElementById('dTb');tb.innerHTML='<tr><td colspan="8" class="dvazio">Buscando…</td></tr>';
   try{const r=await fetch((window.SNIER_PONTE||PONTE)+'?k='+encodeURIComponent(window.SNIER_K)+'&aba='+f+(novo?'&novo=1&t='+Date.now():''));const d=await r.json();if(d.erro||!Array.isArray(d.linhas))throw new Error(d.erro||'sem dados');DS[f]=f!=='diario'?d.linhas:d.linhas.map(o=>{const x=Object.assign({},o);if(String(x.resultado||'').toLowerCase()==='escalado'){x.resultado='pendente';x._vermelho=1}if(x.tipo==='Comando')x.tipo=String(x.quem_pediu||'').trim().toLowerCase()==='agente'?'Automático':'Solicitação';return x});DSERR[f]=false}
@@ -917,7 +923,18 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   let ESC=[],BOMB=[],FER={},CONT={},carregado=false,quem='';
   const UNDO={},REDO={};
 
+  let RB=null; // pacote da escala do bombeiro (mês atual e próximo, só leitura)
+  async function carregaBombeiro(){
+    const sa=document.querySelector('.esub [data-e="antigas"]');if(sa)sa.remove();
+    const {data,error}=await sb.rpc('bg_escala_bombeiro');
+    if(error||!data){$('eAtual').innerHTML='<p class="emsg erro">Não foi possível ler a escala agora. Tente de novo.</p>';$('eProx').innerHTML='';return}
+    RB=data;ESC=data.escalas||[];BOMB=data.nomes||[];FER={};(data.feriados||[]).forEach(x=>FER[x.data]=x.nome);
+    carregado=true;
+    [['eAtual',MES_ATUAL,'atual'],['eProx',MES_PROX,'proxima']].forEach(([alvo,mes,tipo])=>{const x=ESC.find(e=>e.mes===mes);
+      if(x)grade($(alvo),x,false,tipo);else $(alvo).innerHTML='<p class="vazio">A escala de '+nomeMes(mes)+' ainda não foi publicada.</p>'});
+  }
   async function carrega(){
+    if(window.SNIER_NIVEL==='bombeiro')return carregaBombeiro();
     try{const {data:{session}}=await sb.auth.getSession();quem=session.user.email}catch(e){}
     const [e,b,f]=await Promise.all([sb.from('bg_escalas').select('*').order('mes',{ascending:false}),sb.from('bg_bombeiros').select(window.SNIER_BCOLS).order('primeiro_nome'),sb.from('bg_feriados').select('*')]);
     if(e.error){$('eAtual').innerHTML='<p class="emsg erro">Não foi possível ler as escalas: '+esc(e.error.message)+'</p>';return}
@@ -1014,7 +1031,8 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   // Grade: desenha uma vez; cada troca salva sozinha e só atualiza o que mudou.
   async function grade(box,x,editavel,tipo){
     box.innerHTML='<p class="vazio">Carregando a escala…</p>';
-    const [pr,lr,fr,ar]=x._postos?[{data:x._postos.map((p,i)=>Object.assign({},p,{id:'v'+i}))},{data:[]},{data:[]},{data:[]}]:await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300),sb.from('bg_ferias').select('*').eq('escala_id',x.id),sb.from('bg_ausencias').select('*').eq('escala_id',x.id).order('inicio')]);
+    const RO=window.SNIER_NIVEL==='bombeiro'&&RB&&!x._postos,doMes=l=>(l||[]).filter(z=>z.escala_id===x.id);
+    const [pr,lr,fr,ar]=RO?[{data:doMes(RB.postos)},{data:[]},{data:doMes(RB.ferias)},{data:doMes(RB.ausencias)}]:x._postos?[{data:x._postos.map((p,i)=>Object.assign({},p,{id:'v'+i}))},{data:[]},{data:[]},{data:[]}]:await Promise.all([sb.from('bg_escala_postos').select('*').eq('escala_id',x.id),sb.from('bg_logbook').select('*').eq('escala_id',x.id).order('quando',{ascending:false}).limit(300),sb.from('bg_ferias').select('*').eq('escala_id',x.id),sb.from('bg_ausencias').select('*').eq('escala_id',x.id).order('inicio')]);
     if(pr.error){box.innerHTML='<p class="emsg erro">'+esc(pr.error.message)+'</p>';return}
     const P=pr.data,L=lr.data||[],F=fr.error?[]:(fr.data||[]),K={},ID={};P.forEach(p=>{K[p.data+'|'+p.turno+'|'+p.posto]=p;ID[p.id]=p});
     const trava=editavel&&tipo==='proxima'&&!x.ferias_ok;
@@ -1026,9 +1044,10 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
     let h='<div class="ehead"><div><h3>Escala '+Nome(x.mes)+'</h3><div class="e-atu" style="font-size:13px;color:#555;margin:2px 0 6px">'+atuTxt(x)+'</div><span class="e-info"></span></div><div class="eacoes">';
     if(editavel)h+='<button type="button" class="eic" data-u="undo" title="Desfazer a última troca">↶ Desfazer</button><button type="button" class="eic" data-u="redo" title="Refazer">↷ Refazer</button><span class="e-salvo"></span>';
     if(editavel&&tipo==='proxima')h+='<button type="button" class="ebt mini" data-b="copia"'+(ant&&!trava?'':' disabled')+'>Aproveitar a escala anterior'+(ant?' ('+nomeMes(ant.mes)+')':'')+'</button><button type="button" class="ebt sec mini" data-b="zero"'+(trava?' disabled':'')+'>Começar do zero</button>';
-    h+='<span class="exp"><button type="button" class="ebt mini" data-x="abre">⤓ Exportar PDF ▾</button><div class="exp-m" hidden><button type="button" data-x="e">Só a escala<small>Para mandar aos bombeiros</small></button><button type="button" data-x="er">Escala e relatório</button><button type="button" data-x="elr">Escala, logbook e relatório<small>Completo</small></button></div></span>';
+    h+='<span class="exp"><button type="button" class="ebt mini" data-x="abre">⤓ Exportar PDF ▾</button><div class="exp-m" hidden><button type="button" data-x="e">Só a escala<small>Para mandar aos bombeiros</small></button>'+(RO?'':'<button type="button" data-x="er">Escala e relatório</button><button type="button" data-x="elr">Escala, logbook e relatório<small>Completo</small></button>')+'</div></span>';
     h+='</div></div>';
     if(editavel)h+='<div class="efer"></div>';
+    else if(RO&&F.length)h+='<div class="aus-res"><b>Férias:</b> '+F.map(f=>esc(nomeB(f.bombeiro_id))+' ('+dm(f.inicio)+' a '+dm(f.fim)+(f.substituto_id?', cobre '+esc(nomeB(f.substituto_id)):'')+')').join(' · ')+'</div>';
     h+='<div class="eaus"></div>';
     h+='<div class="xl-wrap"><div class="xl-sc'+(trava?' travada':'')+'"><table class="xl"><thead><tr><th rowspan="2" class="cdia">Dia</th><th colspan="6" class="hd">☀ Diurno</th><th colspan="4" class="hn">☾ Noturno</th></tr><tr class="sub"><th>Time</th><th>Posto 01<small>07h–19h</small></th><th>Posto 02<small>07h–19h</small></th><th>Posto 03<small>07h–19h</small></th><th>Posto 04<small>10h–22h</small></th><th>Posto 05<small>10h–22h</small></th><th class="sep">Time</th><th>Posto 01<small>19h–07h</small></th><th>Posto 02<small>19h–07h</small></th><th>Posto 03<small>19h–07h</small></th></tr></thead><tbody>';
     for(let i=1;i<=diasMes(x.mes);i++){const d=x.mes+'-'+String(i).padStart(2,'0'),w=new Date(d+'T12:00:00').getDay(),pd=K[d+'|dia|1']||K[d+'|dia|2'],pn=K[d+'|noite|1']||K[d+'|noite|2'];
@@ -1036,11 +1055,11 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
       [1,2,3,4,5].forEach(po=>h+=cel(K[d+'|dia|'+po]));h+='<td class="sep"><span class="tm t-'+(pn?pn.equipe.toLowerCase():'')+'">'+eqNome(pn&&pn.equipe)+'</span></td>';[1,2,3].forEach(po=>h+=cel(K[d+'|noite|'+po]));h+='</tr>'}
     h+='</tbody></table>'+(trava?'<div class="trava-msg">🔒 Marque as férias do mês (ou "Sem férias neste mês") para liberar a escala.</div>':'')+'</div>';
     h+='<p class="nota"><span class="lg lg-fds"></span>fim de semana <span class="lg lg-fer"></span>feriado <span class="lg lg-vz"></span>vazio <span class="lg lg-cf"></span>conflito'+(editavel?' · Clique num nome para trocar; o site pergunta antes de salvar.':'')+'</p></div>';
-    if(!x._postos)h+='<section class="ecard e-vers" hidden><div class="ecard-h"><h4>Versões anteriores</h4><span class="eprev">a mais nova em cima</span></div><div class="e-vl"></div></section>';
-    h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
-    h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
+    if(!x._postos&&!RO)h+='<section class="ecard e-vers" hidden><div class="ecard-h"><h4>Versões anteriores</h4><span class="eprev">a mais nova em cima</span></div><div class="e-vl"></div></section>';
+    if(!RO)h+='<section class="ecard"><div class="ecard-h"><h4>Logbook</h4><span class="e-logc"></span></div><div class="e-log"></div></section>';
+    if(!RO)h+='<section class="ecard"><div class="ecard-h"><h4>Relatório por bombeiro</h4><span class="eprev">prévia · a validar com o RH</span></div><div class="e-rel"></div></section></div>';
     box.innerHTML=h;
-    if(!x._postos)versoes(box,x);
+    if(!x._postos&&!RO)versoes(box,x);
     const em=box.querySelector('.exp-m');box.querySelectorAll('[data-x]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.x==='abre'){em.hidden=!em.hidden;return}em.hidden=true;exporta(box,b.dataset.x)});
     document.addEventListener('click',ev=>{if(!ev.target.closest('.exp'))em.hidden=true});
     if(editavel){
@@ -1055,7 +1074,10 @@ if(document.getElementById('trava'))addEventListener('snier-login',()=>{carregar
   const hora=q=>new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','');
   const ICO={criou:'＋',importou:'⇩',trocou:'⇄',desfez:'↶',refez:'↷',aproveitou:'⧉',zerou:'○','sugestão':'✓',ferias:'☂',ausencia:'✚'};
   function refresca(box){
-    const st=box._st,{x,P,L,F,ID,editavel}=st,FX=FA(st),{cf,lista}=conflitos(P,FX);st.sug=[];
+    const st=box._st,{x,P,L,F,ID,editavel}=st;
+    if(!box.querySelector('.e-log')){box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=p.bombeiro_id?'':'vz';td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'—'});
+      const n=P.filter(p=>p.bombeiro_id).length;box.querySelector('.e-info').innerHTML='<span class="chip">'+n+' de '+diasMes(x.mes)*8+' plantões</span>';return} // nível Bombeiro: só a grade
+    const FX=FA(st),{cf,lista}=conflitos(P,FX);st.sug=[];
     const n=P.filter(p=>p.bombeiro_id).length,tot=diasMes(x.mes)*8;
     box.querySelector('.e-info').innerHTML='<span class="chip">'+n+' de '+tot+' plantões</span>'+(tot-n?(()=>{const v=tot-n,d=new Set(P.filter(p=>!p.bombeiro_id).map(p=>p.data)).size;return '<span class="chip chip-am">'+v+(v>1?' postos vazios':' posto vazio')+(d?' em '+d+(d>1?' dias':' dia'):'')+'</span>'})():'')+(lista.length?'<span class="chip chip-ve">'+lista.length+' conflito'+(lista.length>1?'s':'')+'</span>':'<span class="chip chip-ok">sem conflitos</span>');
     box.querySelectorAll('td[data-pid]').forEach(td=>{const p=ID[td.dataset.pid];td.className=cf[p.id]?'cf':(p.bombeiro_id?'':'vz');if(!editavel)td.textContent=p.bombeiro_id?nomeB(p.bombeiro_id):'—'});
