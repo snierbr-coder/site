@@ -195,6 +195,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .agl input{display:block;width:100%;margin-top:3px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:6px 8px;color:#0F2A44;background:#fff}.agl input:disabled{background:#F4F6FA}
 .hh{display:flex;align-items:center;gap:4px;margin-top:3px}.hh input{margin-top:0}.hh i{font-style:normal;color:#4B5B6E}
 .agq{display:block;margin-top:6px;color:#6B7A8C;font-size:12px}
+.info{position:relative;display:inline-grid;place-items:center;cursor:help;color:#1F4E9A;font-weight:700;outline:none}
+.info::after{content:attr(data-dica);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;background:#0F2A44;color:#fff;font:500 13px/1.45 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:8px 11px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:normal;text-align:left;opacity:0;visibility:hidden;transition:opacity .15s;z-index:30;pointer-events:none}
+.info:hover::after,.info:focus::after,.info.on::after,h4.sec:hover>.info::after,label.tit:hover>.info::after{opacity:1;visibility:visible}
 @media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
 .agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
 .agl.agform>label:nth-child(5){grid-column:1/3}.agl.agform>label:nth-child(6){grid-column:3/5}
@@ -331,6 +334,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       else{const n=proximoDe(p);o={t,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}}
       if(RED.i!=null)p.recados[RED.i]=o;else p.recados.push(o);RED=null;folha();sync(p);aviso('✔ Recado salvo e enviado para a Agenda do turno')};
   }
+  document.addEventListener('click',e=>{const i=e.target.closest('.info');document.querySelectorAll('.info.on').forEach(x=>{if(x!==i)x.classList.remove('on')});if(i)i.classList.toggle('on')});
   const DICA={prog:'São as atividades que estão programadas para realização no turno de hoje.',real:'Registrar todas as atividades realizadas durante o plantão.'};
   const sv=()=>'<button type="button" class="addb svb" data-sv>💾 Salvar</button>';
   const aviso=t=>{let d=document.getElementById('toastLv');if(!d){d=document.createElement('div');d.id='toastLv';d.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99;background:#1E8E4E;color:#fff;font:700 15px Inter,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 4px 14px #0003';document.body.append(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2500)};
@@ -382,7 +386,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function progHtml(p,edita){
     if(!p.prog)p.prog=[];
     const usadas=p.prog.map(x=>x.a);
-    let h='<h4 class="sec" title="'+DICA.prog+'">2 · Atividades programadas <span class="info" title="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
+    let h='<h4 class="sec">2 · Atividades programadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.prog+'" data-dica="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
     if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+
       '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
     h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+':</span>'+
@@ -451,7 +455,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       '<h4 class="sec">1 · Efetivo e recursos'+(edita?sv():'')+'</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+
       '<div class="campo"><label class="tit sub3">1.4 Observações sobre efetivo, extra, folga programada ou trocas de plantão'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
-      '<div class="campo"><label class="tit sub3" title="'+DICA.real+'">2.1 Atividades realizadas <span class="info" title="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
+      '<div class="campo"><label class="tit sub3">2.1 Atividades realizadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.real+'" data-dica="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
       '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv():'')+'</h4>'+agHtml(p,'treinReal',edita)+
       '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?addB('inter')+sv():'')+'</h4>'+listaNum(p,'inter',edita,'Nenhuma intercorrência')+
       '<h4 class="sec">5 · Recados e orientações para a troca de turno'+(edita?'<button type="button" class="addb" data-rnovo>＋ Adicionar</button>'+sv():'')+'</h4>'+recHtml(p,edita)+
