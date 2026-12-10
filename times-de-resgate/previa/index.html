@@ -302,7 +302,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 </header>
 <main class="tr">
   <div class="fcli"><img src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão dos Times de Resgate</b><span class="loc">Shopping Vila Velha</span><span class="quem"><span id="quemNome">Magno</span><span class="nivel" id="quemNivel">Administrativo</span><button type="button" class="sair">Sair</button></span></div>
-  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="cal" id="tCal">Calendário</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="escala" id="tEscala">Escala</button><button type="button" data-t="bomb" id="tBomb" hidden>Bombeiros</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="cal" id="tCal">Calendário</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="postos" id="tPostos">Postos</button><button type="button" data-t="escala" id="tEscala">Escala</button><button type="button" data-t="bomb" id="tBomb" hidden>Bombeiros</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
 
   <section class="pane" id="pEscala" hidden><div class="bgx">
   <section id="escala" aria-label="Escala">
@@ -331,6 +331,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 
   <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os assuntos, orientações, treinamentos e atividades agendados, com a cor do status. Clique num item para ver os detalhes.</p></section>
 
+  <section class="pane" id="pPostos" hidden><iframe id="frPostos" title="Distribuição dos postos" style="width:100%;height:2400px;border:0;display:block"></iframe></section>
   <section class="pane" id="pLivro">
     <div class="livro">
       <div class="lista" id="lista"></div>
@@ -622,7 +623,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     }catch(e){w.document.body.innerHTML='<p style="font:16px Arial;padding:20px">Não foi possível gerar o PDF: '+esc(e.message||e)+'</p>'}
   }
 
-  function aba(t){['cert','livro','agenda','cal','escala','bomb'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda();if(t==='cal')cal();if(t==='bomb'&&window.snierBombCarrega)window.snierBombCarrega()}
+  window.addEventListener('message',e=>{const h=e.data&&e.data.snierPostosAltura;const f=document.getElementById('frPostos');if(h&&f)f.style.height=(h+20)+'px'});
+  function aba(t){if(t==='postos'){const f=document.getElementById('frPostos');if(f&&!f.src)f.src='/times-de-resgate/postos/'}['cert','livro','agenda','cal','escala','bomb','postos'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda();if(t==='cal')cal();if(t==='bomb'&&window.snierBombCarrega)window.snierBombCarrega()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
   // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;

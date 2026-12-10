@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distribuição dos postos – SNIER</title>
+<meta name="robots" content="noindex"><meta name="x" content="Amostra de planejamento da distribuição de bombeiros por posto e por hora num plantão, com horário de almoço e atividades de cada bombeiro. A pessoa escolhe quem fica em cada posto a cada hora e a página mostra na hora quem está com mais horas ou vezes em cada posto, conflitos e sugestões de troca. Parece uma grade de escala por hora com um painel de equilíbrio ao lado.">
+<style>
+/* VOICE: prático, de base de bombeiros; pouco texto, tudo à mão
+   IDEA: a folha de escala de postos da parede da base, que confere sozinha
+   PICTURE: a própria grade hora × posto, com as cores de cada bombeiro
+   COLOUR and TYPE: azul-marinho BG #1F273F, amarelo BG #FCE61A, cores dos bombeiros da planilha; Barlow
+   LAYOUT: grade em cima, painel de equilíbrio ao lado (abaixo no celular), atividades e perguntas embaixo */
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0E1320);--card:light-dark(#fff,#171E2E);--ink:light-dark(#141B2B,#E8ECF4);--mut:light-dark(#5A6578,#9AA6BA);--nav:#1F273F;--ama:#FCE61A;--lin:light-dark(#DCE2EC,#2A3348);--ok:#1E8E4E;--al:#C77700;--er:#C62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:var(--nav);color:#fff;font-weight:700;cursor:pointer}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--lin)}.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--nav);color:#fff;padding:18px max(4vw,16px) 16px;border-bottom:5px solid var(--ama)}
+.top h1{font-size:clamp(28px,4.5vw,42px)}.top p{margin:6px 0 0;color:#C9D2E4;max-width:70ch}
+.amostra{display:inline-block;margin-top:8px;background:var(--ama);color:#1F273F;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
+</style>
+<header class="top">
+  <h1>Distribuição dos postos do plantão</h1>
+  <p>Escolha quem fica em cada posto a cada hora. O painel ao lado confere na hora quem está a mais, quem está a menos e se alguém ficou em dois lugares ao mesmo tempo.</p>
+  <span class="amostra">Versão de teste (10/12/2026): começa com a escala do Time Alfa. Fica salvo só neste aparelho; ainda não vai para o livro.</span>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:18px max(4vw,16px);max-width:1400px;margin:0 auto}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:14px}
+.card h2{font-size:24px;margin-bottom:8px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.barra label{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.barra select{min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card);padding:0 8px}
+.scroll{overflow-x:auto}
+table.g{border-collapse:separate;border-spacing:3px;width:100%}
+.g th{font:700 15px 'Barlow Condensed',sans-serif;background:var(--nav);color:#fff;padding:6px;border-radius:6px;white-space:nowrap}
+.g th.alm{background:#3B1F57}
+.g td{padding:0}
+.g td.h{font-weight:700;font-size:14px;white-space:nowrap;padding:0 6px;color:var(--mut)}
+.g select{width:100%;min-width:64px;min-height:40px;border-radius:8px;border:1px solid var(--lin);text-align:center;font-weight:700;background:var(--card);appearance:none;-webkit-appearance:none;cursor:pointer}
+.g select.fe{background:repeating-linear-gradient(45deg,light-dark(#E4E7EE,#232B3D) 0 6px,light-dark(#EEF1F6,#1B2233) 6px 12px);color:var(--mut);font-weight:600}
+.g select.no{background:#2C2346;color:#D9CCF5}
+.g select.cf{outline:3px solid var(--er);outline-offset:-1px}
+.almc{display:flex;gap:3px;flex-wrap:wrap}
+.almc button{width:34px;min-height:40px;border-radius:8px;border:1px solid var(--lin);background:var(--card);font-weight:700;cursor:pointer;opacity:.45}
+.almc button.on{opacity:1;color:#fff;border-color:transparent}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;color:#fff;font-weight:700;font-size:14px}
+</style>
+<main class="wrap">
+<section class="card" aria-labelledby="tGrade">
+  <h2 id="tGrade">Grade de postos por hora</h2>
+  <div class="barra">
+    <label>Distribuir um posto automaticamente
+      <select id="selAuto"></select></label>
+    <button class="btn" id="bAuto" type="button">Distribuir</button>
+    <button class="btn sec" id="bDesf" type="button" disabled>Desfazer</button>
+    <button class="btn sec" id="bLimpa" type="button">Voltar à amostra</button>
+  </div>
+  <div class="scroll"><table class="g" id="grade"></table></div>
+  <div class="leg" id="leg"></div>
+  <p style="font-size:14px;color:var(--mut);margin:10px 0 0">"Fechado" = o posto não funciona naquela hora (na planilha, as células pretas). "Noturno" = horário coberto pelo bombeiro de plantão da noite. Na coluna Almoço, toque nos números de quem almoça naquela hora.</p>
+</section>
+
+<style>
+.res h3{font-size:19px;margin:14px 0 6px}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+.t th,.t td{border-bottom:1px solid var(--lin);padding:6px 4px;text-align:right}
+.t th:first-child,.t td:first-child{text-align:left}
+.t th{font-size:13px;color:var(--mut);font-weight:600}
+.t td.mais{color:var(--er);font-weight:700}.t td.menos{color:var(--al);font-weight:700}
+.al{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}
+.al.er{background:light-dark(#FDECEA,#3A1A1C);border-left:5px solid var(--er)}
+.al.av{background:light-dark(#FFF4E0,#3A2C12);border-left:5px solid var(--al)}
+.al.ok{background:light-dark(#E6F4EC,#123222);border-left:5px solid var(--ok)}
+.al.in{background:light-dark(#EEF2F8,#1C2436);border-left:5px solid #5A6F99}
+.al .btn{min-height:36px;padding:4px 10px;margin-top:6px;font-size:14px}
+</style>
+<aside class="card res" aria-labelledby="tEq">
+  <h2 id="tEq">Equilíbrio entre os bombeiros</h2>
+  <div id="alertas"></div>
+  <h3>Horas por posto</h3>
+  <div class="scroll"><table class="t" id="tabHoras"></table></div>
+  <p style="font-size:13px;color:var(--mut);margin:6px 0 0">Vermelho = acima do justo · laranja = abaixo do justo. Justo = horas do posto ÷ bombeiros, arredondado para baixo e para cima.</p>
+</aside>
+</main>
+
+<style>
+.wrap2{padding:0 max(4vw,16px) 18px;max-width:1400px;margin:0 auto;display:grid;gap:18px}
+.ats{display:grid;gap:8px}
+.at{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.at textarea{width:100%;min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:8px;background:var(--card);resize:vertical}
+.cfg{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.cfg label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.cfg input{min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card);width:120px}
+.perg ol{margin:6px 0 0;padding-left:22px}.perg li{margin:6px 0}
+.pdf{font-size:14px}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.cart{background:light-dark(#F7F8FB,#1C2436);border-radius:8px;padding:8px 10px;font-size:14px}
+@media print{body{background:#fff;color:#000}.top,.wrap,.wrap2>.card:not(#prevCard),.noprint{display:none!important}.card{border:0}}
+.pdf table{border-collapse:collapse;width:100%}.pdf td,.pdf th{border:1px solid #9AA3B2;padding:4px;text-align:center}.pdf th{background:#1F273F;color:#fff}
+</style>
+<section class="wrap2">
+  <div class="card">
+    <h2>Atividades de cada bombeiro</h2>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Na planilha: vistoria e atividades por número (antes da abertura do shopping e ao longo do dia).</p>
+    <div class="ats" id="ats"></div>
+    <label style="display:grid;gap:4px;margin-top:12px;font-weight:600;font-size:14px">Bombeiro de plantão da noite (19h às 22h)
+      <input id="noite" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)" placeholder="Ex.: números ou nomes"></label>
+  </div>
+  <div class="card">
+    <h2>Ajustes da grade</h2>
+    <div class="cfg">
+      <label>Quantos bombeiros<input id="nB" type="number" min="2" max="12"></label>
+      <label>Novo posto<input id="nP" placeholder="Ex.: P4"></label>
+      <button class="btn sec" id="bAddP" type="button">＋ Posto</button>
+      <label>Remover posto<select id="rmP" style="min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card)"></select></label>
+      <button class="btn sec" id="bRmP" type="button">Remover</button>
+    </div>
+  </div>
+  <div class="card pdf" id="prevCard">
+    <div class="barra noprint"><button class="btn" id="bImg" type="button">📷 Gerar imagem / WhatsApp</button><button class="btn sec" id="bPdf" type="button">📄 Gerar PDF</button></div>
+    <h2>Distribuição dos postos <small id="dtPrev" style="font-size:16px;color:var(--mut)"></small></h2>
+    <div id="prev" class="scroll"></div>
+  </div>
+  <div class="card perg">
+    <h2>Perguntas para a Lara (ou para quem monta a escala)</h2>
+    <ol>
+      <li>O que significam <b>P6</b>, <b>P5</b> e <b>PA</b>? Onde fica cada posto? Existem outros postos (P1 a P4, ronda, portaria, CFTV)?</li>
+      <li>As células <b>pretas</b> de P6 e P5 querem dizer que o posto <b>não funciona</b> nesse dia, ou que ainda falta preencher?</li>
+      <li>Por que o PA só começa às <b>11h</b>? É a hora em que o shopping abre? Isso muda no domingo, feriado ou em data de evento?</li>
+      <li>Cada número (1 a 5) é sempre o mesmo bombeiro no mês, ou o número muda a cada plantão? Quem escolhe quem é o 1, o 2…?</li>
+      <li>O que conta para "ninguém ficar mais que o outro": <b>número de vezes</b> no posto, <b>horas</b> no posto, ou os dois? Vale por posto ou somando todos os postos?</li>
+      <li>Um bombeiro pode ficar <b>duas horas seguidas</b> no mesmo posto? Existe um máximo de horas seguidas?</li>
+      <li>Depois do almoço, tem que esperar um tempo para voltar ao posto?</li>
+      <li>Almoço: sempre 1 hora, entre 11h e 15h? Quantos podem almoçar ao mesmo tempo (na planilha, 4 e 5 almoçam juntos às 14h)?</li>
+      <li>A atividade de cada número (ex.: o 2 é condutor e faz a casa de bombas) tira o bombeiro do posto? Em que horário?</li>
+      <li>O que é "Vistoria" e "Retorno" na planilha? Têm horário fixo?</li>
+      <li>"Obra das 10h" e "obra das 16h": é ronda nas obras do shopping? Duram quanto tempo?</li>
+      <li>Quando sai uma remoção (ambulância), quem cobre o posto de quem saiu? Isso entra na conta do equilíbrio?</li>
+      <li>Com bombeiro extra, troca ou atestado no dia, quem entra herda o número de quem saiu?</li>
+      <li>A distribuição deve ser equilibrada <b>no dia</b> ou ao longo do <b>mês</b> (quem ficou a mais hoje fica a menos no próximo plantão)?</li>
+      <li>De 19h a 22h aparece "Noturno" e "Bombeiro de plantão". Quem fica? E depois das 22h, como funciona?</li>
+      <li>O time da noite também usa uma grade como essa?</li>
+    </ol>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A',11:'#6B8E23',12:'#8B4513'};
+const HORAS=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+const hh=h=>String(h).padStart(2,'0')+'h';
+function amostra(){const F='F',N='N';
+  return {nb:5,postos:['P6','P5','PA'],
+    g:{P6:HORAS.map(h=>h>=19?N:F),P5:HORAS.map(h=>h>=19?N:F),PA:[F,F,F,2,5,4,1,3,2,5,4,N,N,N]},
+    alm:{11:[1],12:[2],13:[3],14:[4,5]},
+    at:{1:'Organização de escala / Montagem da passagem de plantão / Check list da sala de atendimento',2:'Casa de bombas no início e no final / Condutor / Check list da ambulância',3:'Check list da Ecobase no início do plantão',4:'Obra das 16h / Check list do kit crise',5:'Obra das 10h / Check list do bunker extra e do kit em altura'},noite:''}}
+let S;try{S=JSON.parse(localStorage.getItem('snierPostosAmostra')||'null')}catch(e){S=null}
+if(!S||!S.postos)S=amostra();
+let HIST=null;
+const salva=()=>{try{localStorage.setItem('snierPostosAmostra',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BS=()=>Array.from({length:S.nb},(_,i)=>i+1);
+const almDe=h=>(S.alm[h]||[]);
+const chip=b=>'<span class="chip" style="background:'+COR[b]+'">'+b+'</span>';
+
+function grade(){
+  let h='<tr><th>Hora</th>'+S.postos.map(p=>'<th>'+esc(p)+'</th>').join('')+'<th class="alm">Almoço</th></tr>';
+  const conf=conflitos();
+  HORAS.forEach((H,i)=>{h+='<tr><td class="h">'+hh(H)+'–'+hh(H+1)+'</td>';
+    S.postos.forEach(p=>{const v=S.g[p][i];const cls=v==='F'?'fe':v==='N'?'no':'';const cf=conf.cel[p+'|'+i]?' cf':'';
+      const st=typeof v==='number'?' style="background:'+COR[v]+';color:#fff;border-color:transparent"':'';
+      h+='<td><select class="'+cls+cf+'" data-p="'+esc(p)+'" data-i="'+i+'" aria-label="'+esc(p)+' '+hh(H)+'"'+st+'><option value="">—</option>'+BS().map(b=>'<option value="'+b+'"'+(v===b?' selected':'')+'>'+b+'</option>').join('')+'<option value="F"'+(v==='F'?' selected':'')+'>Fechado</option><option value="N"'+(v==='N'?' selected':'')+'>Noturno</option></select></td>'});
+    h+='<td><div class="almc">'+(H>=10&&H<=16?BS().map(b=>{const on=almDe(H).includes(b);return '<button type="button" class="'+(on?'on':'')+'" data-a="'+H+'" data-b="'+b+'" aria-pressed="'+on+'"'+(on?' style="background:'+COR[b]+'"':'')+'>'+b+'</button>'}).join(''):'')+'</div></td></tr>'});
+  $('#grade').innerHTML=h;
+  $('#leg').innerHTML=BS().map(b=>chip(b)+' bombeiro '+b).join(' · ');
+  document.querySelectorAll('#grade select').forEach(s=>s.onchange=()=>{guarda();const v=s.value;S.g[s.dataset.p][+s.dataset.i]=v===''?'':(v==='F'||v==='N')?v:+v;tudo()});
+  document.querySelectorAll('#grade [data-a]').forEach(b=>b.onclick=()=>{guarda();const H=+b.dataset.a,n=+b.dataset.b,L=S.alm[H]||(S.alm[H]=[]);const k=L.indexOf(n);k>=0?L.splice(k,1):L.push(n);tudo()});
+}
+function conflitos(){const cel={},msg=[];
+  HORAS.forEach((H,i)=>{const visto={};S.postos.forEach(p=>{const v=S.g[p][i];if(typeof v!=='number')return;(visto[v]=visto[v]||[]).push(p);
+      if(almDe(H).includes(v)){cel[p+'|'+i]=1;msg.push('Às '+hh(H)+' o bombeiro '+v+' está no '+p+' e também no almoço.')}});
+    Object.entries(visto).forEach(([b,ps])=>{if(ps.length>1){ps.forEach(p=>cel[p+'|'+i]=1);msg.push('Às '+hh(H)+' o bombeiro '+b+' está em dois postos ao mesmo tempo ('+ps.join(' e ')+').')}})});
+  return {cel,msg}}
+function contas(){const c={};BS().forEach(b=>{c[b]={tot:0,vz:{}};S.postos.forEach(p=>c[b][p]=0)});
+  S.postos.forEach(p=>{let ant=null;S.g[p].forEach(v=>{if(typeof v==='number'&&c[v]){c[v][p]++;c[v].tot++;if(v!==ant)c[v].vz[p]=(c[v].vz[p]||0)+1}ant=v})});return c}
+function livre(b,i){const H=HORAS[i];if(almDe(H).includes(b))return false;return !S.postos.some(p=>S.g[p][i]===b)}
+function painel(){
+  const c=contas(),cf=conflitos(),A=[],nb=S.nb;
+  cf.msg.forEach(m=>A.push(['er','⚠ '+m]));
+  BS().forEach(b=>{if(!Object.values(S.alm).some(L=>L.includes(b)))A.push(['av','O bombeiro '+b+' ainda não tem horário de almoço.'])});
+  const lim={};
+  [...S.postos,'tot'].forEach(p=>{const H=BS().reduce((s,b)=>s+(p==='tot'?c[b].tot:c[b][p]),0);if(!H)return;const lo=Math.floor(H/nb),hi=Math.ceil(H/nb);lim[p]={lo,hi};
+    const nome=p==='tot'?'somando todos os postos':'no '+p;
+    const mais=BS().filter(b=>(p==='tot'?c[b].tot:c[b][p])>hi),menos=BS().filter(b=>(p==='tot'?c[b].tot:c[b][p])<lo);
+    if(!mais.length&&!menos.length){A.push([H%nb?'in':'ok',(H%nb?'ℹ ':'✔ ')+'Equilibrado '+nome+': '+H+' h para '+nb+' bombeiros'+(H%nb?'. Como não divide por igual, '+(H%nb)+' bombeiro(s) ficam com '+hi+' h e os outros com '+lo+' h. Essa diferença de 1 hora não tem como evitar.':' ('+lo+' h cada).')]);return}
+    mais.forEach(b=>{const s=p==='tot'?null:sugestao(p,b,menos);
+      A.push(['av','O bombeiro '+b+' está com '+(p==='tot'?c[b].tot:c[b][p])+' h '+nome+' (o justo é até '+hi+' h).'+(s?' Sugestão: às '+hh(HORAS[s.i])+' no '+p+', troque o '+b+' pelo '+s.u+'.':(p==='tot'?'':' Não encontrei troca possível: quem está abaixo não está livre nesse horário.')),s?{p,i:s.i,u:s.u}:null])});
+    menos.forEach(b=>A.push(['av','O bombeiro '+b+' está com '+(p==='tot'?c[b].tot:c[b][p])+' h '+nome+' (o justo é pelo menos '+lo+' h).']))});
+  $('#alertas').innerHTML=A.map((a,k)=>'<div class="al '+a[0]+'">'+esc(a[1])+(a[2]?'<br><button class="btn" type="button" data-sug="'+k+'">Aplicar a troca</button>':'')+'</div>').join('');
+  document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>{const x=A[+b.dataset.sug][2];guarda();S.g[x.p][x.i]=x.u;tudo()});
+  $('#tabHoras').innerHTML='<tr><th>Bombeiro</th>'+S.postos.map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Total</th><th>Almoço</th></tr>'+
+    BS().map(b=>{const cl=(p,v)=>lim[p]?(v>lim[p].hi?'mais':v<lim[p].lo?'menos':''):'';const al=Object.keys(S.alm).filter(H=>S.alm[H].includes(b)).map(H=>hh(+H)).join(', ')||'—';
+      return '<tr><td>'+chip(b)+'</td>'+S.postos.map(p=>'<td class="'+cl(p,c[b][p])+'">'+c[b][p]+' h'+(c[b].vz[p]>1?' <small>('+c[b].vz[p]+'×)</small>':'')+'</td>').join('')+'<td class="'+cl('tot',c[b].tot)+'"><b>'+c[b].tot+' h</b></td><td>'+al+'</td></tr>'}).join('');
+}
+function sugestao(p,b,menos){const c=contas();const alvo=(menos.length?menos:BS().filter(u=>u!==b)).sort((x,y)=>c[x][p]-c[y][p]);
+  for(const u of alvo){if(c[u][p]+1>c[b][p]-1)continue;for(let i=0;i<HORAS.length;i++){if(S.g[p][i]===b&&livre(u,i))return {i,u}}}return null}
+function auto(p){guarda();const c=contas();BS().forEach(b=>c[b][p]=0);
+  S.g[p]=S.g[p].map(v=>typeof v==='number'?'':v);
+  let ult=null;S.g[p].forEach((v,i)=>{if(v!=='')return;const cand=BS().filter(b=>livre(b,i)&&b!==ult).sort((x,y)=>c[x][p]-c[y][p]||c[x].tot-c[y].tot||x-y);
+    const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;ult=b}});tudo()}
+function ativ(){
+  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
+  document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
+  document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{S.at[t.dataset.at]=t.value;salva();previa()});
+  $('#noite').value=S.noite||'';
+}
+function previa(){
+  let h='<table><tr><th>Hora</th>'+S.postos.map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Almoço</th></tr>'+HORAS.map((H,i)=>'<tr><td>'+hh(H)+'–'+hh(H+1)+'</td>'+S.postos.map(p=>{const v=S.g[p][i];return '<td>'+(v==='F'?'fechado':v==='N'?'noturno':v===''?'':esc(v))+'</td>'}).join('')+'<td>'+almDe(H).join(', ')+'</td></tr>').join('')+'</table>';
+  h+='<p style="margin:8px 0 4px"><b>Atividades:</b></p>'+BS().filter(b=>S.at[b]).map(b=>'<div>'+b+' – '+esc(S.at[b])+'</div>').join('')+(S.noite?'<p><b>Bombeiro de plantão da noite:</b> '+esc(S.noite)+'</p>':'');
+  const nm=b=>((S.nm||{})[b]||'').trim();
+  h+='<h3 style="margin:14px 0 6px;font-size:19px">Cartão de cada bombeiro</h3><div class="cartoes">'+BS().map(b=>{const L=[];HORAS.forEach((H,i)=>{const p=S.postos.find(p=>S.g[p][i]===b);if(p)L.push(hh(H)+'–'+hh(H+1)+': '+esc(p));if(almDe(H).includes(b))L.push(hh(H)+'–'+hh(H+1)+': ALMOÇO')});
+    return '<div class="cart" style="border-left:8px solid '+COR[b]+'"><b>'+b+(nm(b)?' – '+esc(nm(b)):'')+'</b><div>'+(L.length?L.join('<br>'):'Sem posto marcado')+'</div>'+(S.at[b]?'<div style="margin-top:4px"><i>Atividades:</i> '+esc(S.at[b])+'</div>':'')+'</div>'}).join('')+'</div>';
+  $('#prev').innerHTML=h;avisaAltura()}
+function avisaAltura(){try{parent.postMessage({snierPostosAltura:document.documentElement.scrollHeight},'*')}catch(e){}}
+async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerando…';
+  try{const c=await html2canvas($('#prevCard'),{backgroundColor:'#ffffff',scale:2});const blob=await new Promise(r=>c.toBlob(r,'image/png'));const nome='postos-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.png';
+    const f=new File([blob],nome,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Distribuição dos postos'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}}
+  catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar a imagem: '+(e.message||e))}
+  b.disabled=false;b.textContent='📷 Gerar imagem / WhatsApp'}
+function cfg(){$('#nB').value=S.nb;$('#selAuto').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST}
+function guarda(){HIST=JSON.stringify(S)}
+function tudo(){S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
+$('#bAuto').onclick=()=>auto($('#selAuto').value);
+$('#bDesf').onclick=()=>{if(HIST){S=JSON.parse(HIST);HIST=null;tudo()}};
+$('#bLimpa').onclick=()=>{guarda();S=amostra();tudo()};
+$('#nB').onchange=()=>{const n=Math.max(2,Math.min(12,+$('#nB').value||5));guarda();S.nb=n;tudo()};
+$('#bAddP').onclick=()=>{const n=$('#nP').value.trim().toUpperCase();if(!n||S.postos.includes(n))return;guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo()};
+$('#bRmP').onclick=()=>{const n=$('#rmP').value;if(!n||S.postos.length<2)return;guarda();S.postos=S.postos.filter(p=>p!==n);delete S.g[n];tudo()};
+$('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
+$('#noite').oninput=()=>{S.noite=$('#noite').value;salva();previa()};
+tudo();
+}
+</script>
+</body>
+</html>
