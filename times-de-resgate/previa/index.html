@@ -198,6 +198,10 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .info{position:relative;display:inline-grid;place-items:center;cursor:help;color:#1F4E9A;font-weight:700;outline:none}
 .info::after{content:attr(data-dica);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;background:#0F2A44;color:#fff;font:500 13px/1.45 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:8px 11px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:normal;text-align:left;opacity:0;visibility:hidden;transition:opacity .15s;z-index:30;pointer-events:none}
 .info:hover::after,.info:focus::after,.info.on::after,h4.sec:hover>.info::after,label.tit:hover>.info::after{opacity:1;visibility:visible}
+.atl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 10px;max-height:180px;overflow-y:auto;padding-right:6px;border-bottom:1px solid #DCE3EA;padding-bottom:6px;margin-bottom:6px}
+.atl::-webkit-scrollbar{width:8px}.atl::-webkit-scrollbar-thumb{background:#B8C4D3;border-radius:6px}
+.lst1{max-height:none!important;overflow:visible!important}
+.addat{grid-column:1/-1}
 @media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
 .agl.nxform{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
@@ -386,15 +390,17 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   const sing=w=>w.length>4&&/oes$|aes$/.test(w)?w.slice(0,-3)+'ao':w.length>4&&/(r|s|z)es$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;
   const chave=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!ENCHE.has(w)).map(sing).join(' ');
   const dist=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
-  const parecida=t=>{const k=chave(t);if(!k)return null;for(const c of CAT){const kc=chave(c);if(kc===k)return c;const lim=Math.min(k.length,kc.length)>=8?2:1;if(dist(k,kc)<=lim)return c}return null};
+  const num=t=>(t.match(/\d+/g)||[]).join(' ');
+  const parecida=t=>{const k=chave(t);if(!k)return null;for(const c of CAT){const kc=chave(c);if(kc===k)return c;if(num(k)!==num(kc))continue;const lim=Math.min(k.length,kc.length)>=8?2:1;if(dist(k,kc)<=lim)return c}return null};
   function progHtml(p,edita){
     if(!p.prog)p.prog=[];
     const usadas=p.prog.map(x=>x.a);
+    const PRES=[...new Set([...(p.nomes||[]).filter(Boolean),...(p.trocas||[]).map(t=>t.x).filter(n=>n&&n!=='—'),...(p.extras||[]).map(e=>e.n)])].sort((a,b)=>a.localeCompare(b));
     let h='<h4 class="sec">2 · Atividades programadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.prog+'" data-dica="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
-    if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+
+    if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+'<div class="atl">'+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+'</div>'+
       '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
     h+=p.prog.length?'<div class="progs">'+p.prog.map((x,i)=>'<div class="prog"><div class="pt"><span class="sn">Atividade '+(i+1)+':</span>'+
-      (edita?'<details class="dd pdd"><summary>Bombeiros ▾</summary><div class="lst">'+FXB+TODOS.map(n=>'<label><input type="checkbox" data-pb="'+i+'" value="'+n+'"'+(x.b.includes(n)?' checked':'')+'> '+n+'</label>').join('')+'</div></details><button type="button" class="px" data-pr="'+i+'" title="Tirar esta atividade">✕</button>':'')+'</div>'+
+      (edita?'<details class="dd pdd"><summary>Bombeiros ▾</summary><div class="lst">'+FXB+(()=>{const L=[...new Set([...PRES,...x.b])];return L.length?L.map(n=>'<label><input type="checkbox" data-pb="'+i+'" value="'+esc(n)+'"'+(x.b.includes(n)?' checked':'')+'> '+esc(n)+'</label>').join(''):'<p class="nota" style="margin:0">Preencha o efetivo, as trocas ou o bombeiro extra primeiro.</p>'})()+'</div></details><button type="button" class="px" data-pr="'+i+'" title="Tirar esta atividade">✕</button>':'')+'</div>'+
       '<b class="pa">'+esc(x.a)+'</b><div class="pb">'+(x.b.length?x.b.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">Nenhum bombeiro</span>')+'</div></div>').join('')+'</div>'
       :'<div class="caixa"><span class="ch nada">Nenhuma atividade na programação de hoje</span></div>';
     return h+'</div>';
