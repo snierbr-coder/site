@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Verificar documento · SNIER</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/livro-doc.js?v=20261210d"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F5F8;color:#0F2A44;font:16px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:#0F2A44;color:#fff;padding:16px 20px;border-bottom:4px solid #E8590C}header b{font:700 20px Arial;letter-spacing:.04em}header span{display:block;font-size:13px;color:#C9D3E3}
+main{max-width:980px;margin:0 auto;padding:20px}
+.cx{background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:18px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px}p{margin:6px 0}
+.lin{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+input{font:700 18px monospace;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border:2px solid #C9D2DE;border-radius:10px;flex:1;min-width:240px}
+button{font:700 16px Inter,Arial;background:#1F4E9A;color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.res{border-radius:12px;padding:14px 16px;font-size:16px}.ok{background:#E3F5EA;border:2px solid #1E8E4E;color:#14532D}.no{background:#FDE2E2;border:2px solid #C62828;color:#7F1D1D}.av{background:#FFF4CC;border:2px solid #D4A106;color:#6B4E00}
+.res b{font-size:18px}.res small{display:block;margin-top:4px;word-break:break-all}
+.drop{margin-top:12px;border:3px dashed #9FB3D1;border-radius:12px;padding:22px;text-align:center;background:#F7FAFE;cursor:pointer}.drop.on{background:#EAF1FC;border-color:#1F4E9A}
+iframe{width:100%;height:80vh;border:1px solid #DCE3EA;border-radius:10px;background:#fff}
+.nota{font-size:13px;color:#4B5B6E}
+</style>
+</head>
+<body>
+<header><b>SNIER</b><span>Sistema Nacional Integrado de Emergência e Resgate · Verificação de autenticidade de documentos</span></header>
+<main>
+  <div class="cx">
+    <h1>Verificar um documento</h1>
+    <p>Digite o código de verificação que aparece no documento (ex.: BG-0005-7F3A-9C21-B4E0) ou leia o QR Code.</p>
+    <form class="lin" id="f"><input id="c" autocomplete="off" placeholder="BG-0000-0000-0000-0000" aria-label="Código de verificação"><button type="submit">Verificar</button></form>
+  </div>
+  <div id="out"></div>
+</main>
+<script>
+// Página pública: confere o código no banco do SNIER, mostra o documento oficial e compara o PDF recebido (impressão digital SHA-256).
+(()=>{
+  const $=id=>document.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dh=q=>q?new Date(q).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  let D=null;
+  async function verifica(cod){
+    cod=String(cod||'').trim().toUpperCase();if(!cod)return;$('c').value=cod;
+    $('out').innerHTML='<div class="cx">Consultando…</div>';
+    try{history.replaceState(null,'','?c='+encodeURIComponent(cod))}catch(e){}
+    const r=await sb.rpc('bg_livro_verifica',{p_codigo:cod});
+    if(r.error||!r.data){$('out').innerHTML='<div class="cx"><div class="res no"><b>❌ Código não encontrado</b><small>Este código não existe no banco de dados do SNIER. O documento pode ter sido alterado ou não ter sido emitido pelo sistema.</small></div></div>';return}
+    D=r.data;const s=D.snapshot||{},l=s.livro||{},p=livroNormaliza(l);
+    const st=D.substituido_em?'<div class="res av"><b>⚠️ Código válido, mas esta versão foi substituída</b><small>Em '+dh(D.substituido_em)+' o livro foi alterado e ganhou a versão nova '+esc(D.substituido_por)+'. <a href="?c='+encodeURIComponent(D.substituido_por)+'">Ver a versão atual</a></small></div>'
+      :'<div class="res ok"><b>✅ Código válido · documento registrado no SNIER</b><small>Livro de passagem de plantão · '+esc(p.data)+' · '+esc(p.turno)+' · Time '+esc(p.time)+' · versão '+D.versao+' · emitido em '+dh(D.criado_em)+(D.enviado_em?' · enviado por e-mail em '+dh(D.enviado_em):'')+'</small></div>';
+    $('out').innerHTML='<div class="cx">'+st+'<p class="nota" style="margin-top:10px"><b>Impressão digital do conteúdo (SHA-256):</b> <span style="font-family:monospace;word-break:break-all">'+esc(D.hash)+'</span></p>'+
+      '<div class="drop" id="dz" tabindex="0" role="button">📄 <b>Conferir o arquivo PDF</b><br>Arraste aqui o PDF que você recebeu (ou clique para escolher). O arquivo não é enviado: a conferência é feita no seu próprio aparelho.<input type="file" id="fi" accept="application/pdf,.pdf" hidden></div><div id="fr"></div></div>'+
+      '<div class="cx"><h1>Documento como está gravado no banco de dados</h1><p class="nota">Compare com o documento que foi apresentado. Qualquer diferença indica alteração.</p><iframe id="fd" title="Documento oficial"></iframe></div>';
+    $('fd').srcdoc=livroDoc(p,{agenda:s.agenda_html||'',verif:{codigo:D.codigo,hash:D.hash,versao:D.versao,criado_em:D.criado_em}});
+    const dz=$('dz'),fi=$('fi');
+    dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')fi.click()};
+    dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
+    dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');if(e.dataTransfer.files[0])confere(e.dataTransfer.files[0])};
+    fi.onchange=()=>{if(fi.files[0])confere(fi.files[0])};
+  }
+  async function confere(f){
+    const buf=await f.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    let m;
+    if(!D.pdf_hash)m='<div class="res av"><b>⚠️ Sem arquivo oficial para comparar</b><small>Esta versão ainda não teve o PDF oficial enviado por e-mail. Compare o conteúdo com o documento abaixo.</small></div>';
+    else if(h===D.pdf_hash)m='<div class="res ok"><b>✅ Documento autêntico</b><small>O arquivo "'+esc(f.name)+'" é exatamente o PDF oficial emitido pelo SNIER para o código '+esc(D.codigo)+'.</small></div>';
+    else m='<div class="res no"><b>❌ O arquivo NÃO confere</b><small>O arquivo "'+esc(f.name)+'" é diferente do PDF oficial emitido para o código '+esc(D.codigo)+'. Ele pode ter sido alterado, ou ser outra exportação. Vale o documento mostrado abaixo, que está gravado no banco de dados.</small></div>';
+    $('fr').innerHTML='<div style="margin-top:12px">'+m+'<p class="nota" style="font-family:monospace;word-break:break-all">SHA-256 do arquivo: '+h+'</p></div>';
+  }
+  $('f').onsubmit=e=>{e.preventDefault();verifica($('c').value)};
+  const c0=new URLSearchParams(location.search).get('c');if(c0)verifica(c0);
+})();
+</script>
+</body>
+</html>

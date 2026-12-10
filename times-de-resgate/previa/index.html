@@ -277,7 +277,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js?v=20261210c"></script>
+<script src="/js/livro-doc.js?v=20261210d"></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
 window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
@@ -614,7 +614,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     try{sync(p);await SALVANDO;const r=await sb.rpc('bg_livro_exporta',{p_id:p.id});if(r.error)throw r.error;
       const url=location.origin+'/times-de-resgate/livro/?c='+r.data;let qr='';
       try{await qrLib();const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(e){}
-      w.document.open();w.document.write(livroDoc(p,{qr,url,gerado:new Date().toISOString(),imprimir:true}));w.document.close();
+      let verif=null;try{const v=await sb.rpc('bg_livro_codigo',{p_id:p.id});verif=v.data||null}catch(e){}
+      w.document.open();w.document.write(livroDoc(p,{qr,url,verif,gerado:new Date().toISOString(),imprimir:true}));w.document.close();
     }catch(e){w.document.body.innerHTML='<p style="font:16px Arial;padding:20px">Não foi possível gerar o PDF: '+esc(e.message||e)+'</p>'}
   }
 

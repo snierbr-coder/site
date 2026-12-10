@@ -15,25 +15,26 @@
   const NH=t=>'<span class="nh">'+t+'</span>';
   const ok=v=>v!=null&&String(v).trim()!==''&&String(v).trim()!=='—';
   const cel=(tt,linhas,vazio)=>'<td><b>'+tt+':</b><br>'+(linhas.length?linhas.join('<br>'):NH(vazio))+'</td>';
-  const as=(tt,a)=>'<td class="'+(a?'':'tdvz')+'" style="width:50%;border-left:4px solid '+(a?'#FCE61A':'#C62828')+'"><b>'+tt+'</b><br>'+(a?'✔ '+esc(a.nome)+' · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dh(a.quando)+'</small>':VZ('NÃO ASSINADO'))+'</td>';
+  const as=(tt,a)=>'<td class="'+(a?'':'tdvz')+'" style="width:50%;border-left:4px solid '+(a?'#FCE61A':'#C62828')+'"><b>'+tt+'</b><br>'+(a?'✔ '+esc(a.nome)+' · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dh(a.quando)+(a.ip||a.aparelho?' · endereço de internet (IP) e aparelho registrados no banco':'')+'</small>':VZ('NÃO ASSINADO'))+'</td>';
   const agPdf=(tt,L,c,nada)=>'<h2>'+tt+'</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="6">'+NH(nada)+'</td></tr>')+'</table>';
   const lista=(L,vazio)=>L.length?'<table>'+L.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+z2(i+1)+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<table><tr><td>'+NH(vazio)+'</td></tr></table>';
   const CSS='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}'+
     '.cab{width:100%;border-collapse:collapse;background:#1F273F;color:#fff;border-bottom:4px solid #FCE61A}.cab td{border:0;padding:10px 14px;vertical-align:middle;color:#fff}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase;color:#fff}.cab .dir{text-align:right;font-size:11px;color:#C9D3E3}'+
     'h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}h3{font:700 11px Arial;margin:8px 0 4px;color:#1F273F}'+
     'table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left;word-break:break-word;overflow-wrap:anywhere}tr{page-break-inside:avoid}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}'+
-    '.vz{color:#C62828;font-weight:700;border-bottom:2px solid #C62828;padding:0 2px}.tdvz{background:#FFF1F1;border-left:4px solid #C62828}.nh{color:#4B5B6E;font-style:italic}'+
+    '.vz{color:#C62828;font-weight:700;border-bottom:2px solid #C62828;padding:0 2px}.tdvz{background:#FFF1F1;border-left:4px solid #C62828}.nh{color:#4B5B6E;font-style:italic}.vfx td{background:#FFFBE0;border:1px solid #E6D36A;border-left:5px solid #1F273F;font-size:11.5px}'+
     '.st{font-weight:700}.st.sim{color:#1E6B3A}.st.nao{color:#B45309}.st.can{color:#4B5B6E}.st.sem{color:#C62828;border-bottom:2px solid #C62828}'+
     '.qr{width:100%;border-collapse:collapse;margin-top:14px}.qr td{border:1px solid #DDE2EA;vertical-align:middle}.qr svg,.qr img{width:30mm;height:30mm}.qr small{color:#5B6B80;word-break:break-all}'+
     '.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
 
   // p: livro já normalizado; o: {qr:svg, url, gerado, imprimir, agenda:html da seção 7, logo:src}
-  G.livroDoc=function(p,o){o=o||{};
+  G.livroDoc=function(p,o){o=o||{};const V=o.verif||null;
     const atest=p.atest||[];
     const nomes=(p.nomes||[]);
     const efet='<td colspan="4" class="'+(nomes.filter(ok).length?'':'tdvz')+'"><b>Efetivo total no plantão:</b> '+(+p.efetivo||0)+'<br>'+(nomes.length?nomes.map((n,k)=>(k+1)+'. '+(ok(n)?esc(n):VZ('sem nome'))).join(' · '):VZ('SEM BOMBEIROS'))+'</td>';
     const h='<table class="cab"><tr><td style="width:1%"><img src="'+(o.logo||'https://snier.com.br/img/bg-logo-branco.png')+'" alt=""></td><td><h1>Livro de passagem de plantão</h1></td><td class="dir">Brasil Gestão · Shopping Vila Velha'+(o.gerado?'<br>Gerado em '+dh(o.gerado):'')+'</td></tr></table>'+
       '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
+      (V?'<table class="vfx"><tr><td><b>CÓDIGO DE VERIFICAÇÃO: '+esc(V.codigo)+'</b> · versão '+(V.versao||1)+' · emitido em '+dh(V.criado_em)+'<br><small>Confira a autenticidade em snier.com.br/verificar</small></td></tr></table>':'')+
       '<h2>1 · EFETIVO E RECURSOS</h2><table><tr>'+efet+'</tr><tr>'+
         cel('1.1 Trocas',p.trocas.map(x=>esc(x.t)+' ⇄ '+esc(x.x)),'Não houve troca de plantão')+
         cel('1.2 Bombeiro extra',p.extras.map(e=>esc(e.n)+' – '+(ok(e.m)?esc(e.m):VZ('sem motivo'))),'Não há bombeiro extra')+
@@ -47,8 +48,9 @@
       '<h2>5 · ASSUNTOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+lista(p.recados.map(r=>typeof r==='string'?r:(r.para==='todos'?'[Para todos os turnos]\n':r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t),'Não há assuntos ou orientações para a troca de turno')+
       '<h2>6 · ASSINATURA ELETRÔNICA (SENHA DO APP)</h2><table><tr>'+as('PLANTÃO PASSADO POR',p.assP)+as('PLANTÃO ASSUMIDO POR',p.assA)+'</tr></table>'+
       (o.agenda||'')+
+      (V?'<h2>DOCUMENTO OFICIAL · VERIFICAÇÃO DE AUTENTICIDADE</h2><table class="qr"><tr>'+(V.qr?'<td style="width:34mm">'+V.qr+'</td>':'')+'<td><b>Código de verificação:</b> '+esc(V.codigo)+' (versão '+(V.versao||1)+')<br><b>Emitido em:</b> '+dh(V.criado_em)+'<br><b>Impressão digital do conteúdo (SHA-256):</b><br><small style="font-family:monospace">'+esc(V.hash)+'</small><br><br>Para conferir: acesse <b>snier.com.br/verificar</b>, digite o código ou leia o QR Code. A página mostra este livro como está gravado no banco de dados do SNIER e confere se o arquivo PDF é o original. Qualquer alteração no arquivo faz a conferência falhar.</td></tr></table>':'')+
       (o.qr?'<table class="qr"><tr><td style="width:34mm">'+o.qr+'</td><td><b>Confira este livro no celular</b><br>Aponte a câmera para o QR Code: abre esta mesma cópia, como foi exportada.<br><small>'+esc(o.url||'')+'</small></td></tr></table>':'')+
-      '<p class="rod">SNIER · snier.com.br · Gestão dos Times de Resgate</p>';
+      '<p class="rod">SNIER · snier.com.br · Gestão dos Times de Resgate'+(V?' · Código de verificação '+esc(V.codigo):'')+'</p>';
     return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Livro '+esc(p.data)+' '+esc(p.turno)+' '+esc(p.time)+'</title><style>'+CSS+'@media screen{body{max-width:900px;margin:0 auto;padding:8px}}</style></head><body>'+h+(o.imprimir?'<script>onload=()=>setTimeout(()=>print(),400)<\/script>':'')+'</body></html>';
   };
 
