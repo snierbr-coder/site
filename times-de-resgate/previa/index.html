@@ -284,7 +284,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function norm(r){const p=livroNormaliza(r);p.id=r.id;p.r=r;p.edita=!!r.pode_editar;p.doPlantao=!!r.do_plantao;
     const t=Date.now(),abre=+new Date(r.abre),trava=+new Date(r.trava),lib=!!(r.liberado_de&&t>=+new Date(r.liberado_de)&&t<+new Date(r.liberado_ate));
     p.st=lib?'li':(!r.finalizado_em&&t>=abre&&t<trava?'ab':'fe');
-    p.fim=p.st==='ab'?'às '+hhmm(r.trava):(r.finalizado_em?'em '+dhs(r.finalizado_em)+' (assinado)':'em '+dhs(r.trava));
+    p.fim=p.st==='ab'?'às '+hhmm(r.trava):(r.finalizado_em?'em '+dhs(r.finalizado_em)+' (assinado)':'sem assinatura · em '+dhs(r.trava));
     p.lib=lib?dhs(r.liberado_de)+' até '+dhs(r.liberado_ate):'';
     p.passou=p.assP?p.assP.nome.split(' ')[0]:'';
     p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>typeof x!=='string'||x.trim()!==''):p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
