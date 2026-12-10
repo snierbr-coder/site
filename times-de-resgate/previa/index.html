@@ -274,7 +274,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>
 (function(){
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[];
+  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null;
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
   const KEYS=['efetivo','nomes','trocas','extras','folgas','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
@@ -364,7 +364,10 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function multiHtml(p,k,lb,edita,dica){
     const nomes=p.extras.map(e=>e.n);
     return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+'</div></details>':'')+
+      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+
+      (EXT.length?'<small style="display:block;margin:8px 0 4px;font-weight:700;color:#4B5B6E;text-transform:uppercase;letter-spacing:.05em">De outros postos</small>'+EXT.map(x=>'<label><input type="checkbox" data-k="extras" value="'+esc(x.rotulo)+'"'+(nomes.includes(x.rotulo)?' checked':'')+'> '+esc(x.rotulo.replace(' · extra',''))+' <small>· mat. '+esc(x.matricula)+'</small></label>').join(''):'')+
+      '</div></details> <button type="button" class="addb" data-novoext="1">＋ Novo bombeiro</button>':'')+
+      (edita&&NX?'<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:8px 0"><b>Novo bombeiro extra (de outro posto)</b><p class="nota" style="margin:4px 0 8px">Entra só na lista de bombeiro extra, não no efetivo deste posto. Fica guardado para as próximas vezes.</p><div class="agl agform"><label>Nome completo<input id="nxN" value="'+esc(NX.n)+'" autocomplete="off"></label><label>Matrícula<input id="nxM" value="'+esc(NX.m)+'" inputmode="numeric" autocomplete="off"></label><label>E-mail<input id="nxE" type="email" value="'+esc(NX.e)+'" autocomplete="off"></label><label>Telefone<input id="nxT" type="tel" value="'+esc(NX.t)+'" placeholder="(27) 99999-9999" autocomplete="off"></label></div><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button type="button" class="btn" id="nxOk">💾 Salvar e marcar como extra</button><button type="button" class="btn sec" id="nxNo">Cancelar</button><small id="nxMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>':'')+
       (p.extras.length?'<div class="exl">'+p.extras.map((e,i)=>'<div class="exr"><b>'+esc(e.n)+'</b>'+(edita?'<input data-mot="'+i+'" placeholder="Motivo deste bombeiro extra (ex.: evento na praça central)" value="'+esc(e.m)+'"><button type="button" data-rx="'+i+'" title="Tirar">✕</button>':'<span>'+esc(e.m||'—')+'</span>')+'</div>').join('')+'</div>':'<div class="caixa"><span class="ch nada">Nenhum bombeiro extra</span></div>')+'</div>';
   }
   function ajustaNomes(p){if(!p.nomes)p.nomes=[];while(p.nomes.length<p.efetivo)p.nomes.push('');p.nomes.length=p.efetivo}
@@ -477,6 +480,19 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));folha();const d=document.querySelector('#folha details.dd:has(input[data-k])');if(d)d.open=true});
     document.querySelectorAll('[data-mot]').forEach(i=>i.oninput=()=>p.extras[+i.dataset.mot].m=i.value);
     document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{p.extras.splice(+b.dataset.rx,1);folha()});
+    document.querySelectorAll('[data-novoext]').forEach(b=>b.onclick=()=>{NX={n:'',m:'',e:'',t:''};folha();setTimeout(()=>{const i=$('#nxN');if(i)i.focus()},50)});
+    [['nxN','n'],['nxM','m'],['nxE','e'],['nxT','t']].forEach(([id,k])=>{const i=$('#'+id);if(i)i.oninput=()=>{NX[k]=i.value}});
+    if($('#nxNo'))$('#nxNo').onclick=()=>{NX=null;folha()};
+    if($('#nxOk'))$('#nxOk').onclick=async()=>{const msg=$('#nxMsg');
+      if(NX.n.trim().split(/\s+/).length<2){msg.textContent='Escreva o nome completo.';return}
+      if(!NX.m.trim()){msg.textContent='Escreva a matrícula.';return}
+      if(NX.e.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(NX.e.trim())){msg.textContent='Confira o e-mail.';return}
+      $('#nxOk').disabled=true;msg.style.color='#4B5B6E';msg.textContent='Salvando…';
+      const r=await sb.rpc('bg_externo_add',{p_nome:NX.n,p_matricula:NX.m,p_email:NX.e,p_telefone:NX.t});
+      if(r.error){$('#nxOk').disabled=false;msg.style.color='#B91C1C';msg.textContent=r.error.message;return}
+      const l=await sb.rpc('bg_externos_lista');EXT=l.data||EXT;
+      const rot=r.data.rotulo;if(!p.extras.some(e=>e.n===rot))p.extras.push({n:rot,m:''});p.extras.sort((a,b)=>a.n.localeCompare(b.n));
+      NX=null;folha()};
     const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
     const lk=e=>[e.dataset.lk,+e.dataset.i];
     document.querySelectorAll('[data-ladd]').forEach(b=>b.onclick=()=>{const k=b.dataset.ladd;p[k].push('');ED=k+':'+(p[k].length-1);folha()});
@@ -568,11 +584,11 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     lista();folha();if(!$('#pAgenda').hidden&&!AGED)carregaAgenda();
   }
   window.snierLivroInit=async function(nivel,eu){NIVEL=nivel;EUo=eu||{};
-    const [pe,ca,pr]=await Promise.all([sb.rpc('bg_livro_pessoas'),sb.from('bg_livro_catalogo').select('atividade').order('atividade'),sb.rpc('bg_proximos_plantoes')]);PROX=pr.data||[];
+    const [pe,ca,pr,ex]=await Promise.all([sb.rpc('bg_livro_pessoas'),sb.from('bg_livro_catalogo').select('atividade').order('atividade'),sb.rpc('bg_proximos_plantoes'),sb.rpc('bg_externos_lista')]);PROX=pr.data||[];EXT=(ex&&ex.data)||[];
     PES=pe.data||[];ROT={};PES.forEach(x=>ROT[x.rotulo]=x);TODOS=PES.filter(x=>!x.adm).map(x=>x.rotulo);
     CAT=(ca.data||[]).map(x=>x.atividade);
     aba('agenda');await recarrega();
-    setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED)return;sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
+    setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED||NX)return;sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
     let tm;document.getElementById('folha').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>sync(PL[SEL]),1200)});
     // Edição sem salvar: lembrete depois de 3 min parado e pergunta antes de fechar a página.
     let ULT=Date.now(),AVISADO=false;['input','keydown','click'].forEach(ev=>addEventListener(ev,()=>{ULT=Date.now();AVISADO=false;const b=document.getElementById('lembSalvar');if(b&&!pendente())b.remove()},true));
