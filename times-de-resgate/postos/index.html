@@ -69,6 +69,7 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%}
   <div class="barra">
     <label>Distribuir um posto automaticamente
       <select id="selAuto"></select></label>
+    <label>Bombeiros<select id="selNb"></select></label>
     <button class="btn" id="bAuto" type="button">Distribuir</button>
     <button class="btn sec" id="bDesf" type="button" disabled>Desfazer</button>
     <button class="btn sec" id="bLimpa" type="button">Voltar à amostra</button>
@@ -126,7 +127,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
   <div class="card">
     <h2>Ajustes da grade</h2>
     <div class="cfg">
-      <label>Quantos bombeiros<input id="nB" type="number" min="2" max="12"></label>
+      <label>Quantos bombeiros<input id="nB" type="number" min="2" max="10"></label>
       <label>Novo posto<input id="nP" placeholder="Ex.: P4"></label>
       <button class="btn sec" id="bAddP" type="button">＋ Posto</button>
       <label>Remover posto<select id="rmP" style="min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card)"></select></label>
@@ -247,13 +248,14 @@ async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerand
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}}
   catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar a imagem: '+(e.message||e))}
   b.disabled=false;b.textContent='📷 Gerar imagem / WhatsApp'}
-function cfg(){$('#nB').value=S.nb;$('#selAuto').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST}
+function cfg(){$('#nB').value=S.nb;$('#selNb').innerHTML=Array.from({length:9},(_,i)=>i+2).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>1 a '+n+'</option>').join('');$('#selAuto').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST}
 function guarda(){HIST=JSON.stringify(S)}
 function tudo(){S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
 $('#bAuto').onclick=()=>auto($('#selAuto').value);
 $('#bDesf').onclick=()=>{if(HIST){S=JSON.parse(HIST);HIST=null;tudo()}};
 $('#bLimpa').onclick=()=>{guarda();S=amostra();tudo()};
-$('#nB').onchange=()=>{const n=Math.max(2,Math.min(12,+$('#nB').value||5));guarda();S.nb=n;tudo()};
+$('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo()};
+$('#nB').onchange=()=>{const n=Math.max(2,Math.min(10,+$('#nB').value||5));guarda();S.nb=n;tudo()};
 $('#bAddP').onclick=()=>{const n=$('#nP').value.trim().toUpperCase();if(!n||S.postos.includes(n))return;guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo()};
 $('#bRmP').onclick=()=>{const n=$('#rmP').value;if(!n||S.postos.length<2)return;guarda();S.postos=S.postos.filter(p=>p!==n);delete S.g[n];tudo()};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
