@@ -29,7 +29,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .amostra{display:inline-block;margin-top:8px;background:var(--ama);color:#1F273F;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
 </style>
 <header class="top">
-  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 19h20</small></h1>
+  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 19h30</small></h1>
   <p>Escolha quem fica em cada posto a cada hora. O painel ao lado confere na hora quem está a mais, quem está a menos e se alguém ficou em dois lugares ao mesmo tempo.</p>
   <span class="amostra" id="modo">Versão de teste (10/12/2026). Fora do livro: fica salvo só neste aparelho.</span>
   <div id="liv" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -240,13 +240,14 @@ function sugestao(p,b,menos){const c=contas();const alvo=(menos.length?menos:BS(
   for(const u of alvo){if(c[u][p]+1>c[b][p]-1)continue;for(let i=0;i<HORAS.length;i++){if(S.g[p][i]===b&&livre(u,i))return {i,u}}}return null}
 // Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias (as "Fechado" e "Noturno" ficam), sempre com quem tem menos horas naquele posto e no total, respeitando almoço e outros postos na mesma hora, e evitando o mesmo bombeiro em horas seguidas
 // Metas de horas (regra do Magno, 10/12/2026): o total de horas de posto é dividido o mais igual possível; quem fica com MENOS horas é, nesta ordem, o Operador (condutor) e depois a Base; as horas a mais vão para o Apoio
-function metas(){let H=0;ATV().forEach(p=>H+=horasP(p));const B=BS(),n=B.length;if(!n)return {};const lo=Math.floor(H/n);let r=H%n;const f=FUN(),M={};B.forEach(b=>M[b]=lo);
-  const ordem=[...B.filter(b=>grp(b)==='ap'),...(f.base?[f.base]:[]),...(f.op?[f.op]:[])];ordem.forEach(b=>{if(r>0){M[b]++;r--}});
-  // Operador e Base com menos horas: tira k horas de cada um e passa para o Apoio, uma de cada vez, para quem tem menos
-  const k=S.menos==null?1:+S.menos,ap=B.filter(b=>grp(b)==='ap');if(k>0&&ap.length)[f.op,f.base].filter(Boolean).forEach(b=>{const t=Math.min(k,M[b]);M[b]-=t;for(let x=0;x<t;x++){ap.sort((a,c)=>M[a]-M[c]||a-c);M[ap[0]]++}});return M}
+function metas(){let H=0;const PA_=ATV().filter(p=>horasP(p)>0);PA_.forEach(p=>H+=horasP(p));const B=BS(),n=B.length;if(!n)return {};const f=FUN(),M={};
+  // Automático (regra do Magno, 10/12 19h20): Operador e Base ficam com o mínimo (1 h em cada posto aberto, para o rodízio), nunca mais que a parte igual; o resto é dividido igual entre o Apoio
+  const ob=[f.op,f.base].filter(Boolean),ap=B.filter(b=>!ob.includes(b));
+  if(!ap.length||!ob.length){const lo=Math.floor(H/n);let r=H%n;B.forEach(b=>M[b]=lo);[...ap,...ob].forEach(b=>{if(r>0){M[b]++;r--}});return M}
+  const igual=Math.floor(H/n);ob.forEach(b=>M[b]=Math.min(PA_.length,igual));let resto=H-ob.reduce((s,b)=>s+M[b],0);const lo=Math.floor(resto/ap.length);let r=resto%ap.length;ap.forEach(b=>{M[b]=lo;if(r>0){M[b]++;r--}});return M}
 // Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias ("Fechado" e "Noturno" ficam). Em cada hora escolhe quem está mais longe da sua meta, respeitando almoço e outros postos na mesma hora e evitando o mesmo bombeiro em horas seguidas no mesmo posto; Operador e Base, quando entram, vão de preferência no posto com menos horas
 // Troca de turno (regra do Magno, 10/12 19h): na hora antes da troca (padrão 18h–19h) ficam nos postos só os que não vão para a troca (padrão: do 4 em diante); os outros vão para a base
-const TROCA=()=>{const t=S.troca||{},h=t.h==null?18:+t.h,q=Array.isArray(t.q)?t.q.filter(b=>b<=S.nb):BS().filter(b=>b>=4);return {h,q}};
+const TROCA=()=>({h:18,q:[4,5].filter(b=>b<=S.nb)}); // regra fixa do Magno: 18h–19h só 4 e 5 nos postos
 // Descanso (regra do Magno, 10/12 19h): no máximo 2 horas seguidas em posto (qualquer posto) para ter tempo das atividades e de descansar
 const seguidas=(b,i)=>{let n=0;for(let k=i-1;k>=0;k--){if(ATV().some(p=>S.g[p][k]===b))n++;else break}return n};
 // Ajuste depois de distribuir: trocas entre dois bombeiros NA MESMA HORA (não muda almoço, horas seguidas, troca de turno nem o total de cada um)
@@ -298,10 +299,8 @@ const rotF=b=>{const f=FUN();return b===f.op?'Operador':b===f.base?'Base':'Apoio
 const horasP=p=>{let n=0;HORAS.forEach((H,i)=>{const v=S.g[p][i];if(v!=='F'&&v!=='N')n++});return n};
 const curto=p=>{const L=ATV().map(horasP).filter(n=>n>0);return L.length>1&&horasP(p)===Math.min(...L)};
 function funHtml(){const f=FUN(),op=(sel,outro)=>'<option value="">—</option>'+BS().filter(b=>b!==outro).map(b=>'<option value="'+b+'"'+(b===sel?' selected':'')+'>'+b+((S.nm||{})[b]?' – '+esc(S.nm[b]):'')+'</option>').join('');
-  $('#fun').innerHTML='<label>Operador (condutor)<select id="fOp">'+op(f.op,f.base)+'</select></label><label>Base<select id="fBase">'+op(f.base,f.op)+'</select></label><label>Operador e Base com<select id="fMenos">'+[0,1,2,3].map(k=>'<option value="'+k+'"'+(k===(S.menos==null?1:+S.menos)?' selected':'')+'>'+(k?k+' h a menos':'as mesmas horas')+'</option>').join('')+'</select></label><div class="trc"><b>Troca de turno:</b> das <select id="tH">'+HORAS.map(h=>'<option value="'+h+'"'+(h===TROCA().h?' selected':'')+'>'+hh(h)+'</option>').join('')+'</select> às '+hh(TROCA().h+1)+' ficam nos postos só: '+BS().map(b=>'<label class="tq"><input type="checkbox" data-tq="'+b+'"'+(TROCA().q.includes(b)?' checked':'')+'> '+b+'</label>').join('')+' <small>(os outros vão para a base fazer a troca)</small></div><div style="font-size:14px"><b>Apoio:</b> '+(BS().filter(b=>grp(b)==='ap').map(chip).join(' ')||'—')+'</div>';
-  const muda=()=>{guarda();S.fun={op:+$('#fOp').value||0,base:+$('#fBase').value||0};tudo();$('#msgAuto').textContent='Funções: Operador '+(S.fun.op||'—')+' · Base '+(S.fun.base||'—')+'. Os outros ficam como Apoio.'};$('#fOp').onchange=muda;$('#fBase').onchange=muda;
-  $('#tH').onchange=()=>{guarda();S.troca={h:+$('#tH').value,q:TROCA().q};tudo();$('#msgAuto').textContent='Troca de turno: das '+hh(+$('#tH').value)+' às '+hh(+$('#tH').value+1)+'. Toque em Distribuir para aplicar.'};
-  document.querySelectorAll('[data-tq]').forEach(x=>x.onchange=()=>{guarda();S.troca={h:TROCA().h,q:[...document.querySelectorAll('[data-tq]')].filter(c=>c.checked).map(c=>+c.dataset.tq)};tudo();$('#msgAuto').textContent='Na hora da troca ficam nos postos: '+(S.troca.q.join(', ')||'ninguém marcado')+'. Toque em Distribuir para aplicar.'});$('#fMenos').onchange=()=>{guarda();S.menos=+$('#fMenos').value;tudo();$('#msgAuto').textContent='Operador e Base: '+(S.menos?S.menos+' h a menos que o Apoio':'mesmas horas que o Apoio')+'. Toque em Distribuir para aplicar.'}}
+  $('#fun').innerHTML='<label>Operador (condutor)<select id="fOp">'+op(f.op,f.base)+'</select></label><label>Base<select id="fBase">'+op(f.base,f.op)+'</select></label><div class="trc">Automático: Operador e Base ficam com <b>menos horas</b> e de preferência no posto mais curto · das <b>18h às 19h</b> ficam nos postos só o <b>4 e o 5</b> (1, 2 e 3 vão para a base passar o plantão) · no máximo <b>2 horas seguidas</b> em posto · todos passam por <b>todos os postos</b>.</div><div style="font-size:14px"><b>Apoio:</b> '+(BS().filter(b=>grp(b)==='ap').map(chip).join(' ')||'—')+'</div>';
+  const muda=()=>{guarda();S.fun={op:+$('#fOp').value||0,base:+$('#fBase').value||0};tudo();$('#msgAuto').textContent='Funções: Operador '+(S.fun.op||'—')+' · Base '+(S.fun.base||'—')+'. Os outros ficam como Apoio.'};$('#fOp').onchange=muda;$('#fBase').onchange=muda}
 const ATV=()=>S.postos.filter(p=>!(S.off||{})[p]);
 const jan=p=>((S.hor||{})[p])||[HORAS[0],HORAS[HORAS.length-1]+1];
 const fora=(p,i)=>{const [a,b]=jan(p);return HORAS[i]<a||HORAS[i]>=b};
