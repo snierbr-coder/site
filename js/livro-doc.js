@@ -17,6 +17,8 @@
   const cel=(tt,linhas,vazio)=>'<td><b>'+tt+':</b><br>'+(linhas.length?linhas.join('<br>'):NH(vazio))+'</td>';
   const as=(tt,a)=>'<td class="'+(a?'':'tdvz')+'" style="width:50%;border-left:4px solid '+(a?'#FCE61A':'#C62828')+'"><b>'+tt+'</b><br>'+(a?'✔ '+esc(a.nome)+' · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dh(a.quando)+(a.ip||a.aparelho?' · endereço de internet (IP) e aparelho registrados no banco':'')+'</small>':VZ('NÃO ASSINADO'))+'</td>';
   const agPdf=(tt,L,c,nada)=>'<h2>'+tt+'</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="6">'+NH(nada)+'</td></tr>')+'</table>';
+  // Item 4 e item 5: texto simples (antigo) ou {t, para, data, turno, equipe} com o destino na troca de turno
+  const destTx=r=>typeof r==='string'?r:(r.para==='todos'?'[Para todos os turnos]\n':r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t;
   const lista=(L,vazio)=>L.length?'<table>'+L.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+z2(i+1)+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<table><tr><td>'+NH(vazio)+'</td></tr></table>';
   const CSS='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:12px/1.5 Inter,Arial,sans-serif;color:#1F273F;margin:0}'+
     '.cab{width:100%;border-collapse:collapse;background:#1F273F;color:#fff;border-bottom:4px solid #FCE61A}.cab td{border:0;padding:14px 16px;vertical-align:middle;color:#fff}.cab img{height:34px}.cab h1{margin:0;font:700 19px Arial;text-transform:uppercase;color:#fff}.cab .dir{text-align:right;font-size:11px;color:#C9D3E3}'+
@@ -44,8 +46,8 @@
       '<h2>2 · ATIVIDADES PROGRAMADAS</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td class="'+(x.b.length?'':'tdvz')+'">'+(x.b.length?esc(x.b.join(', ')):VZ('sem bombeiros'))+'</td></tr>').join(''):'<tr><td>'+NH('Não há atividade programada')+'</td></tr>')+'</table>'+
       '<h2>2.1 · ATIVIDADES REALIZADAS</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Nº bomb.</th><th>Tempo total</th></tr>'+(p.real.length?p.real.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+(+x.n||1)+'</td><td>'+fmt(mins(x)*(+x.n||1))+'</td></tr>').join('')+'<tr><td colspan="6" style="text-align:right"><b>Total</b></td><td><b>'+fmt(p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0))+'</b></td></tr>':'<tr><td colspan="7">'+NH('Não foi realizada nenhuma atividade no plantão')+'</td></tr>')+'</table>'+
       agPdf('3 · TREINAMENTOS REALIZADOS',p.treinReal||[],'Matéria','Não foi realizado nenhum treinamento no plantão')+
-      '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+lista(p.inter,'Não houve intercorrência durante o plantão')+
-      '<h2>5 · ASSUNTOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+lista(p.recados.map(r=>typeof r==='string'?r:(r.para==='todos'?'[Para todos os turnos]\n':r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t),'Não há assuntos ou orientações para a troca de turno')+
+      '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+lista(p.inter.map(destTx),'Não houve intercorrência durante o plantão')+
+      '<h2>5 · ASSUNTOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+lista(p.recados.map(destTx),'Não há assuntos ou orientações para a troca de turno')+
       '<h2>6 · ASSINATURA ELETRÔNICA (SENHA DO APP)</h2><table><tr>'+as('PLANTÃO PASSADO POR',p.assP)+as('PLANTÃO ASSUMIDO POR',p.assA)+'</tr></table>'+
       (o.agenda||'')+
       (V?'<h2>DOCUMENTO OFICIAL · VERIFICAÇÃO DE AUTENTICIDADE</h2><table class="qr"><tr>'+(V.qr?'<td style="width:34mm">'+V.qr+'</td>':'')+'<td><b>Código de verificação:</b> '+esc(V.codigo)+' (versão '+(V.versao||1)+')<br><b>Emitido em:</b> '+dh(V.criado_em)+'<br><b>Impressão digital do conteúdo (SHA-256):</b><br><small style="font-family:monospace">'+esc(V.hash)+'</small><br><br>Para conferir: acesse <b>snier.com.br/verificar</b>, digite o código ou leia o QR Code. A página mostra este livro como está gravado no banco de dados do SNIER e confere se o arquivo PDF é o original. Qualquer alteração no arquivo faz a conferência falhar.</td></tr></table>':'')+
@@ -69,18 +71,18 @@
   const turnoDe=(d,h)=>{if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'diurno'};if(hh>=19)return {d,t:'noturno'};const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-1);return {d:x.toISOString().slice(0,10),t:'noturno'}};
   const proxPl=(d,t)=>{if(t==='diurno')return {d,t:'noturno'};const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);return {d:x.toISOString().slice(0,10),t:'diurno'}};
   const TT={diurno:'Diurno',noturno:'Noturno'};
-  function recados(ctx){const L=[];(ctx.livros||[]).forEach(l=>{const rc=((l.conteudo||{}).recados)||[];rc.forEach((r0,i)=>{let r=r0;if(typeof r==='string'){const n=proxPl(l.data,l.turno);r={t:r,para:'proximo',data:n.d,turno:n.t}}
-      if(!r||!r.t)return;L.push({key:r.id||('r:'+l.id+':'+i),r,l})})});return L}
+  function recados(ctx){const L=[];(ctx.livros||[]).forEach(l=>[['recados','recado'],['inter','inter']].forEach(([K,TP])=>{const rc=((l.conteudo||{})[K])||[];rc.forEach((r0,i)=>{let r=r0;if(typeof r==='string'){if(K==='inter')return;const n=proxPl(l.data,l.turno);r={t:r,para:'proximo',data:n.d,turno:n.t}}
+      if(!r||!r.t)return;L.push({key:r.id||('r:'+l.id+':'+i),r,l,tipo:TP})})}));return L}
   // Itens da agenda de um plantão (mesma regra da tela)
   function itensDo(livro,ctx){const k=kPl(livro.data,livro.turno),eq=String(livro.equipe||'').toUpperCase(),L=[];
     (ctx.agenda||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(tu&&kPl(tu.d,tu.t)===k)L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x})});
-    recados(ctx).forEach(({key,r,l})=>{
+    recados(ctx).forEach(({key,r,l,tipo})=>{
       if(r.para==='todos'){const ini=kPl(l.data,l.turno);if(k<ini)return;
         const jaResp=(ctx.resps||[]).some(z=>{if(z.item!==key)return false;const lv=(ctx.livros||[]).find(y=>y.id===z.livro);return lv&&String(lv.equipe).toUpperCase()===eq&&kPl(lv.data,lv.turno)<k});
-        if(!jaResp)L.push({key,tipo:'recado',titulo:r.t,de:l,para:'todos'})}
-      else if(r.data&&kPl(r.data,r.turno)===k)L.push({key,tipo:'recado',titulo:r.t,de:l,para:r.para})});
+        if(!jaResp)L.push({key,tipo,titulo:r.t,de:l,para:'todos'})}
+      else if(r.data&&kPl(r.data,r.turno)===k)L.push({key,tipo,titulo:r.t,de:l,para:r.para})});
     return L.sort((a,b)=>((a.a&&a.a.hi)||'00:00').localeCompare((b.a&&b.a.hi)||'00:00'))}
-  const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação'};
+  const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação',inter:'Intercorrência'};
   G.livroAgendaHtml=function(livro,ctx){ctx=ctx||{};
     const L=itensDo(livro,ctx);
     const sit=r=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ Feito</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
@@ -94,7 +96,7 @@
     const rc=recados(ctx).filter(o=>o.l.id===livro.id);
     const E=[];
     ag.forEach(x=>{const tu=turnoDe(x.d,x.hi);E.push([TIPO[x.tipo]||x.tipo,esc(x.m||'—'),(tu?TT[tu.t]+' de '+dBR(tu.d):dBR(x.d))+' · '+esc((x.hi||'?')+' – '+(x.hf||'?'))+(x.l?' · '+esc(x.l):''),esc(x.por||'—')])});
-    rc.forEach(({r})=>E.push(['Assunto / orientação',esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),'item 5 do livro']));
+    rc.forEach(({r,tipo})=>E.push([TIPO[tipo],esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),tipo==='inter'?'item 4 do livro':'item 5 do livro']));
     h+='<h3>7.2 O que este plantão agendou para outros plantões</h3><table><tr><th style="width:8mm">Nº</th><th>Tipo</th><th>Item</th><th>Para</th><th>Agendado por</th></tr>'+(E.length?E.map((e,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+e[0]+'</td><td>'+e[1]+'</td><td>'+e[2]+'</td><td>'+e[3]+'</td></tr>').join(''):'<tr><td colspan="5">Nada agendado para outros plantões.</td></tr>')+'</table>';
     return h};
 })(typeof window!=='undefined'?window:this);
