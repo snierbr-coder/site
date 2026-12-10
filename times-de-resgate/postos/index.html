@@ -225,6 +225,7 @@ function painel(){
     mais.forEach(b=>{const s=p==='tot'?null:sugestao(p,b,menos);
       A.push(['av','O bombeiro '+b+' está com '+val(b)+' h '+nome+' (o justo é até '+hi+' h).'+(s?' Sugestão: às '+hh(HORAS[s.i])+' no '+p+', troque o '+b+' pelo '+s.u+'.':(p==='tot'?'':' Não encontrei troca possível: quem está abaixo não está livre nesse horário.')),s?{p,i:s.i,u:s.u}:null])});
     menos.forEach(b=>A.push(['av','O bombeiro '+b+' está com '+val(b)+' h '+nome+' (o justo é pelo menos '+lo+' h).']))}));
+  {const M=metas(),f=FUN();if(f.op||f.base)BS().filter(b=>grp(b)==='ob'&&c[b].tot>(M[b]||0)).forEach(b=>A.push(['av','O '+rotF(b)+' (bombeiro '+b+') está com '+c[b].tot+' h em posto; a meta dele é '+(M[b]||0)+' h (Operador e Base ficam com menos). Use Distribuir ou troque com alguém de Apoio.']))}
   if(FUN().op||FUN().base){const ps=ATV().filter(curto);if(ps.length)A.push(['in','ℹ Posto com menos horas: '+ps.join(', ')+'. O Distribuir coloca Operador e Base de preferência nele.'])}
   $('#alertas').innerHTML=A.map((a,k)=>'<div class="al '+a[0]+'">'+esc(a[1])+(a[2]?'<br><button class="btn" type="button" data-sug="'+k+'">Aplicar a troca</button>':'')+'</div>').join('');
   document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>{const x=A[+b.dataset.sug][2];guarda();S.g[x.p][x.i]=x.u;tudo()});
@@ -235,12 +236,19 @@ function painel(){
 function sugestao(p,b,menos){const c=contas();const alvo=(menos.length?menos:BS().filter(u=>u!==b&&grp(u)===grp(b))).sort((x,y)=>c[x][p]-c[y][p]);
   for(const u of alvo){if(c[u][p]+1>c[b][p]-1)continue;for(let i=0;i<HORAS.length;i++){if(S.g[p][i]===b&&livre(u,i))return {i,u}}}return null}
 // Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias (as "Fechado" e "Noturno" ficam), sempre com quem tem menos horas naquele posto e no total, respeitando almoço e outros postos na mesma hora, e evitando o mesmo bombeiro em horas seguidas
+// Metas de horas (regra do Magno, 10/12/2026): o total de horas de posto é dividido o mais igual possível; quem fica com MENOS horas é, nesta ordem, o Operador (condutor) e depois a Base; as horas a mais vão para o Apoio
+function metas(){let H=0;ATV().forEach(p=>H+=horasP(p));const B=BS(),n=B.length;if(!n)return {};const lo=Math.floor(H/n);let r=H%n;const f=FUN(),M={};B.forEach(b=>M[b]=lo);
+  const ordem=[...B.filter(b=>grp(b)==='ap'),...(f.base?[f.base]:[]),...(f.op?[f.op]:[])];ordem.forEach(b=>{if(r>0){M[b]++;r--}});
+  // Operador e Base com menos horas: tira k horas de cada um e passa para o Apoio, uma de cada vez, para quem tem menos
+  const k=S.menos==null?1:+S.menos,ap=B.filter(b=>grp(b)==='ap');if(k>0&&ap.length)[f.op,f.base].filter(Boolean).forEach(b=>{const t=Math.min(k,M[b]);M[b]-=t;for(let x=0;x<t;x++){ap.sort((a,c)=>M[a]-M[c]||a-c);M[ap[0]]++}});return M}
+// Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias ("Fechado" e "Noturno" ficam). Em cada hora escolhe quem está mais longe da sua meta, respeitando almoço e outros postos na mesma hora e evitando o mesmo bombeiro em horas seguidas no mesmo posto; Operador e Base, quando entram, vão de preferência no posto com menos horas
 function auto(sel){const PS=sel==='*'?ATV().slice():[sel];guarda();PS.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'?'':v)});
-  const c=contas();let n=0;
-  HORAS.forEach((H,i)=>PS.forEach(p=>{if(S.g[p][i]!=='')return;const ult=i>0?S.g[p][i-1]:null;
-    let cand=BS().filter(b=>livre(b,i));if(cand.length>1)cand=cand.filter(b=>b!==ult);
-    const pref=b=>{const ob=grp(b)==='ob';return curto(p)?(ob?0:1):(ob?1:0)};cand.sort((x,y)=>pref(x)-pref(y)||c[x][p]-c[y][p]||c[x].tot-c[y].tot||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}}));
-  tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
+  const c=contas(),M=metas();let n=0;
+  HORAS.forEach((H,i)=>{const abertos=PS.filter(p=>S.g[p][i]==='').sort((a,b)=>(curto(b)?1:0)-(curto(a)?1:0));
+    abertos.forEach(p=>{const ult=i>0?S.g[p][i-1]:null;let cand=BS().filter(b=>livre(b,i));if(cand.length>1&&cand.some(b=>b!==ult))cand=cand.filter(b=>b!==ult);
+      const falta=b=>(M[b]||0)-c[b].tot,pref=b=>{const ob=grp(b)==='ob';return curto(p)?(ob?0:1):(ob?1:0)};
+      cand.sort((x,y)=>falta(y)-falta(x)||pref(x)-pref(y)||c[x][p]-c[y][p]||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}})});
+  tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Meta de horas: '+BS().map(b=>b+(grp(b)==='ob'?' ('+rotF(b)+')':'')+' = '+(M[b]||0)+' h').join(' · ')+'. Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
 function ativ(){
   $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
   document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
@@ -270,8 +278,8 @@ const rotF=b=>{const f=FUN();return b===f.op?'Operador':b===f.base?'Base':'Apoio
 const horasP=p=>{let n=0;HORAS.forEach((H,i)=>{const v=S.g[p][i];if(v!=='F'&&v!=='N')n++});return n};
 const curto=p=>{const L=ATV().map(horasP).filter(n=>n>0);return L.length>1&&horasP(p)===Math.min(...L)};
 function funHtml(){const f=FUN(),op=(sel,outro)=>'<option value="">—</option>'+BS().filter(b=>b!==outro).map(b=>'<option value="'+b+'"'+(b===sel?' selected':'')+'>'+b+((S.nm||{})[b]?' – '+esc(S.nm[b]):'')+'</option>').join('');
-  $('#fun').innerHTML='<label>Operador (condutor)<select id="fOp">'+op(f.op,f.base)+'</select></label><label>Base<select id="fBase">'+op(f.base,f.op)+'</select></label><div style="font-size:14px"><b>Apoio:</b> '+(BS().filter(b=>grp(b)==='ap').map(chip).join(' ')||'—')+'</div>';
-  const muda=()=>{guarda();S.fun={op:+$('#fOp').value||0,base:+$('#fBase').value||0};tudo();$('#msgAuto').textContent='Funções: Operador '+(S.fun.op||'—')+' · Base '+(S.fun.base||'—')+'. Os outros ficam como Apoio.'};$('#fOp').onchange=muda;$('#fBase').onchange=muda}
+  $('#fun').innerHTML='<label>Operador (condutor)<select id="fOp">'+op(f.op,f.base)+'</select></label><label>Base<select id="fBase">'+op(f.base,f.op)+'</select></label><label>Operador e Base com<select id="fMenos">'+[0,1,2,3].map(k=>'<option value="'+k+'"'+(k===(S.menos==null?1:+S.menos)?' selected':'')+'>'+(k?k+' h a menos':'as mesmas horas')+'</option>').join('')+'</select></label><div style="font-size:14px"><b>Apoio:</b> '+(BS().filter(b=>grp(b)==='ap').map(chip).join(' ')||'—')+'</div>';
+  const muda=()=>{guarda();S.fun={op:+$('#fOp').value||0,base:+$('#fBase').value||0};tudo();$('#msgAuto').textContent='Funções: Operador '+(S.fun.op||'—')+' · Base '+(S.fun.base||'—')+'. Os outros ficam como Apoio.'};$('#fOp').onchange=muda;$('#fBase').onchange=muda;$('#fMenos').onchange=()=>{guarda();S.menos=+$('#fMenos').value;tudo();$('#msgAuto').textContent='Operador e Base: '+(S.menos?S.menos+' h a menos que o Apoio':'mesmas horas que o Apoio')+'. Toque em Distribuir para aplicar.'}}
 const ATV=()=>S.postos.filter(p=>!(S.off||{})[p]);
 const jan=p=>((S.hor||{})[p])||[HORAS[0],HORAS[HORAS.length-1]+1];
 const fora=(p,i)=>{const [a,b]=jan(p);return HORAS[i]<a||HORAS[i]>=b};
