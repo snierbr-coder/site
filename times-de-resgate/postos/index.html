@@ -236,8 +236,8 @@ function auto(sel){const PS=sel==='*'?S.postos.slice():[sel];guarda();PS.forEach
   tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
 function ativ(){
   $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
-  document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
-  document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{S.at[t.dataset.at]=t.value;salva();previa()});
+  document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
+  document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}S.at[t.dataset.at]=t.value;salva();previa()});
   $('#noite').value=S.noite||'';
 }
 function previa(){
@@ -277,7 +277,8 @@ if(API){LIVS=API.livros();if(LIVS.length){$('#liv').hidden=false;$('#liv').style
     $('#bSalvaLiv').onclick=async()=>{const b=$('#bSalvaLiv'),l=livAtual();if(!l)return;b.disabled=true;$('#msgLiv').textContent='Salvando…';
       try{const o=JSON.parse(JSON.stringify(S));o.h0=HORAS[0];await API.salvar(l.id,o);l.postos=o;$('#msgLiv').textContent='✔ Salvo no livro ('+l.rotulo+')'}catch(e){$('#msgLiv').textContent='⚠ Não salvou: '+(e.message||e)}b.disabled=false}}
   else $('#modo').textContent='Nenhum livro aberto agora para você. O que preencher fica só neste aparelho.'}
-$('#noite').oninput=()=>{S.noite=$('#noite').value;salva();previa()};
+$('#noite').onblur=()=>{$('#noite')._g=0};
+$('#noite').oninput=()=>{const t=$('#noite');if(!t._g){guarda();t._g=1;cfg()}S.noite=$('#noite').value;salva();previa()};
 tudo();
 }
 </script>
