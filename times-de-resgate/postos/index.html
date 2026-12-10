@@ -29,7 +29,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .amostra{display:inline-block;margin-top:8px;background:var(--ama);color:#1F273F;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
 </style>
 <header class="top">
-  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 19h30</small></h1>
+  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 19h40</small></h1>
   <p>Escolha quem fica em cada posto a cada hora. O painel ao lado confere na hora quem está a mais, quem está a menos e se alguém ficou em dois lugares ao mesmo tempo.</p>
   <span class="amostra" id="modo">Versão de teste (10/12/2026). Fora do livro: fica salvo só neste aparelho.</span>
   <div id="liv" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -138,8 +138,8 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
 <section class="wrap2">
   <div class="card">
     <h2>Atividades de cada bombeiro</h2>
-    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Escolha o nome e as atividades de cada bombeiro na lista. Pode escrever uma atividade diferente direto no campo de texto.</p>
-    <div class="ats" id="ats"></div><datalist id="dlNomes"></datalist>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Toque no campo para escolher na lista; cada escolha é acrescentada com " / ". Pode escrever, apagar ou mudar qualquer atividade, e pôr mais de uma para o mesmo bombeiro.</p>
+    <div class="ats" id="ats"></div><datalist id="dlNomes"></datalist><datalist id="dlAtiv"></datalist>
     <label style="display:grid;gap:4px;margin-top:12px;font-weight:600;font-size:14px">Bombeiro de plantão da noite (19h às 22h)
       <input id="noite" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)" placeholder="Ex.: números ou nomes"></label>
   </div>
@@ -269,11 +269,15 @@ function auto(sel){const PS=sel==='*'?ATV().slice():[sel];guarda();PS.forEach(p=
       cand.sort((x,y)=>cans(x)-cans(y)||tem(x)-tem(y)||novo(x)-novo(y)||falta(y)-falta(x)||pref(x)-pref(y)||c[x][p]-c[y][p]||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}})});
   repara(PS);tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Meta de horas: '+BS().map(b=>b+(grp(b)==='ob'?' ('+rotF(b)+')':'')+' = '+(M[b]||0)+' h').join(' · ')+'. Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
 const ATIVS=['Organização de escala','Montagem da passagem de plantão','Check list da sala de atendimento','Casa de bombas no início e no final','Condutor','Check list da ambulância','Check list da Ecobase no início do plantão','Obra das 10h','Obra das 16h','Check list do kit crise','Check list do bunker extra','Check list do kit em altura'];
-function ativ(){
-  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea><select data-ata="'+b+'" aria-label="Escolher atividade do bombeiro '+b+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;background:var(--card);padding:0 6px"><option value="">＋ Escolher atividade da lista…</option>'+ATIVS.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></div></div>').join('');
+function ativ(){$('#dlAtiv').innerHTML=ATIVS.map(a=>'<option value="'+esc(a)+'">').join('');
+  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><input data-at="'+b+'" list="dlAtiv" autocomplete="off" placeholder="Toque para escolher na lista ou escreva (uma ou mais atividades)" value="'+esc(S.at[b]||'')+'" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card);width:100%"></div></div>').join('');
   document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
-  document.querySelectorAll('[data-ata]').forEach(x=>x.onchange=()=>{const v=x.value;if(!v)return;const b=x.dataset.ata,atual=String(S.at[b]||'').trim(),L=atual?atual.split(/\s*\/\s*/):[];if(!L.includes(v)){guarda();S.at[b]=[...L,v].join(' / ');salva();ativ();previa();cfg()}x.value=''});
-  document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}S.at[t.dataset.at]=t.value;salva();previa()});
+  document.querySelectorAll('[data-at]').forEach(t=>{t.dataset.ant=t.value;t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}
+    const ant=String(t.dataset.ant||'').trim(),v=t.value;
+    // escolheu uma opção da lista com algo já escrito: junta com " / " em vez de apagar o que tinha
+    if(ATIVS.includes(v)&&ant&&ant!==v&&!ant.split(/\s*\/\s*/).includes(v))t.value=ant.replace(/[\s\/]+$/,'')+' / '+v;
+    t.dataset.ant=t.value;S.at[t.dataset.at]=t.value;salva();previa()};
+    t.onfocus=()=>{t._g=0}});
   $('#noite').value=S.noite||'';
 }
 function previa(){
