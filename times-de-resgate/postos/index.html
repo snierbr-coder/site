@@ -225,6 +225,7 @@ function painel(){
     mais.forEach(b=>{const s=p==='tot'?null:sugestao(p,b,menos);
       A.push(['av','O bombeiro '+b+' está com '+val(b)+' h '+nome+' (o justo é até '+hi+' h).'+(s?' Sugestão: às '+hh(HORAS[s.i])+' no '+p+', troque o '+b+' pelo '+s.u+'.':(p==='tot'?'':' Não encontrei troca possível: quem está abaixo não está livre nesse horário.')),s?{p,i:s.i,u:s.u}:null])});
     menos.forEach(b=>A.push(['av','O bombeiro '+b+' está com '+val(b)+' h '+nome+' (o justo é pelo menos '+lo+' h).']))}));
+  ATV().forEach(p=>{if(!horasP(p))return;const sem=BS().filter(b=>c[b].tot>0&&c[b][p]===0);if(sem.length)A.push(['av','Rodízio: '+sem.map(b=>'o '+b).join(', ')+(sem.length>1?' não passaram':' não passou')+' pelo '+p+'. Todos devem ficar pelo menos 1 h em cada posto.'])});
   {const M=metas(),f=FUN();if(f.op||f.base)BS().filter(b=>grp(b)==='ob'&&c[b].tot>(M[b]||0)).forEach(b=>A.push(['av','O '+rotF(b)+' (bombeiro '+b+') está com '+c[b].tot+' h em posto; a meta dele é '+(M[b]||0)+' h (Operador e Base ficam com menos). Use Distribuir ou troque com alguém de Apoio.']))}
   if(FUN().op||FUN().base){const ps=ATV().filter(curto);if(ps.length)A.push(['in','ℹ Posto com menos horas: '+ps.join(', ')+'. O Distribuir coloca Operador e Base de preferência nele.'])}
   $('#alertas').innerHTML=A.map((a,k)=>'<div class="al '+a[0]+'">'+esc(a[1])+(a[2]?'<br><button class="btn" type="button" data-sug="'+k+'">Aplicar a troca</button>':'')+'</div>').join('');
@@ -247,7 +248,8 @@ function auto(sel){const PS=sel==='*'?ATV().slice():[sel];guarda();PS.forEach(p=
   HORAS.forEach((H,i)=>{const abertos=PS.filter(p=>S.g[p][i]==='').sort((a,b)=>(curto(b)?1:0)-(curto(a)?1:0));
     abertos.forEach(p=>{const ult=i>0?S.g[p][i-1]:null;let cand=BS().filter(b=>livre(b,i));if(cand.length>1&&cand.some(b=>b!==ult))cand=cand.filter(b=>b!==ult);
       const falta=b=>(M[b]||0)-c[b].tot,pref=b=>{const ob=grp(b)==='ob';return curto(p)?(ob?0:1):(ob?1:0)};
-      cand.sort((x,y)=>falta(y)-falta(x)||pref(x)-pref(y)||c[x][p]-c[y][p]||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}})});
+      const tem=b=>falta(b)>0?0:1,novo=b=>c[b][p]===0?0:1; // rodízio (regra do Magno, 10/12 18h50): todos passam pelo menos 1 h em cada posto, inclusive Operador e Base
+      cand.sort((x,y)=>tem(x)-tem(y)||novo(x)-novo(y)||falta(y)-falta(x)||pref(x)-pref(y)||c[x][p]-c[y][p]||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}})});
   tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Meta de horas: '+BS().map(b=>b+(grp(b)==='ob'?' ('+rotF(b)+')':'')+' = '+(M[b]||0)+' h').join(' · ')+'. Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
 function ativ(){
   $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
