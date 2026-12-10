@@ -66,7 +66,7 @@
     p.postos=c.postos&&typeof c.postos==='object'&&!Array.isArray(c.postos)?c.postos:null;p.efetivo=+c.efetivo||p.nomes.length;return p};
   // Item 2 · Programação de atividades (10/12/2026): resumo por posto, em linha, com o horário de cada bombeiro
   G.postosLinhas=function(ps){if(!ps||!ps.postos)return null;const H0=+ps.h0||8,hh=h=>String(h%24).padStart(2,'0')+'h',nm=ps.nm||{},quem=b=>String(nm[b]||'').trim()||('Bombeiro '+b);
-    const post=ps.postos.map(p=>{const L=(ps.g||{})[p]||[],partes=[];let i=0;while(i<L.length){const v=L[i];let j=i;while(j+1<L.length&&L[j+1]===v)j++;
+    const post=ps.postos.filter(p=>!(ps.off||{})[p]).map(p=>{const L=(ps.g||{})[p]||[],partes=[];let i=0;while(i<L.length){const v=L[i];let j=i;while(j+1<L.length&&L[j+1]===v)j++;
       if(typeof v==='number')partes.push(quem(v)+' '+hh(H0+i)+'–'+hh(H0+j+1));else if(v==='N')partes.push('Noturno '+hh(H0+i)+'–'+hh(H0+j+1));i=j+1}return {p,partes}}).filter(x=>x.partes.length);
     const alm=Object.keys(ps.alm||{}).map(Number).sort((a,b)=>a-b).flatMap(h=>(ps.alm[h]||[]).map(b=>quem(b)+' '+hh(h)+'–'+hh(h+1)));
     const at=Object.keys(ps.at||{}).filter(b=>String(ps.at[b]||'').trim()).map(b=>quem(+b)+': '+String(ps.at[b]).trim());
