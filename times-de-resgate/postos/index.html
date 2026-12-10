@@ -67,13 +67,16 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%}
 <section class="card" aria-labelledby="tGrade">
   <h2 id="tGrade">Grade de postos por hora</h2>
   <div class="barra">
-    <label>Distribuir um posto automaticamente
-      <select id="selAuto"></select></label>
-    <label>Bombeiros<select id="selNb"></select></label>
-    <button class="btn" id="bAuto" type="button">Distribuir</button>
-    <button class="btn sec" id="bDesf" type="button" disabled>Desfazer</button>
-    <button class="btn sec" id="bLimpa" type="button">Voltar à amostra</button>
+    <label>Número de bombeiros para ocupar os postos<select id="selNb"></select></label>
   </div>
+  <div class="barra">
+    <label>Distribuir automaticamente<select id="selAuto"></select></label>
+    <button class="btn" id="bAuto" type="button">Distribuir</button>
+    <button class="btn sec" id="bDesf" type="button">Desfazer</button>
+    <button class="btn sec" id="bLimpa" type="button">Zerar a grade</button>
+    <button class="btn sec" id="bAmo" type="button">Carregar exemplo (Alfa)</button>
+  </div>
+  <p id="msgAuto" style="margin:0 0 8px;font-size:14px;font-weight:600;color:var(--mut)" aria-live="polite"></p>
   <div class="scroll"><table class="g" id="grade"></table></div>
   <div class="leg" id="leg"></div>
   <p style="font-size:14px;color:var(--mut);margin:10px 0 0">"Fechado" = o posto não funciona naquela hora (na planilha, as células pretas). "Noturno" = horário coberto pelo bombeiro de plantão da noite. Na coluna Almoço, toque nos números de quem almoça naquela hora.</p>
@@ -127,7 +130,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
   <div class="card">
     <h2>Ajustes da grade</h2>
     <div class="cfg">
-      <label>Quantos bombeiros<input id="nB" type="number" min="2" max="10"></label>
+      <label>Quantos bombeiros<input id="nB" type="number" min="1" max="10"></label>
       <label>Novo posto<input id="nP" placeholder="Ex.: P4"></label>
       <button class="btn sec" id="bAddP" type="button">＋ Posto</button>
       <label>Remover posto<select id="rmP" style="min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card)"></select></label>
@@ -168,15 +171,16 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
 const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A',11:'#6B8E23',12:'#8B4513'};
 const HORAS=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
 const hh=h=>String(h).padStart(2,'0')+'h';
+function vazio(){return {nb:5,postos:['P6','P5','PA'],g:{P6:HORAS.map(()=>''),P5:HORAS.map(()=>''),PA:HORAS.map(()=>'')},alm:{},at:{},nm:{},noite:''}}
 function amostra(){const F='F',N='N';
   return {nb:5,postos:['P6','P5','PA'],
     g:{P6:HORAS.map(h=>h>=19?N:F),P5:HORAS.map(h=>h>=19?N:F),PA:[F,F,F,2,5,4,1,3,2,5,4,N,N,N]},
     alm:{11:[1],12:[2],13:[3],14:[4,5]},
     at:{1:'Organização de escala / Montagem da passagem de plantão / Check list da sala de atendimento',2:'Casa de bombas no início e no final / Condutor / Check list da ambulância',3:'Check list da Ecobase no início do plantão',4:'Obra das 16h / Check list do kit crise',5:'Obra das 10h / Check list do bunker extra e do kit em altura'},noite:''}}
-let S;try{S=JSON.parse(localStorage.getItem('snierPostosAmostra')||'null')}catch(e){S=null}
-if(!S||!S.postos)S=amostra();
-let HIST=null;
-const salva=()=>{try{localStorage.setItem('snierPostosAmostra',JSON.stringify(S))}catch(e){}};
+let S;try{S=JSON.parse(localStorage.getItem('snierPostosV2')||'null')}catch(e){S=null}
+if(!S||!S.postos)S=vazio();
+let HIST=[];
+const salva=()=>{try{localStorage.setItem('snierPostosV2',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BS=()=>Array.from({length:S.nb},(_,i)=>i+1);
 const almDe=h=>(S.alm[h]||[]);
@@ -223,10 +227,13 @@ function painel(){
 }
 function sugestao(p,b,menos){const c=contas();const alvo=(menos.length?menos:BS().filter(u=>u!==b)).sort((x,y)=>c[x][p]-c[y][p]);
   for(const u of alvo){if(c[u][p]+1>c[b][p]-1)continue;for(let i=0;i<HORAS.length;i++){if(S.g[p][i]===b&&livre(u,i))return {i,u}}}return null}
-function auto(p){guarda();const c=contas();BS().forEach(b=>c[b][p]=0);
-  S.g[p]=S.g[p].map(v=>typeof v==='number'?'':v);
-  let ult=null;S.g[p].forEach((v,i)=>{if(v!=='')return;const cand=BS().filter(b=>livre(b,i)&&b!==ult).sort((x,y)=>c[x][p]-c[y][p]||c[x].tot-c[y].tot||x-y);
-    const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;ult=b}});tudo()}
+// Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias (as "Fechado" e "Noturno" ficam), sempre com quem tem menos horas naquele posto e no total, respeitando almoço e outros postos na mesma hora, e evitando o mesmo bombeiro em horas seguidas
+function auto(sel){const PS=sel==='*'?S.postos.slice():[sel];guarda();PS.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'?'':v)});
+  const c=contas();let n=0;
+  HORAS.forEach((H,i)=>PS.forEach(p=>{if(S.g[p][i]!=='')return;const ult=i>0?S.g[p][i-1]:null;
+    let cand=BS().filter(b=>livre(b,i));if(cand.length>1)cand=cand.filter(b=>b!==ult);
+    cand.sort((x,y)=>c[x][p]-c[y][p]||c[x].tot-c[y].tot||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}}));
+  tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
 function ativ(){
   $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
   document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
@@ -248,14 +255,15 @@ async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerand
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}}
   catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar a imagem: '+(e.message||e))}
   b.disabled=false;b.textContent='📷 Gerar imagem / WhatsApp'}
-function cfg(){$('#nB').value=S.nb;$('#selNb').innerHTML=Array.from({length:9},(_,i)=>i+2).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>1 a '+n+'</option>').join('');$('#selAuto').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST}
-function guarda(){HIST=JSON.stringify(S)}
+function cfg(){$('#nB').value=S.nb;$('#selNb').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>'+n+'</option>').join('');$('#selAuto').innerHTML='<option value="*">Todos os postos</option>'+S.postos.map(p=>'<option value="'+esc(p)+'">Só o '+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST.length;$('#bDesf').textContent=HIST.length?'Desfazer ('+HIST.length+')':'Desfazer'}
+function guarda(){HIST.push(JSON.stringify(S));if(HIST.length>30)HIST.shift()}
 function tudo(){S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
 $('#bAuto').onclick=()=>auto($('#selAuto').value);
-$('#bDesf').onclick=()=>{if(HIST){S=JSON.parse(HIST);HIST=null;tudo()}};
-$('#bLimpa').onclick=()=>{guarda();S=amostra();tudo()};
-$('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo()};
-$('#nB').onchange=()=>{const n=Math.max(2,Math.min(10,+$('#nB').value||5));guarda();S.nb=n;tudo()};
+$('#bDesf').onclick=()=>{if(HIST.length){S=JSON.parse(HIST.pop());tudo();$('#msgAuto').textContent='Desfeito.'}};
+$('#bLimpa').onclick=()=>{guarda();S=vazio();tudo();$('#msgAuto').textContent='Grade zerada. Use Desfazer se foi sem querer.'};
+$('#bAmo').onclick=()=>{guarda();S=amostra();tudo();$('#msgAuto').textContent='Exemplo do Time Alfa carregado.'};
+$('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo();$('#msgAuto').textContent=S.nb+' bombeiro(s) para ocupar os postos. Agora toque em Distribuir.'};
+$('#nB').onchange=()=>{const n=Math.max(1,Math.min(10,+$('#nB').value||5));guarda();S.nb=n;tudo()};
 $('#bAddP').onclick=()=>{const n=$('#nP').value.trim().toUpperCase();if(!n||S.postos.includes(n))return;guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo()};
 $('#bRmP').onclick=()=>{const n=$('#rmP').value;if(!n||S.postos.length<2)return;guarda();S.postos=S.postos.filter(p=>p!==n);delete S.g[n];tudo()};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
@@ -263,7 +271,7 @@ const API=(()=>{try{return parent!==window&&parent.SNIER_POSTOS||null}catch(e){r
 let LIVS=[];
 function livAtual(){return LIVS.find(l=>String(l.id)===$('#selLiv').value)}
 function carregaLiv(){const l=livAtual();if(!l)return;$('#dlNomes').innerHTML=l.nomes.map(n=>'<option value="'+esc(n)+'">').join('');
-  if(l.postos){S=Object.assign(amostra(),l.postos);HIST=null;tudo();$('#msgLiv').textContent='Carregado do livro ✓'}else $('#msgLiv').textContent='Este livro ainda não tem programação. Preencha e salve.'}
+  if(l.postos){S=Object.assign(vazio(),l.postos);HIST=[];tudo();$('#msgLiv').textContent='Carregado do livro ✓'}else $('#msgLiv').textContent='Este livro ainda não tem programação. Preencha e salve.'}
 if(API){LIVS=API.livros();if(LIVS.length){$('#liv').hidden=false;$('#liv').style.display='flex';$('#modo').textContent='Escolha o livro do plantão, preencha e toque em Salvar no livro. Avisos de desequilíbrio não impedem salvar.';
     $('#selLiv').innerHTML=LIVS.map(l=>'<option value="'+l.id+'">'+esc(l.rotulo)+'</option>').join('');$('#selLiv').onchange=carregaLiv;carregaLiv();
     $('#bSalvaLiv').onclick=async()=>{const b=$('#bSalvaLiv'),l=livAtual();if(!l)return;b.disabled=true;$('#msgLiv').textContent='Salvando…';
