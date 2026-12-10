@@ -43,7 +43,7 @@
         cel('1.3 Folga programada',p.folgas.map(x=>esc(x.t)+' (cobre: '+esc(x.x)+')'),'Não há ninguém de folga')+
         cel('1.4 Bombeiros de atestado',atest.map(x=>esc(x.t)+' (substituto: '+esc(x.x)+')'),'Não há bombeiro de atestado')+
       '</tr><tr><td colspan="4"><b>1.5 Observações sobre efetivo, extra, folga programada, atestado ou trocas de plantão:</b>'+(p.obs.length?p.obs.map((t,i)=>'<br><b>'+z2(i+1)+'.</b> '+esc(t)).join(''):' '+NH('Sem observações'))+'</td></tr></table>'+
-      (p.postos||!(p.prog&&p.prog.length)?(()=>{const X=G.postosLinhas(p.postos);return '<h2>2 · PROGRAMAÇÃO DE ATIVIDADES</h2><table>'+(X&&(X.post.length||X.alm.length||X.at.length)?X.post.map(x=>'<tr><td style="width:18mm"><b>'+esc(x.p)+'</b></td><td>'+esc(x.partes.join(' · '))+'</td></tr>').join('')+(X.fun&&X.fun.length?'<tr><td><b>Funções</b></td><td>'+esc(X.fun.join(' · '))+'</td></tr>':'')+(X.alm.length?'<tr><td><b>Almoço</b></td><td>'+esc(X.alm.join(' · '))+'</td></tr>':'')+(X.at.length?'<tr><td><b>Atividades</b></td><td>'+X.at.map(t=>esc(t)).join('<br>')+'</td></tr>':'')+(X.noite?'<tr><td><b>Noite</b></td><td>'+esc(X.noite)+'</td></tr>':''):'<tr><td>'+NH('Programação de atividades não preenchida')+'</td></tr>')+'</table>'})():'<h2>2 · ATIVIDADES PROGRAMADAS</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td class="'+(x.b.length?'':'tdvz')+'">'+(x.b.length?esc(x.b.join(', ')):VZ('sem bombeiros'))+'</td></tr>').join(''):'<tr><td>'+NH('Não há atividade programada')+'</td></tr>')+'</table>')+
+      (p.postos||!(p.prog&&p.prog.length)?(()=>{const g=G.postosGrade(p.postos);return '<h2>2 · PROGRAMAÇÃO DE ATIVIDADES</h2>'+(g||'<table><tr><td>'+NH('Programação de atividades não preenchida')+'</td></tr></table>')})():'<h2>2 · ATIVIDADES PROGRAMADAS</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td class="'+(x.b.length?'':'tdvz')+'">'+(x.b.length?esc(x.b.join(', ')):VZ('sem bombeiros'))+'</td></tr>').join(''):'<tr><td>'+NH('Não há atividade programada')+'</td></tr>')+'</table>')+
       '<h2>2.1 · ATIVIDADES REALIZADAS</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Nº bomb.</th><th>Tempo total</th></tr>'+(p.real.length?p.real.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+(+x.n||1)+'</td><td>'+fmt(mins(x)*(+x.n||1))+'</td></tr>').join('')+'<tr><td colspan="6" style="text-align:right"><b>Total</b></td><td><b>'+fmt(p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0))+'</b></td></tr>':'<tr><td colspan="7">'+NH('Não foi realizada nenhuma atividade no plantão')+'</td></tr>')+'</table>'+
       agPdf('3 · TREINAMENTOS REALIZADOS',p.treinReal||[],'Matéria','Não foi realizado nenhum treinamento no plantão')+
       '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+lista(p.inter.map(destTx),'Não houve intercorrência durante o plantão')+
@@ -72,6 +72,24 @@
     const at=Object.keys(ps.at||{}).filter(b=>String(ps.at[b]||'').trim()).map(b=>quem(+b)+': '+String(ps.at[b]).trim());
     const F=ps.fun||{},fn=[];if(+F.op)fn.push('Operador: '+quem(+F.op));if(+F.base&&+F.base!==+F.op)fn.push('Base: '+quem(+F.base));
     return {post,alm,at,fun:fn,noite:String(ps.noite||'').trim()}};
+  // Grade horizontal compacta (livro e PDF, 10/12/2026): linhas = postos + almoço; colunas = horas em que algo acontece; legenda dos números em uma linha
+  G.postosGrade=function(ps){if(!ps||!ps.postos)return '';const H0=+ps.h0||8,nm=ps.nm||{},F=ps.fun||{},e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A'};
+    const P=ps.postos.filter(p=>!(ps.off||{})[p]),G=ps.g||{},alm=ps.alm||{};let n=0;P.forEach(p=>n=Math.max(n,(G[p]||[]).length));
+    const usa=i=>P.some(p=>{const v=(G[p]||[])[i];return typeof v==='number'||v==='N'})||((alm[H0+i]||[]).length>0);
+    let a=-1,b=-1;for(let i=0;i<n;i++)if(usa(i)){if(a<0)a=i;b=i}if(a<0)return '';
+    const hh=h=>String(h%24).padStart(2,'0');const cols=[];for(let i=a;i<=b;i++)cols.push(i);
+    const td='border:1px solid #9AA3B2;padding:1px 0;text-align:center;font:700 9px Arial,sans-serif;',th=td+'background:#1F273F;color:#fff;';
+    let h='<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:2px 0"><tr><th style="'+th+'width:16mm;text-align:left;padding-left:3px">Posto</th>'+cols.map(i=>'<th style="'+th+'">'+hh(H0+i)+'h</th>').join('')+'</tr>';
+    P.forEach(p=>{h+='<tr><td style="'+td+'text-align:left;padding-left:3px">'+e(p)+'</td>'+cols.map(i=>{const v=(G[p]||[])[i];return typeof v==='number'?'<td style="'+td+'background:'+(COR[v]||'#555')+';color:#fff">'+v+'</td>':v==='N'?'<td style="'+td+'background:#2C2346;color:#fff;font-weight:400">noite</td>':'<td style="'+td+'background:#EEF0F4"></td>'}).join('')+'</tr>'});
+    h+='<tr><td style="'+td+'text-align:left;padding-left:3px;background:#F3ECFA">Almoço</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
+    const num=[...new Set([].concat(...P.map(p=>(G[p]||[]).filter(v=>typeof v==='number')),...Object.values(alm),Object.keys(ps.at||{}).filter(k=>String(ps.at[k]||'').trim()).map(Number)))].sort((x,y)=>x-y);
+    const rot=b=>+F.op===b?' (Operador)':+F.base===b?' (Base)':'';
+    if(num.length)h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Bombeiros:</b> '+num.map(b=>'<b>'+b+'</b> '+e(String(nm[b]||'').trim()||'—')+rot(b)).join(' · ')+'</div>';
+    const at=num.filter(b=>String((ps.at||{})[b]||'').trim());
+    if(at.length)h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Atividades:</b> '+at.map(b=>'<b>'+b+'</b> '+e(String(ps.at[b]).trim())).join(' · ')+'</div>';
+    if(String(ps.noite||'').trim())h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Noite:</b> '+e(String(ps.noite).trim())+'</div>';
+    return h};
 
   // ---------- Seção 7: Agenda do turno (para o PDF do e-mail) ----------
   // ctx: {agenda: linhas de bg_turno_agenda, resps: linhas de bg_agenda_resp {livro,item,resp,reag,por,mat,em}, livros: registros dos livros (com conteudo)}

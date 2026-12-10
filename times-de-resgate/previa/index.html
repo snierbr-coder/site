@@ -471,14 +471,10 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const num=t=>(t.match(/\d+/g)||[]).join(' ');
   const parecida=t=>{const k=chave(t);if(!k)return null;for(const c of CAT){const kc=chave(c);if(kc===k)return c;if(num(k)!==num(kc))continue;const lim=Math.min(k.length,kc.length)>=8?2:1;if(dist(k,kc)<=lim)return c}return null};
   // Item 2 (10/12/2026): Programação de atividades vem da aba própria (postos, horários, almoço, atividades). Livros antigos com a lista antiga continuam mostrando a lista antiga.
-  function progNovo(p,edita){const X=window.postosLinhas&&postosLinhas(p.postos);
-    let h='<h4 class="sec">2 · Programação de atividades'+(edita?'<button type="button" class="addb" data-irpostos>✏️ Abrir a aba Programação de atividades</button>':'')+'</h4><div class="campo">';
-    if(!X||!(X.post.length||X.alm.length||X.at.length))return h+'<div class="caixa"><span class="ch nada">Programação de atividades não preenchida'+(edita?' · use a aba Programação de atividades':'')+'</span></div></div>';
-    h+='<div class="rcs">'+X.post.map(x=>'<div class="rc"><span class="rn" style="min-width:3em">'+esc(x.p)+'</span><div class="rt">'+esc(x.partes.join(' · '))+'</div></div>').join('')+
-      (X.fun&&X.fun.length?'<div class="rc"><span class="rn" style="min-width:3em">Funções</span><div class="rt">'+esc(X.fun.join(' · '))+'</div></div>':'')+(X.alm.length?'<div class="rc"><span class="rn" style="min-width:3em">Almoço</span><div class="rt">'+esc(X.alm.join(' · '))+'</div></div>':'')+
-      (X.at.length?'<div class="rc"><span class="rn" style="min-width:3em">Ativ.</span><div class="rt">'+X.at.map(t=>esc(t)).join('<br>')+'</div></div>':'')+
-      (X.noite?'<div class="rc"><span class="rn" style="min-width:3em">Noite</span><div class="rt">'+esc(X.noite)+'</div></div>':'')+'</div>';
-    return h+'</div>'}
+  function progNovo(p,edita){const g=window.postosGrade?postosGrade(p.postos):'';
+    const h='<h4 class="sec">2 · Programação de atividades'+(edita?'<button type="button" class="addb" data-irpostos>✏️ Abrir a aba Programação de atividades</button>':'')+'</h4><div class="campo">';
+    if(!g)return h+'<div class="caixa"><span class="ch nada">Programação de atividades não preenchida'+(edita?' · use a aba Programação de atividades':'')+'</span></div></div>';
+    return h+'<div style="overflow-x:auto"><div style="min-width:560px">'+g+'</div></div></div>'}
   function progHtml(p,edita){
     if(p.postos||!(p.prog&&p.prog.length))return progNovo(p,edita);
     if(!p.prog)p.prog=[];

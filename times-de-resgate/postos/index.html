@@ -90,7 +90,7 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%}
     <button class="btn" id="bAuto" type="button">Distribuir</button>
     <button class="btn sec" id="bDesf" type="button">Desfazer</button>
     <button class="btn sec" id="bLimpa" type="button">Zerar a grade</button>
-    <button class="btn sec" id="bAmo" type="button">Carregar exemplo (Alfa)</button>
+    <button class="btn" id="bAmo" type="button" style="background:var(--ama);color:#1F273F">📖 Carregar no livro</button>
   </div>
   <p id="msgAuto" style="margin:0 0 8px;font-size:14px;font-weight:600;color:var(--mut)" aria-live="polite"></p>
   <div class="scroll"><table class="g" id="grade"></table></div>
@@ -138,7 +138,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
 <section class="wrap2">
   <div class="card">
     <h2>Atividades de cada bombeiro</h2>
-    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Na planilha: vistoria e atividades por número (antes da abertura do shopping e ao longo do dia).</p>
+    <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Escolha o nome e as atividades de cada bombeiro na lista. Pode escrever uma atividade diferente direto no campo de texto.</p>
     <div class="ats" id="ats"></div><datalist id="dlNomes"></datalist>
     <label style="display:grid;gap:4px;margin-top:12px;font-weight:600;font-size:14px">Bombeiro de plantão da noite (19h às 22h)
       <input id="noite" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)" placeholder="Ex.: números ou nomes"></label>
@@ -251,9 +251,11 @@ function auto(sel){const PS=sel==='*'?ATV().slice():[sel];guarda();PS.forEach(p=
       const tem=b=>falta(b)>0?0:1,novo=b=>c[b][p]===0?0:1; // rodízio (regra do Magno, 10/12 18h50): todos passam pelo menos 1 h em cada posto, inclusive Operador e Base
       cand.sort((x,y)=>tem(x)-tem(y)||novo(x)-novo(y)||falta(y)-falta(x)||pref(x)-pref(y)||c[x][p]-c[y][p]||x-y);const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;n++}})});
   tudo();$('#msgAuto').textContent=n?'✔ '+n+' hora(s) preenchida(s) com '+S.nb+' bombeiro(s). Meta de horas: '+BS().map(b=>b+(grp(b)==='ob'?' ('+rotF(b)+')':'')+' = '+(M[b]||0)+' h').join(' · ')+'. Para não usar uma hora, marque "Fechado" antes de distribuir.':'Nada para preencher: todas as horas estão como "Fechado" ou "Noturno".'}
+const ATIVS=['Organização de escala','Montagem da passagem de plantão','Check list da sala de atendimento','Casa de bombas no início e no final','Condutor','Check list da ambulância','Check list da Ecobase no início do plantão','Obra das 10h','Obra das 16h','Check list do kit crise','Check list do bunker extra','Check list do kit em altura'];
 function ativ(){
-  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
+  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea><select data-ata="'+b+'" aria-label="Escolher atividade do bombeiro '+b+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;background:var(--card);padding:0 6px"><option value="">＋ Escolher atividade da lista…</option>'+ATIVS.map(a=>'<option>'+esc(a)+'</option>').join('')+'</select></div></div>').join('');
   document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
+  document.querySelectorAll('[data-ata]').forEach(x=>x.onchange=()=>{const v=x.value;if(!v)return;const b=x.dataset.ata,atual=String(S.at[b]||'').trim(),L=atual?atual.split(/\s*\/\s*/):[];if(!L.includes(v)){guarda();S.at[b]=[...L,v].join(' / ');salva();ativ();previa();cfg()}x.value=''});
   document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{if(!t._g){guarda();t._g=1;cfg()}S.at[t.dataset.at]=t.value;salva();previa()});
   $('#noite').value=S.noite||'';
 }
@@ -298,7 +300,7 @@ function tudo(){janHtml();funHtml();S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>ty
 $('#bAuto').onclick=()=>auto($('#selAuto').value);
 $('#bDesf').onclick=()=>{if(HIST.length){S=JSON.parse(HIST.pop());tudo();$('#msgAuto').textContent='Desfeito.'}};
 $('#bLimpa').onclick=()=>{guarda();S=vazio();tudo();$('#msgAuto').textContent='Grade zerada. Use Desfazer se foi sem querer.'};
-$('#bAmo').onclick=()=>{guarda();S=amostra();tudo();$('#msgAuto').textContent='Exemplo do Time Alfa carregado.'};
+$('#bAmo').onclick=()=>{const b=$('#bSalvaLiv');if(b&&!$('#liv').hidden){b.click();$('#msgAuto').textContent='Carregando no livro… veja a mensagem no topo da página.';scrollTo({top:0,behavior:'smooth'})}else $('#msgAuto').textContent='Para carregar no livro, abra esta aba pela página do livro (Times de Resgate), com o livro do plantão aberto.'};
 $('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo();$('#msgAuto').textContent=S.nb+' bombeiro(s) para ocupar os postos. Agora toque em Distribuir.'};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
 const API=(()=>{try{return parent!==window&&parent.SNIER_POSTOS||null}catch(e){return null}})();
