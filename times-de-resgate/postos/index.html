@@ -234,7 +234,7 @@ function previa(){
   h+='<h3 style="margin:14px 0 6px;font-size:19px">Cartão de cada bombeiro</h3><div class="cartoes">'+BS().map(b=>{const L=[];HORAS.forEach((H,i)=>{const p=S.postos.find(p=>S.g[p][i]===b);if(p)L.push(hh(H)+'–'+hh(H+1)+': '+esc(p));if(almDe(H).includes(b))L.push(hh(H)+'–'+hh(H+1)+': ALMOÇO')});
     return '<div class="cart" style="border-left:8px solid '+COR[b]+'"><b>'+b+(nm(b)?' – '+esc(nm(b)):'')+'</b><div>'+(L.length?L.join('<br>'):'Sem posto marcado')+'</div>'+(S.at[b]?'<div style="margin-top:4px"><i>Atividades:</i> '+esc(S.at[b])+'</div>':'')+'</div>'}).join('')+'</div>';
   $('#prev').innerHTML=h;avisaAltura()}
-function avisaAltura(){try{parent.postMessage({snierPostosAltura:document.documentElement.scrollHeight},'*')}catch(e){}}
+function avisaAltura(){try{if(parent!==window)parent.postMessage({snierPostosAltura:Math.ceil(document.body.getBoundingClientRect().height)},'*')}catch(e){}}
 async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerando…';
   try{const c=await html2canvas($('#prevCard'),{backgroundColor:'#ffffff',scale:2});const blob=await new Promise(r=>c.toBlob(r,'image/png'));const nome='postos-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.png';
     const f=new File([blob],nome,{type:'image/png'});
