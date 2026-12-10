@@ -186,7 +186,8 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .rc textarea{font:15px/1.5 Inter,sans-serif;border:1px solid #9FB3D1;border-radius:6px;padding:4px 8px;resize:none;overflow:hidden;min-height:34px;width:100%}
 .rok{border:0;background:#1F9D55;color:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:15px}.rdel{border:0;background:none;color:#7F1D1D;font-size:15px;cursor:pointer;height:30px}
 .ags{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.ag{border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:8px 10px}
-.agl.agr{grid-template-columns:30px 150px 210px 1fr 1.4fr 80px auto}
+/* 2.1 em 1 linha (no celular, 2 linhas). Antes usava a classe .agr, a mesma da resposta da Agenda (display:inline-block), e a linha ficava em coluna */
+.agl.agrr{grid-template-columns:30px 140px 200px minmax(0,1fr) minmax(0,1.4fr) 70px auto}
 .tot{background:#FFF6B8;border:1px solid #F3E38A;border-radius:8px;padding:8px 12px;font-size:14.5px;color:#1F273F;margin:-4px 0 12px}.tot small{color:#5C4A00}
 .hm{color:#1F273F}
 .abox.ok{border-color:#1F9D55!important;box-shadow:0 0 0 2px #BFE5CC}.abox.err{border-color:#DC2626!important;box-shadow:0 0 0 2px #F5B5B5}
@@ -245,7 +246,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .calbox .cbt{white-space:pre-wrap;background:#F4F6FA;border-radius:8px;padding:10px;margin:0 16px 4px}
 .calbox .cbf{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 16px}
 @media(max-width:700px){.calg{grid-template-columns:repeat(7,minmax(118px,1fr));overflow-x:auto}.calc{min-height:120px}.calbox dl{grid-template-columns:1fr}}
-@media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
+@media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}
+.agl.agrr{grid-template-columns:28px minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"n d h l" "n m m b"}
+.agl.agrr>.agn{grid-area:n;align-self:start}.agl.agrr>label:nth-of-type(1){grid-area:d}.agl.agrr>label:nth-of-type(2){grid-area:h}.agl.agrr>label:nth-of-type(3){grid-area:l}.agl.agrr>label:nth-of-type(4){grid-area:m}.agl.agrr>label:nth-of-type(5){grid-area:b}.agl.agrr>.rdel{position:absolute;top:6px;right:6px}.ag{position:relative}}
 .agl.nxform{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
 .agl.agform>label:nth-child(5){grid-column:1/3}.agl.agform>label:nth-child(6){grid-column:3/5}
@@ -510,7 +513,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const T=k==='trein'||k==='treinReal',R=k==='real',L=p[k],D=edita?'':' disabled';
     if(!L.length)return '<div class="caixa"><span class="ch nada">'+(k==='treinReal'?'Nenhum treinamento realizado':T?'Nenhum treinamento agendado':R?'Nenhuma atividade realizada':'Nenhuma atividade agendada')+'</span></div>';
     const dl=T?'':' list="dlCat"',a=(i,f)=>' data-ag="'+k+'" data-i="'+i+'" data-f="'+f+'"';
-    return (T||R?'':'<datalist id="dlCat">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'<div class="ags">'+L.map((x,i)=>'<div class="ag"><div class="agl'+(R?' agr':'')+'"><span class="agn">'+String(i+1).padStart(2,'0')+'.</span>'+
+    return (T||R?'':'<datalist id="dlCat">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'<div class="ags">'+L.map((x,i)=>'<div class="ag"><div class="agl'+(R?' agrr':'')+'"><span class="agn">'+String(i+1).padStart(2,'0')+'.</span>'+
       '<label>Data<input type="date"'+a(i,'d')+' value="'+esc(x.d)+'"'+D+'></label>'+
       '<label>Hora início – fim<span class="hh"><input type="time"'+a(i,'hi')+' value="'+esc(x.hi)+'"'+D+'><i>–</i><input type="time"'+a(i,'hf')+' value="'+esc(x.hf)+'"'+D+'></span></label>'+
       '<label>Local<input'+a(i,'l')+' value="'+esc(x.l)+'" placeholder="Ex.: Sala da brigada"'+D+'></label>'+
