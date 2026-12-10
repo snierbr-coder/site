@@ -1,7 +1,7 @@
 // SNIER – documento do Livro de passagem de plantão (PDF, página do QR Code e e-mail automático).
 // Usado por /times-de-resgate/previa/, /times-de-resgate/livro/ e pelo programa de envio por e-mail (Apps Script da conta SNIER).
 // Só tabelas (sem flex/grid) para o conversor de PDF do Google também desenhar certo.
-// 10/12/2026: o que não foi preenchido sai em vermelho, com traço vermelho; seção 7 com a Agenda do turno.
+// 10/12/2026: item sem registro sai com frase neutra ("Não houve…"); vermelho com traço só para falha real (sem assinatura, sem nome, sem bombeiros, sem motivo, agenda sem resposta). Seção 7 com a Agenda do turno.
 (function(G){
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const nmT=e=>e?e[0]+e.slice(1).toLowerCase():'';
@@ -12,16 +12,17 @@
   const z2=n=>String(n).padStart(2,'0');
   // Vazio: vermelho, negrito, com traço vermelho
   const VZ=t=>'<span class="vz">'+(t||'NÃO PREENCHIDO')+'</span>';
+  const NH=t=>'<span class="nh">'+t+'</span>';
   const ok=v=>v!=null&&String(v).trim()!==''&&String(v).trim()!=='—';
-  const cel=(tt,linhas,vazio)=>'<td class="'+(linhas.length?'':'tdvz')+'"><b>'+tt+':</b><br>'+(linhas.length?linhas.join('<br>'):VZ(vazio))+'</td>';
+  const cel=(tt,linhas,vazio)=>'<td><b>'+tt+':</b><br>'+(linhas.length?linhas.join('<br>'):NH(vazio))+'</td>';
   const as=(tt,a)=>'<td class="'+(a?'':'tdvz')+'" style="width:50%;border-left:4px solid '+(a?'#FCE61A':'#C62828')+'"><b>'+tt+'</b><br>'+(a?'✔ '+esc(a.nome)+' · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dh(a.quando)+'</small>':VZ('NÃO ASSINADO'))+'</td>';
-  const agPdf=(tt,L,c)=>'<h2>'+tt+'</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="6" class="tdvz">'+VZ('NADA REGISTRADO')+'</td></tr>')+'</table>';
-  const lista=(L,vazio)=>L.length?'<table>'+L.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+z2(i+1)+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<table><tr><td class="tdvz">'+VZ(vazio)+'</td></tr></table>';
+  const agPdf=(tt,L,c,nada)=>'<h2>'+tt+'</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="6">'+NH(nada)+'</td></tr>')+'</table>';
+  const lista=(L,vazio)=>L.length?'<table>'+L.map((t,i)=>'<tr><td style="width:9mm;text-align:center"><b>'+z2(i+1)+'</b></td><td style="white-space:pre-wrap">'+esc(t)+'</td></tr>').join('')+'</table>':'<table><tr><td>'+NH(vazio)+'</td></tr></table>';
   const CSS='@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:11px/1.35 Inter,Arial,sans-serif;color:#1F273F;margin:0}'+
     '.cab{width:100%;border-collapse:collapse;background:#1F273F;color:#fff;border-bottom:4px solid #FCE61A}.cab td{border:0;padding:10px 14px;vertical-align:middle;color:#fff}.cab img{height:34px}.cab h1{margin:0;font:700 17px Arial;text-transform:uppercase;color:#fff}.cab .dir{text-align:right;font-size:11px;color:#C9D3E3}'+
     'h2{font:700 12px Arial;background:#F4F6FA;border-left:4px solid #FCE61A;padding:6px 8px;margin:12px 0 5px}h3{font:700 11px Arial;margin:8px 0 4px;color:#1F273F}'+
     'table{width:100%;border-collapse:collapse}td,th{border:1px solid #DDE2EA;padding:6px;vertical-align:top;text-align:left;word-break:break-word;overflow-wrap:anywhere}tr{page-break-inside:avoid}th{background:#1F273F;color:#fff;font-size:10px;text-transform:uppercase}'+
-    '.vz{color:#C62828;font-weight:700;border-bottom:2px solid #C62828;padding:0 2px}.tdvz{background:#FFF1F1;border-left:4px solid #C62828}'+
+    '.vz{color:#C62828;font-weight:700;border-bottom:2px solid #C62828;padding:0 2px}.tdvz{background:#FFF1F1;border-left:4px solid #C62828}.nh{color:#4B5B6E;font-style:italic}'+
     '.st{font-weight:700}.st.sim{color:#1E6B3A}.st.nao{color:#B45309}.st.can{color:#4B5B6E}.st.sem{color:#C62828;border-bottom:2px solid #C62828}'+
     '.qr{width:100%;border-collapse:collapse;margin-top:14px}.qr td{border:1px solid #DDE2EA;vertical-align:middle}.qr svg,.qr img{width:30mm;height:30mm}.qr small{color:#5B6B80;word-break:break-all}'+
     '.rod{text-align:center;color:#8A96A8;font-size:9px;margin-top:16px;border-top:1px solid #EEF1F5;padding-top:5px}';
@@ -34,16 +35,16 @@
     const h='<table class="cab"><tr><td style="width:1%"><img src="'+(o.logo||'https://snier.com.br/img/bg-logo-branco.png')+'" alt=""></td><td><h1>Livro de passagem de plantão</h1></td><td class="dir">Brasil Gestão · Shopping Vila Velha'+(o.gerado?'<br>Gerado em '+dh(o.gerado):'')+'</td></tr></table>'+
       '<table><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
       '<h2>1 · EFETIVO E RECURSOS</h2><table><tr>'+efet+'</tr><tr>'+
-        cel('1.1 Trocas',p.trocas.map(x=>esc(x.t)+' ⇄ '+esc(x.x)),'NÃO PREENCHIDO')+
-        cel('1.2 Bombeiro extra',p.extras.map(e=>esc(e.n)+' – '+(ok(e.m)?esc(e.m):VZ('sem motivo'))),'NÃO PREENCHIDO')+
-        cel('1.3 Folga programada',p.folgas.map(x=>esc(x.t)+' (cobre: '+esc(x.x)+')'),'NÃO PREENCHIDO')+
-        cel('1.4 Bombeiros de atestado',atest.map(x=>esc(x.t)+' (substituto: '+esc(x.x)+')'),'NÃO PREENCHIDO')+
-      '</tr><tr><td colspan="4" class="'+(p.obs.length?'':'tdvz')+'"><b>1.5 Observações sobre efetivo, extra, folga programada, atestado ou trocas de plantão:</b>'+(p.obs.length?p.obs.map((t,i)=>'<br><b>'+z2(i+1)+'.</b> '+esc(t)).join(''):' '+VZ())+'</td></tr></table>'+
-      '<h2>2 · ATIVIDADES PROGRAMADAS</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td class="'+(x.b.length?'':'tdvz')+'">'+(x.b.length?esc(x.b.join(', ')):VZ('sem bombeiros'))+'</td></tr>').join(''):'<tr><td class="tdvz">'+VZ()+'</td></tr>')+'</table>'+
-      '<h2>2.1 · ATIVIDADES REALIZADAS</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Nº bomb.</th><th>Tempo total</th></tr>'+(p.real.length?p.real.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+(+x.n||1)+'</td><td>'+fmt(mins(x)*(+x.n||1))+'</td></tr>').join('')+'<tr><td colspan="6" style="text-align:right"><b>Total</b></td><td><b>'+fmt(p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0))+'</b></td></tr>':'<tr><td colspan="7" class="tdvz">'+VZ('NADA REGISTRADO')+'</td></tr>')+'</table>'+
-      agPdf('3 · TREINAMENTOS REALIZADOS',p.treinReal||[],'Matéria')+
-      '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+lista(p.inter,'NADA REGISTRADO')+
-      '<h2>5 · RECADOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+lista(p.recados.map(r=>typeof r==='string'?r:(r.para==='todos'?'[Para todos os turnos]\n':r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t),'NADA REGISTRADO')+
+        cel('1.1 Trocas',p.trocas.map(x=>esc(x.t)+' ⇄ '+esc(x.x)),'Não houve troca de plantão')+
+        cel('1.2 Bombeiro extra',p.extras.map(e=>esc(e.n)+' – '+(ok(e.m)?esc(e.m):VZ('sem motivo'))),'Não há bombeiro extra')+
+        cel('1.3 Folga programada',p.folgas.map(x=>esc(x.t)+' (cobre: '+esc(x.x)+')'),'Não há ninguém de folga')+
+        cel('1.4 Bombeiros de atestado',atest.map(x=>esc(x.t)+' (substituto: '+esc(x.x)+')'),'Não há bombeiro de atestado')+
+      '</tr><tr><td colspan="4"><b>1.5 Observações sobre efetivo, extra, folga programada, atestado ou trocas de plantão:</b>'+(p.obs.length?p.obs.map((t,i)=>'<br><b>'+z2(i+1)+'.</b> '+esc(t)).join(''):' '+NH('Sem observações'))+'</td></tr></table>'+
+      '<h2>2 · ATIVIDADES PROGRAMADAS</h2><table>'+(p.prog&&p.prog.length?p.prog.map((x,i)=>'<tr><td style="width:35%"><b>Atividade '+(i+1)+':</b> '+esc(x.a)+'</td><td class="'+(x.b.length?'':'tdvz')+'">'+(x.b.length?esc(x.b.join(', ')):VZ('sem bombeiros'))+'</td></tr>').join(''):'<tr><td>'+NH('Não há atividade programada')+'</td></tr>')+'</table>'+
+      '<h2>2.1 · ATIVIDADES REALIZADAS</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Nº bomb.</th><th>Tempo total</th></tr>'+(p.real.length?p.real.map((x,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+(ok(x.d)?dBR(x.d):VZ('sem data'))+'</td><td>'+(ok(x.hi)?esc(x.hi):VZ('?'))+' – '+(ok(x.hf)?esc(x.hf):VZ('?'))+'</td><td>'+(ok(x.l)?esc(x.l):VZ('sem local'))+'</td><td>'+(ok(x.m)?esc(x.m):VZ())+'</td><td>'+(+x.n||1)+'</td><td>'+fmt(mins(x)*(+x.n||1))+'</td></tr>').join('')+'<tr><td colspan="6" style="text-align:right"><b>Total</b></td><td><b>'+fmt(p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0))+'</b></td></tr>':'<tr><td colspan="7">'+NH('Não foi realizada nenhuma atividade no plantão')+'</td></tr>')+'</table>'+
+      agPdf('3 · TREINAMENTOS REALIZADOS',p.treinReal||[],'Matéria','Não foi realizado nenhum treinamento no plantão')+
+      '<h2>4 · INTERCORRÊNCIAS DURANTE O PLANTÃO</h2>'+lista(p.inter,'Não houve intercorrência durante o plantão')+
+      '<h2>5 · ASSUNTOS E ORIENTAÇÕES PARA A TROCA DE TURNO</h2>'+lista(p.recados.map(r=>typeof r==='string'?r:(r.para==='todos'?'[Para todos os turnos]\n':r.data?'['+(r.para==='outro'?'Outro turno':'Próximo turno')+': Time '+nmT(r.equipe)+' · '+dBR(r.data)+' · '+(r.turno==='diurno'?'Diurno':'Noturno')+']\n':'')+r.t),'Não há assuntos ou orientações para a troca de turno')+
       '<h2>6 · ASSINATURA ELETRÔNICA (SENHA DO APP)</h2><table><tr>'+as('PLANTÃO PASSADO POR',p.assP)+as('PLANTÃO ASSUMIDO POR',p.assA)+'</tr></table>'+
       (o.agenda||'')+
       (o.qr?'<table class="qr"><tr><td style="width:34mm">'+o.qr+'</td><td><b>Confira este livro no celular</b><br>Aponte a câmera para o QR Code: abre esta mesma cópia, como foi exportada.<br><small>'+esc(o.url||'')+'</small></td></tr></table>':'')+
@@ -74,7 +75,7 @@
         if(!jaResp)L.push({key,tipo:'recado',titulo:r.t,de:l,para:'todos'})}
       else if(r.data&&kPl(r.data,r.turno)===k)L.push({key,tipo:'recado',titulo:r.t,de:l,para:r.para})});
     return L.sort((a,b)=>((a.a&&a.a.hi)||'00:00').localeCompare((b.a&&b.a.hi)||'00:00'))}
-  const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Recado / orientação'};
+  const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação'};
   G.livroAgendaHtml=function(livro,ctx){ctx=ctx||{};
     const L=itensDo(livro,ctx);
     const sit=r=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ Feito</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
@@ -88,7 +89,7 @@
     const rc=recados(ctx).filter(o=>o.l.id===livro.id);
     const E=[];
     ag.forEach(x=>{const tu=turnoDe(x.d,x.hi);E.push([TIPO[x.tipo]||x.tipo,esc(x.m||'—'),(tu?TT[tu.t]+' de '+dBR(tu.d):dBR(x.d))+' · '+esc((x.hi||'?')+' – '+(x.hf||'?'))+(x.l?' · '+esc(x.l):''),esc(x.por||'—')])});
-    rc.forEach(({r})=>E.push(['Recado / orientação',esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),'item 5 do livro']));
+    rc.forEach(({r})=>E.push(['Assunto / orientação',esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),'item 5 do livro']));
     h+='<h3>7.2 O que este plantão agendou para outros plantões</h3><table><tr><th style="width:8mm">Nº</th><th>Tipo</th><th>Item</th><th>Para</th><th>Agendado por</th></tr>'+(E.length?E.map((e,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+e[0]+'</td><td>'+e[1]+'</td><td>'+e[2]+'</td><td>'+e[3]+'</td></tr>').join(''):'<tr><td colspan="5">Nada agendado para outros plantões.</td></tr>')+'</table>';
     return h};
 })(typeof window!=='undefined'?window:this);

@@ -277,7 +277,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js?v=20261210b"></script>
+<script src="/js/livro-doc.js?v=20261210c"></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
 window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
@@ -325,10 +325,10 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   </section>
 
   <section class="pane" id="pAgenda" hidden><div id="agenda"></div>
-    <p class="nota">A agenda mostra só o que é para este plantão: treinamentos e atividades agendados para ele e os recados e orientações enviados a ele (item 5 do livro). Responda cada item; o livro só fecha com todos respondidos. O que foi agendado para outros plantões fica na aba Calendário.</p>
+    <p class="nota">A agenda mostra só o que é para este plantão: treinamentos e atividades agendados para ele e os assuntos e orientações enviados a ele (item 5 do livro). Responda cada item; o livro só fecha com todos respondidos. O que foi agendado para outros plantões fica na aba Calendário.</p>
   </section>
 
-  <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os recados, orientações, treinamentos e atividades agendados, com a cor do status. Clique num item para ver os detalhes.</p></section>
+  <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os assuntos, orientações, treinamentos e atividades agendados, com a cor do status. Clique num item para ver os detalhes.</p></section>
 
   <section class="pane" id="pLivro">
     <div class="livro">
@@ -379,13 +379,13 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const L=p.recados.map(r=>recObj(p,r));let h='';
     if(edita&&RED&&RED.id===p.id){const x=RED,n=proximoDe(p),meu=p.time.toUpperCase();
       const opts=PROX.filter(y=>plKey(y)>plKey({data:p.dataISO,turno:p.turno==='Diurno'?'diurno':'noturno'})&&(!x.eq||y.equipe===x.eq));
-      h+='<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:10px"><b>'+(x.i!=null?'Editar recado '+z2(x.i+1):'Novo recado ou orientação')+'</b>'+
-        '<textarea id="recT" rows="3" style="width:100%;margin-top:8px;font:15px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:8px" placeholder="Escreva o recado ou a orientação…">'+esc(x.t||'')+'</textarea>'+
+      h+='<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:10px"><b>'+(x.i!=null?'Editar assunto '+z2(x.i+1):'Novo assunto ou orientação')+'</b>'+
+        '<textarea id="recT" rows="3" style="width:100%;margin-top:8px;font:15px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:8px" placeholder="Escreva o assunto ou a orientação…">'+esc(x.t||'')+'</textarea>'+
         '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:14px"><label><input type="radio" name="recPara" value="proximo"'+(x.para!=='outro'&&x.para!=='todos'?' checked':'')+'> Para o próximo turno'+(n?' <b>(Time '+nmEq(n.equipe)+' · '+dBR(n.data).slice(0,5)+' · '+TURNO_T(n.turno)+')</b>':' <small>(escala ainda não publicada)</small>')+'</label><label><input type="radio" name="recPara" value="outro"'+(x.para==='outro'?' checked':'')+'> Para outro turno</label><label><input type="radio" name="recPara" value="todos"'+(x.para==='todos'?' checked':'')+'> Para todos os turnos</label></div>'+
         (x.para==='outro'?'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><label style="font-size:13px;font-weight:600">Time<select id="recEq" style="display:block;min-height:36px">'+['','ALFA','BRAVO','CHARLIE','DELTA'].map(e=>'<option value="'+e+'"'+(x.eq===e?' selected':'')+'>'+(e?nmEq(e):'Escolha…')+'</option>').join('')+'</select></label>'+
           '<label style="font-size:13px;font-weight:600">Plantão (data e horário)<select id="recPl" style="display:block;min-height:36px"'+(x.eq?'':' disabled')+'><option value="">'+(x.eq?'Escolha…':'Escolha o time primeiro')+'</option>'+opts.slice(0,20).map(y=>'<option value="'+y.data+'|'+y.turno+'"'+(x.data===y.data&&x.turno===y.turno?' selected':'')+'>'+dBR(y.data)+' · '+TURNO_T(y.turno)+'</option>').join('')+'</select></label></div>':'')+
-        '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="recOk">💾 Salvar recado</button><button type="button" class="btn sec" id="recCanc">Cancelar</button><small id="recMsg" class="nota" style="margin:0"></small></div></div>'}
-    if(!L.length)return h+'<div class="caixa"><span class="ch nada">Nenhum recado'+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
+        '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="recOk">💾 Salvar assunto</button><button type="button" class="btn sec" id="recCanc">Cancelar</button><small id="recMsg" class="nota" style="margin:0"></small></div></div>'}
+    if(!L.length)return h+'<div class="caixa"><span class="ch nada">Nenhum assunto'+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
     return h+'<div class="rcs">'+L.map((r,i)=>'<div class="rc"><span class="rn">'+z2(i+1)+'.</span><div class="rt"><small style="display:block;color:#1F4E9A;font-weight:700">→ '+esc(destTxt(r))+'</small>'+esc(r.t)+'</div>'+(edita?'<button type="button" class="rdel" data-redi="'+i+'" title="Editar" style="color:#1F273F">✏️</button><button type="button" class="rdel" data-recx="'+i+'" title="Apagar">✕</button>':'')+'</div>').join('')+'</div>';
   }
   function recEventos(p){
@@ -398,7 +398,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     document.querySelectorAll('input[name=recPara]').forEach(r=>r.onchange=()=>{guarda();RED.para=r.value;folha()});
     if($$('#recEq'))$$('#recEq').onchange=()=>{guarda();RED.eq=$$('#recEq').value;RED.data=null;folha()};
     $$('#recCanc').onclick=()=>{RED=null;folha()};
-    $$('#recOk').onclick=()=>{guarda();const t=RED.t.trim();if(!t){$$('#recMsg').textContent='Escreva o recado.';return}
+    $$('#recOk').onclick=()=>{guarda();const t=RED.t.trim();if(!t){$$('#recMsg').textContent='Escreva o assunto.';return}
       const velho=RED.i!=null?recObj(p,p.recados[RED.i]):null,rid=(velho&&velho.id)||novoId();
       let o;if(RED.para==='todos'){o={id:rid,t,para:'todos'}}else if(RED.para==='outro'){const v=($$('#recPl')||{}).value;if(!v){$$('#recMsg').textContent='Escolha o time e o plantão.';return}const [d,tu]=v.split('|');o={id:rid,t,para:'outro',data:d,turno:tu,equipe:RED.eq}}
       else{const n=proximoDe(p);o={id:rid,t,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}}
@@ -518,7 +518,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       (p.assP&&p.assA?'<p class="nota">✔ Plantão finalizado com as duas assinaturas. O livro travou.</p><div style="margin-top:10px"><button type="button" class="btn sec" id="bPdf">⤓ Exportar PDF</button></div>':'<p class="nota">Cada um escolhe o próprio nome e digita a senha do app. Com as duas assinaturas, o livro trava sozinho.</p><p class="nota" style="margin-top:6px">⤓ O PDF do livro fica disponível depois das duas assinaturas.</p>');
   }
   const ACAO={abriu:'Abriu o livro',alterou:'Alterou',assinou:'Assinou',finalizou:'Livro finalizado (2 assinaturas)',liberou:'Liberou a edição',travou:'Travou',exportou:'Exportou o PDF',entrou:'Entrou no site',saiu:'Saiu do site'};
-  const ITEM={agendaResp:'Resposta da agenda',efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',atest:'1.4 Bombeiros de atestado',obs:'1.5 Observações',prog:'2 · Atividades programadas',recados:'5 · Recados',trein:'Treinamentos (antigo)',agAt:'Atividades agendadas (antigo)',real:'2.1 Atividades realizadas',treinReal:'3 · Treinamentos realizados',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
+  const ITEM={agendaResp:'Resposta da agenda',efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',atest:'1.4 Bombeiros de atestado',obs:'1.5 Observações',prog:'2 · Atividades programadas',recados:'5 · Assuntos e orientações',trein:'Treinamentos (antigo)',agAt:'Atividades agendadas (antigo)',real:'2.1 Atividades realizadas',treinReal:'3 · Treinamentos realizados',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
   const txt=x=>x==null?'':typeof x==='string'?x:Array.isArray(x)?'':typeof x==='object'?Object.values(x).filter(v=>typeof v!=='object').join(' · '):String(x);
   function difTxt(a,b){if(Array.isArray(a)||Array.isArray(b)){const A=(a||[]).map(x=>JSON.stringify(x)),B=(b||[]).map(x=>JSON.stringify(x));
       const mais=B.filter(x=>!A.includes(x)).map(x=>'＋ '+txt(JSON.parse(x))),menos=A.filter(x=>!B.includes(x)).map(x=>'− '+txt(JSON.parse(x)));return mais.concat(menos).join('<br>')||'(mesma lista)'}
@@ -544,7 +544,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       '<div class="campo"><label class="tit sub3">2.1 Atividades realizadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.real+'" data-dica="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
       '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv():'')+'</h4>'+agHtml(p,'treinReal',edita)+
       '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?addB('inter')+sv():'')+'</h4>'+listaNum(p,'inter',edita,'Nenhuma intercorrência')+
-      '<h4 class="sec">5 · Recados e orientações para a troca de turno'+(edita?'<button type="button" class="addb" data-rnovo>＋ Adicionar</button>'+sv():'')+'</h4>'+recHtml(p,edita)+
+      '<h4 class="sec">5 · Assuntos e orientações para a troca de turno'+(edita?'<button type="button" class="addb" data-rnovo>＋ Adicionar</button>'+sv():'')+'</h4>'+recHtml(p,edita)+
       '<h4 class="sec">6 · Assinatura eletrônica <small>(senha do app)</small></h4>'+assHtml(p,edita)+
       (adm?'<h4 class="sec">🕵️ Logbook deste livro <small>(só administrador)</small></h4><div id="lgb"><button type="button" class="btn sec" id="bLog">Ver quem mexeu, quando e o quê</button></div>':''));
     if($('#bLog'))$('#bLog').onclick=()=>logbook(p);
@@ -630,7 +630,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     return out.join(' + ')}
   function agenda(){
     if(AG===null||RESP===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
-    const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Recado / orientação'};
+    const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação'};
     const form=x=>{const T=x.tipo==='treinamento';return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:12px"><b>'+(x.id?'Editar':'Novo')+' '+(T?'treinamento agendado':'atividade agendada')+'</b>'+
       '<div class="agl agform" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início<input type="time" id="agHi" value="'+esc(x.hi||'')+'"></label><label>Hora fim<input type="time" id="agHf" value="'+esc(x.hf||'')+'"></label><label>Turno <small>(automático)</small><output id="agTu" style="display:block;min-height:36px;padding:7px 4px;font-weight:700;color:#1F3F78">'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</output></label>'+
       '<label>Local<input id="agL" value="'+esc(x.l||'')+'" placeholder="Ex.: Sala da brigada"></label><label>'+(T?'Matéria':'Atividade')+'<input id="agM"'+(T?'':' list="dlCatAg"')+' value="'+esc(x.m||'')+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"></label></div>'+
@@ -640,7 +640,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const at=plAgora();
     const PLS=ab.length?ab.map(p=>({d:p.dataISO,t:p.turno,eq:p.time,p})):[{d:at.d,t:at.t,eq:eqDe(at.d,at.t),p:livroDe(at.d,at.t)}];
     const card=(o,i,P)=>{const it=o.it,p=P.p,r=p?respDe(p.id,it.key):null,ed=p&&p.edita;
-      const Q=it.tipo==='recado'?'O recado ou a orientação foi passado?':it.tipo==='treinamento'?'O treinamento foi realizado?':'A atividade foi realizada?';
+      const Q=it.tipo==='recado'?'O assunto ou a orientação foi passado?':it.tipo==='treinamento'?'O treinamento foi realizado?':'A atividade foi realizada?';
       const RL={sim:'✔ Sim',nao:'✖ Não',cancelado:'⊘ Cancelado'};
       let h='<div class="agi" style="background:linear-gradient(90deg,#FFFFFF 0%,hsl(212,75%,'+Math.max(84,97-i*3)+'%) 100%)"><span class="agn">'+(i+1)+'</span><div class="agc">'+
         '<div class="agt"><span class="tp '+(it.tipo==='treinamento'?'tt':it.tipo==='atividade'?'ta':'tr2b')+'">'+TIPO[it.tipo]+'</span> <b>'+esc(it.titulo)+'</b></div>'+
@@ -730,7 +730,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   // Janela de detalhes de um item do calendário (abre na própria página; fecha no ✕, no Esc ou clicando fora)
   function calJanela(key,d,t){const it=todosItens().find(x=>x.key===key);if(!it)return;
     const eq=eqDe(d,t),E=EQV[eq]||{},p=livroDe(d,t),r=p?respDe(p.id,key):null,st=stDe(it,d,t),x=it.a;
-    const TIPO={treinamento:'Treinamento agendado',atividade:'Atividade agendada',recado:'Recado / orientação'};
+    const TIPO={treinamento:'Treinamento agendado',atividade:'Atividade agendada',recado:'Assunto / orientação'};
     const STL={am:'Agendado · aguardando resposta',vd:'Feito e livro assinado',rv:'Não feito e reagendado',vm:'Sem resposta (o livro fechou)',cz:'Cancelado'};
     const RL={sim:'✔ Sim (feito)',nao:'✖ Não (não feito)',cancelado:'⊘ Cancelado'};
     const SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
