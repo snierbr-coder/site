@@ -219,14 +219,29 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .call{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#4B5B6E;align-items:center}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cald{font:700 12px Inter,sans-serif;text-align:center;color:#4B5B6E;padding:4px 0}
-.calc{background:#fff;border:1px solid #DCE3EA;border-radius:8px;padding:4px;min-height:96px;font-size:11.5px;overflow:hidden}
-.calc.hoje{border:2px solid #FCE61A;box-shadow:0 0 0 1px #E0C200}
-.caln{font:700 13px Inter,sans-serif;color:#0F2A44}
-.calt{border-top:1px dashed #E3E8EF;margin-top:3px;padding-top:2px}.calt small{color:#6B7889;font-weight:600}
-.cali{display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}.cali.clk{cursor:pointer}.cali.clk:hover{text-decoration:underline}
-.dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.calc{background:#fff;border:1px solid #DCE3EA;border-radius:10px;padding:6px;min-height:150px;font-size:13px;display:flex;flex-direction:column;gap:5px}
+.calc.hoje{border:3px solid #FCE61A;box-shadow:0 0 0 1px #E0C200,0 4px 14px rgba(224,194,0,.25)}
+.caln{font:800 17px Inter,sans-serif;color:#0F2A44}
+.calc.hoje .caln::after{content:' hoje';font:700 11px Inter,sans-serif;color:#9A7B00;text-transform:uppercase}
+.calt{border-radius:8px;padding:4px 5px 5px;background:var(--tf,#F4F6FA);border-left:5px solid var(--tc,#9FB3D1)}
+.calt .eqb{display:flex;align-items:center;gap:5px;font:800 12.5px Inter,sans-serif;color:var(--tc,#4B5B6E);text-transform:uppercase;letter-spacing:.03em}
+.calt .eqb .sy{font-size:14px;line-height:1}.calt .eqb .tn{margin-left:auto;font-size:14px}
+.eqA{--tc:#1F5FBF;--tf:#EAF1FC}.eqB{--tc:#1B7F45;--tf:#E7F5EC}.eqC{--tc:#C2410C;--tf:#FDEEE4}.eqD{--tc:#6A3FB5;--tf:#F1EBFA}
+.cali{display:flex;gap:6px;align-items:flex-start;margin-top:4px;padding:4px 5px;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(15,42,68,.12);font:600 12.5px/1.3 Inter,sans-serif;color:#0F2A44;cursor:pointer;text-align:left;width:100%;border:0}
+.cali span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.cali:hover,.cali:focus{outline:2px solid var(--tc,#1F4E9A);outline-offset:0}
+.dot{flex:none;display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.18);margin-top:1px}
 .dot.am{background:#F5C518}.dot.vd{background:#1E8E4E}.dot.vm{background:#D32F2F}.dot.cz{background:#B0B7C3}.dot.rv{background:linear-gradient(90deg,#D32F2F 50%,#F5C518 50%)}
-@media(max-width:700px){.calg{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.calc{min-height:80px;font-size:10.5px}}
+.call{font-size:13px;gap:6px 14px}.call .dot{width:14px;height:14px;margin:0}
+.caleq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.caleq span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--tf);color:var(--tc);border:1px solid var(--tc);font:800 13px Inter,sans-serif;text-transform:uppercase}
+.calmod{position:fixed;inset:0;background:rgba(10,29,49,.55);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px}
+.calbox{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:8px solid var(--tc,#1F4E9A);font:15px/1.45 Inter,sans-serif;color:#0F2A44}
+.calbox .cbh{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 6px}.calbox .cbh h3{margin:4px 0 0;font:800 19px/1.3 Inter,sans-serif}
+.calbox .cbx{margin-left:auto;border:0;background:#EEF1F5;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;flex:none}
+.calbox dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0;padding:8px 16px 16px}.calbox dt{font:700 12px Inter,sans-serif;text-transform:uppercase;color:#5B6B80;letter-spacing:.04em;padding-top:2px}.calbox dd{margin:0}
+.calbox .cbt{white-space:pre-wrap;background:#F4F6FA;border-radius:8px;padding:10px;margin:0 16px 4px}
+.calbox .cbf{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 16px}
+@media(max-width:700px){.calg{grid-template-columns:repeat(7,minmax(118px,1fr));overflow-x:auto}.calc{min-height:120px}.calbox dl{grid-template-columns:1fr}}
 @media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
 .agl.nxform{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
@@ -431,7 +446,8 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function progHtml(p,edita){
     if(!p.prog)p.prog=[];
     const usadas=p.prog.map(x=>x.a);
-    const PRES=[...new Set([...(p.nomes||[]).filter(Boolean),...(p.trocas||[]).map(t=>t.x).filter(n=>n&&n!=='—'),...(p.extras||[]).map(e=>e.n),...(p.atest||[]).map(t=>t.x).filter(n=>n&&n!=='—')])].sort((a,b)=>a.localeCompare(b));
+    const FORA=[...(p.trocas||[]).map(t=>t.t),...(p.atest||[]).map(t=>t.t)];
+    const PRES=[...new Set([...(p.nomes||[]).filter(n=>n&&!FORA.includes(n)),...(p.trocas||[]).map(t=>t.x).filter(n=>n&&n!=='—'),...(p.extras||[]).map(e=>e.n),...(p.atest||[]).map(t=>t.x).filter(n=>n&&n!=='—')])].sort((a,b)=>a.localeCompare(b));
     let h='<h4 class="sec">2 · Atividades programadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.prog+'" data-dica="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
     if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+'<div class="atl">'+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+'</div>'+
       '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
@@ -674,20 +690,46 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     else{const v=($('#rgP_'+sid(key))||{}).value;if(!v){alert('Escolha o plantão.');return}const [d,tu,eq]=v.split('|');
       p.recados.push({id:novoId(),t:it.titulo,para:'outro',data:d,turno:tu,equipe:eq});p._s.recados='';sync(p);await SALVANDO;
       await responde(lid,key,'nao','para Time '+nmEq(eq)+' · '+dBR(d).slice(0,5)+' '+tu)}}
+  const EQV={Alfa:{c:'eqA',s:'●'},Bravo:{c:'eqB',s:'▲'},Charlie:{c:'eqC',s:'■'},Delta:{c:'eqD',s:'◆'}};
   function cal(){
     if(AG===null||RESP===null){$('#cal').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
     const at=plAgora();if(!CALM){const x=new Date(at.d+'T12:00');CALM={y:x.getFullYear(),m:x.getMonth()}}
     const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
     const ini=new Date(CALM.y,CALM.m,1),n=new Date(CALM.y,CALM.m+1,0).getDate(),hoje=at.d;
-    let h='<div class="calh"><button type="button" class="btn sec" data-cm="-1">‹</button><b>'+MES[CALM.m]+' de '+CALM.y+'</b><button type="button" class="btn sec" data-cm="1">›</button><span class="call"><i class="dot am"></i>Agendado <i class="dot vd"></i>Feito e livro assinado <i class="dot rv"></i>Não feito e reagendado <i class="dot vm"></i>Sem resposta (livro fechou) <i class="dot cz"></i>Cancelado</span></div><div class="calg">'+
+    let h='<div class="calh"><button type="button" class="btn sec" data-cm="-1">‹</button><b>'+MES[CALM.m]+' de '+CALM.y+'</b><button type="button" class="btn sec" data-cm="1">›</button><span class="call"><i class="dot am"></i>Agendado <i class="dot vd"></i>Feito e livro assinado <i class="dot rv"></i>Não feito e reagendado <i class="dot vm"></i>Sem resposta (livro fechou) <i class="dot cz"></i>Cancelado</span></div><div class="caleq">'+Object.keys(EQV).map(k=>'<span class="'+EQV[k].c+'">'+EQV[k].s+' '+k+'</span>').join('')+'</div><div class="calg">'+
       ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>'<div class="cald">'+d+'</div>').join('')+'<div></div>'.repeat(ini.getDay());
     for(let dia=1;dia<=n;dia++){const d=CALM.y+'-'+z2(CALM.m+1)+'-'+z2(dia);
-      h+='<div class="calc'+(d===hoje?' hoje':'')+'"><span class="caln">'+dia+'</span>'+['Diurno','Noturno'].map(t=>{const eq=eqDe(d,t),L=itensDo(d,t,eq);
-        return '<div class="calt"><small>'+(t==='Diurno'?'☀':'🌙')+' '+(eq||'—')+'</small>'+L.map(o=>'<div class="cali'+(o.it.a?' clk':'')+'"'+(o.it.a?' data-cali="'+o.it.a.id+'"':'')+' title="'+esc(o.it.titulo)+'"><i class="dot '+stDe(o.it,d,t)+'"></i>'+esc(o.it.titulo)+'</div>').join('')+'</div>'}).join('')+'</div>'}
+      h+='<div class="calc'+(d===hoje?' hoje':'')+'"><span class="caln">'+dia+'</span>'+['Diurno','Noturno'].map(t=>{const eq=eqDe(d,t),L=itensDo(d,t,eq),E=EQV[eq]||{};
+        return '<div class="calt '+(E.c||'')+'"><div class="eqb"><span class="sy">'+(E.s||'')+'</span>'+esc(eq||'—')+'<span class="tn" title="'+t+'">'+(t==='Diurno'?'☀':'🌙')+'</span></div>'+L.map(o=>'<button type="button" class="cali" data-ck="'+esc(o.it.key)+'|'+d+'|'+t+'" title="Ver detalhes"><i class="dot '+stDe(o.it,d,t)+'"></i><span>'+esc(o.it.titulo)+'</span></button>').join('')+'</div>'}).join('')+'</div>'}
     $('#cal').innerHTML=h+'</div>';
     document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{CALM.m+=+b.dataset.cm;if(CALM.m<0){CALM.m=11;CALM.y--}if(CALM.m>11){CALM.m=0;CALM.y++}cal()});
-    document.querySelectorAll('[data-cali]').forEach(b=>b.onclick=()=>{AGED=Object.assign({},AG.find(x=>String(x.id)===b.dataset.cali));aba('agenda');scrollTo({top:0,behavior:'smooth'})});
+    document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const [k,d,t]=b.dataset.ck.split('|');calJanela(k,d,t)});
   }
+  // Janela de detalhes de um item do calendário (abre na própria página; fecha no ✕, no Esc ou clicando fora)
+  function calJanela(key,d,t){const it=todosItens().find(x=>x.key===key);if(!it)return;
+    const eq=eqDe(d,t),E=EQV[eq]||{},p=livroDe(d,t),r=p?respDe(p.id,key):null,st=stDe(it,d,t),x=it.a;
+    const TIPO={treinamento:'Treinamento agendado',atividade:'Atividade agendada',recado:'Recado / orientação'};
+    const STL={am:'Agendado · aguardando resposta',vd:'Feito e livro assinado',rv:'Não feito e reagendado',vm:'Sem resposta (o livro fechou)',cz:'Cancelado'};
+    const RL={sim:'✔ Sim (feito)',nao:'✖ Não (não feito)',cancelado:'⊘ Cancelado'};
+    const SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+    const dur=(a,b)=>{if(!a||!b)return '';let m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;return ' ('+Math.floor(m/60)+'h'+z2(m%60)+')'};
+    const li=(a,b)=>b?'<dt>'+a+'</dt><dd>'+b+'</dd>':'';
+    const dd=x?x.d:d;
+    let h='<div class="calmod" id="calMod"><div class="calbox '+(E.c||'')+'" role="dialog" aria-modal="true"><div class="cbh"><div><span class="tp '+(it.tipo==='treinamento'?'tt':it.tipo==='atividade'?'ta':'tr2b')+'">'+TIPO[it.tipo]+'</span><h3>'+esc(it.titulo)+'</h3></div><button type="button" class="cbx" id="calX" aria-label="Fechar">✕</button></div>';
+    if(!x)h+='<div class="cbt">'+esc(it.titulo)+'</div>';
+    h+='<dl>'+li('Plantão','<b style="color:var(--tc)">'+(E.s||'')+' Time '+esc(eq||'—')+'</b> · '+(t==='Diurno'?'☀ Diurno (7h às 19h)':'🌙 Noturno (19h às 7h)'))+
+      li('Data',dBR(dd)+' · '+SEM[new Date(dd+'T12:00').getDay()])+
+      (x?li('Início',esc(x.hi||'—'))+li('Fim',esc(x.hf||'—')+dur(x.hi,x.hf))+li('Local',esc(x.l||'—'))+li('Agendado por',esc(x.por||'—')+(x.mat&&x.mat!=='—'?' · mat. '+esc(x.mat):'')+(x.em?'<br><small>em '+dhs(x.em)+'</small>':''))
+        :li('Enviado',it.det))+
+      li('Situação','<span style="display:inline-flex;gap:6px;align-items:center"><i class="dot '+st+'"></i>'+STL[st]+'</span>')+
+      (r?li('Resposta','<b>'+RL[r.resp]+'</b><br>'+esc(r.por||'')+(r.mat?' · mat. '+esc(r.mat):'')+' · '+dhs(r.em)+(r.reag?'<br>Reagendado '+esc(r.reag):'')):'')+'</dl>'+
+      '<div class="cbf">'+(x&&p&&p.edita?'<button type="button" class="btn sec" id="calEd">✏️ Editar na Agenda</button>':'')+'<button type="button" class="btn" id="calOk">Fechar</button></div></div></div>';
+    calFecha();document.body.insertAdjacentHTML('beforeend',h);
+    const m=$('#calMod');m.onclick=e=>{if(e.target===m)calFecha()};$('#calX').onclick=calFecha;$('#calOk').onclick=calFecha;$('#calOk').focus();
+    if($('#calEd'))$('#calEd').onclick=()=>{calFecha();AGED=Object.assign({},x);aba('agenda');scrollTo({top:0,behavior:'smooth'})};
+  }
+  function calFecha(){const m=document.getElementById('calMod');if(m)m.remove()}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')calFecha()});
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
   const dtl=h=>{const d=new Date(Date.now()+h*36e5);return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())+'T'+z2(d.getHours())+':'+z2(d.getMinutes())};
   async function recarrega(manter){
