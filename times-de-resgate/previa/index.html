@@ -110,11 +110,12 @@ main.tr{max-width:1280px;padding-top:18px}
 .pl{background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:10px 14px;text-align:left;cursor:pointer;font:14px Inter,sans-serif;color:#0F2A44}
 .pl.on{border-color:#1F273F;box-shadow:0 0 0 2px #FCE61A}
 .pl b{display:block;font-size:15px}.pl small{display:block;margin-top:4px;font-weight:600}
-.pl .ab{color:#1E8E4E}.pl .fe{color:#9B1C1C}.pl .li{color:#1F4E9A}
+.pl .ab{color:#8A6D00}.pl .ok{color:#1E8E4E}.pl .fe{color:#9B1C1C}.pl .li{color:#1F4E9A}
+.pl.k-ok{border-left:6px solid #1E8E4E}.pl.k-fe{border-left:6px solid #D32F2F}.pl.k-ab{border-left:6px solid #F5C518}.pl.k-li{border-left:6px solid #1F4E9A}
 .folha{background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:18px 20px}
 .folha h3{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 2px}.folha .sub2{color:#4B5B6E;font-size:14px;margin:0 0 12px}
 .aviso{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.aviso.ab{background:#E3F5EA;color:#14532D;border:1px solid #BFE5CC}.aviso.fe{background:#FDE2E2;color:#7F1D1D;border:1px solid #F5B5B5}.aviso.li{background:#E3EDFB;color:#1F3F78;border:1px solid #BCD0F0}
+.aviso.ab{background:#E3F5EA;color:#14532D;border:1px solid #BFE5CC}.aviso.ok{background:#E3F5EA;color:#14532D;border:1px solid #9FD8B4}.aviso.fe{background:#FDE2E2;color:#7F1D1D;border:1px solid #F5B5B5}.aviso.li{background:#E3EDFB;color:#1F3F78;border:1px solid #BCD0F0}
 .aviso .sp{flex:1}
 .campo{margin-bottom:12px}
 .campo>label.tit{font:700 14.5px Inter,sans-serif;color:#1F273F;letter-spacing:.03em;margin-bottom:6px}.campo label{display:block;font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5B6E;margin-bottom:4px}
@@ -351,7 +352,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   function norm(r){const p=livroNormaliza(r);p.id=r.id;p.r=r;p.edita=!!r.pode_editar;p.doPlantao=!!r.do_plantao;
     const t=Date.now(),abre=+new Date(r.abre),trava=+new Date(r.trava),lib=!!(r.liberado_de&&t>=+new Date(r.liberado_de)&&t<+new Date(r.liberado_ate));
     p.st=lib?'li':(!r.finalizado_em&&t>=abre&&t<trava?'ab':'fe');
-    p.fim=p.st==='ab'?'às '+hhmm(r.trava):(r.finalizado_em?'em '+dhs(r.finalizado_em)+' (assinado)':'sem assinatura · em '+dhs(r.trava));
+    p.fim=p.st==='ab'?'às '+hhmm(r.trava):(r.finalizado_em?'em '+dhs(r.finalizado_em):'sem assinatura · em '+dhs(r.trava));
+    p.cor=p.st==='fe'?(r.finalizado_em?'ok':'fe'):p.st; // fechado e assinado = verde; fechado sem assinatura = vermelho
     p.lib=lib?dhs(r.liberado_de)+' até '+dhs(r.liberado_ate):'';
     p.passou=p.assP?p.assP.nome.split(' ')[0]:'';
     p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>typeof x!=='string'||x.trim()!==''):p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
@@ -408,12 +410,12 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const aviso=t=>{let d=document.getElementById('toastLv');if(!d){d=document.createElement('div');d.id='toastLv';d.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99;background:#1E8E4E;color:#fff;font:700 15px Inter,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 4px 14px #0003';document.body.append(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,2500)};
   function sync(p){if(!p||!p.edita)return;KEYS.forEach(k=>{const v=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>typeof x!=='string'||x.trim()!==''):p[k]);if(v===p._s[k])return;p._s[k]=v;salva(p,k,JSON.parse(v))});
     const ids=pessoasIds(p),vi=JSON.stringify(ids);if(ids.length&&vi!==p._s.pessoas_ids){p._s.pessoas_ids=vi;salva(p,'pessoas_ids',ids)}}
-  const LBL={ab:'🟢 Aberto · trava ',fe:'🔒 Fechado ',li:'🔓 Liberado: '};
+  const LBL={ab:'🟡 Aberto · trava ',ok:'🟢 Fechado e assinado · ',fe:'🔴 Fechado ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
   function lista(){
     const L=filtra();const ab=ABERTOS.map(a=>'<button type="button" class="btn" style="width:100%;margin-bottom:6px" data-abre="'+a.data+'|'+a.turno+'">📖 '+(a.existe?'Ir para':'Abrir')+' o livro: '+dBR(a.data).slice(0,5)+' · '+(a.turno==='diurno'?'Diurno':'Noturno')+(a.equipe?' · Time '+nmEq(a.equipe):'')+'</button>').join('');
     $('#lista').innerHTML=ab+'<div class="flt"><input id="fData" placeholder="Data (ex.: 06/12)" value="'+esc(lista.d||'')+'"><select id="fTurno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></div>'+
-      (L.length?L.map(([p,i])=>'<button type="button" class="pl'+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.st+'">'+LBL[p.st]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
+      (L.length?L.map(([p,i])=>'<button type="button" class="pl k-'+p.cor+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.cor+'">'+LBL[p.cor]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
     ['fTurno','fTime'].forEach(k=>{$('#'+k).value=lista[k]||'';$('#'+k).onchange=()=>{lista[k]=$('#'+k).value;lista()}});
     $('#fData').oninput=()=>{lista.d=$('#fData').value;const c=$('#fData').selectionStart;lista();const f=$('#fData');f.focus();f.setSelectionRange(c,c)};
     document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{sync(PL[SEL]);SEL=+b.dataset.i;lista();folha()});
@@ -530,7 +532,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     sync(p);const adm=NIVEL==='adm',edita=p.edita,dis=edita?'':' disabled';
     let av='';
     if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Você pode ler este livro.')+'</span></div>';
-    if(p.st==='fe')av='<div class="aviso fe"><span><b>Status:</b> 🔒 Plantão encerrado ('+p.fim+'). '+(adm?'Você é do administrativo: pode editar ou liberar para o time.':'Só o administrativo pode liberar a edição.')+'</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bLib">🔓 Liberar edição</button>':'')+'</div>';
+    if(p.st==='fe')av='<div class="aviso '+p.cor+'"><span><b>Status:</b> '+(p.cor==='ok'?'✅ Plantão encerrado e assinado ('+p.fim+(p.assP&&p.assA?' · passou: '+esc(p.assP.nome.split(' ')[0])+' · assumiu: '+esc(p.assA.nome.split(' ')[0]):'')+'). ':'🔴 Plantão encerrado sem as duas assinaturas ('+p.fim+'). ')+(adm?'Você é do administrativo: pode editar ou liberar para o time.':'Só o administrativo pode liberar a edição.')+'</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bLib">🔓 Liberar edição</button>':'')+'</div>';
     if(p.st==='li')av='<div class="aviso li"><span><b>Status:</b> 🔓 Liberado pelo administrativo para edição: <b>'+p.lib+'</b>. Depois disso trava de novo sozinho.</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bTrava">🔒 Travar agora</button>':'')+'</div>';
     const lib=adm?'<div class="libera" id="pLib"><label>Liberar de<input type="datetime-local" value="'+dtl(0)+'"></label><label>até<input type="datetime-local" value="'+dtl(2)+'"></label><button type="button" class="btn" id="bOk">Liberar</button><button type="button" class="btn sec" id="bCan">Cancelar</button></div>':'';
     const _set=h=>{$('#folha').innerHTML=h;document.querySelectorAll('#folha .campo>label').forEach(l=>{if(/^\s*\d+(\.\d+)?[\s.]/.test(l.textContent))l.classList.add('tit')})};
