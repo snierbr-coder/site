@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Distribuição dos postos – SNIER</title>
+<title>Programação de atividades – SNIER</title>
 <meta name="robots" content="noindex"><meta name="x" content="Amostra de planejamento da distribuição de bombeiros por posto e por hora num plantão, com horário de almoço e atividades de cada bombeiro. A pessoa escolhe quem fica em cada posto a cada hora e a página mostra na hora quem está com mais horas ou vezes em cada posto, conflitos e sugestões de troca. Parece uma grade de escala por hora com um painel de equilíbrio ao lado.">
 <style>
 /* VOICE: prático, de base de bombeiros; pouco texto, tudo à mão
@@ -29,9 +29,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 .amostra{display:inline-block;margin-top:8px;background:var(--ama);color:#1F273F;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
 </style>
 <header class="top">
-  <h1>Distribuição dos postos do plantão</h1>
+  <h1>Programação de atividades</h1>
   <p>Escolha quem fica em cada posto a cada hora. O painel ao lado confere na hora quem está a mais, quem está a menos e se alguém ficou em dois lugares ao mesmo tempo.</p>
-  <span class="amostra">Versão de teste (10/12/2026): começa com a escala do Time Alfa. Fica salvo só neste aparelho; ainda não vai para o livro.</span>
+  <span class="amostra" id="modo">Versão de teste (10/12/2026). Fora do livro: fica salvo só neste aparelho.</span>
+  <div id="liv" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="font-weight:700">Livro do plantão <select id="selLiv" style="min-height:44px;border-radius:8px;border:0;padding:0 8px;color:#1F273F"></select></label>
+    <button class="btn" id="bSalvaLiv" type="button" style="background:var(--ama);color:#1F273F">💾 Salvar no livro</button>
+    <span id="msgLiv" style="font-weight:700"></span>
+  </div>
 </header>
 
 <style>
@@ -114,7 +119,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
   <div class="card">
     <h2>Atividades de cada bombeiro</h2>
     <p style="margin:0 0 10px;color:var(--mut);font-size:15px">Na planilha: vistoria e atividades por número (antes da abertura do shopping e ao longo do dia).</p>
-    <div class="ats" id="ats"></div>
+    <div class="ats" id="ats"></div><datalist id="dlNomes"></datalist>
     <label style="display:grid;gap:4px;margin-top:12px;font-weight:600;font-size:14px">Bombeiro de plantão da noite (19h às 22h)
       <input id="noite" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)" placeholder="Ex.: números ou nomes"></label>
   </div>
@@ -222,7 +227,7 @@ function auto(p){guarda();const c=contas();BS().forEach(b=>c[b][p]=0);
   let ult=null;S.g[p].forEach((v,i)=>{if(v!=='')return;const cand=BS().filter(b=>livre(b,i)&&b!==ult).sort((x,y)=>c[x][p]-c[y][p]||c[x].tot-c[y].tot||x-y);
     const b=cand[0];if(b){S.g[p][i]=b;c[b][p]++;c[b].tot++;ult=b}});tudo()}
 function ativ(){
-  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
+  $('#ats').innerHTML=BS().map(b=>'<div class="at">'+chip(b)+'<div style="display:grid;gap:6px"><input list="dlNomes" data-nm="'+b+'" placeholder="Nome do bombeiro '+b+'" value="'+esc((S.nm||{})[b]||'')+'" style="min-height:40px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)"><textarea data-at="'+b+'" rows="1" placeholder="Atividades do bombeiro '+b+'">'+esc(S.at[b]||'')+'</textarea></div></div>').join('');
   document.querySelectorAll('[data-nm]').forEach(t=>t.oninput=()=>{(S.nm=S.nm||{})[t.dataset.nm]=t.value;salva();previa()});
   document.querySelectorAll('[data-at]').forEach(t=>t.oninput=()=>{S.at[t.dataset.at]=t.value;salva();previa()});
   $('#noite').value=S.noite||'';
@@ -252,6 +257,16 @@ $('#nB').onchange=()=>{const n=Math.max(2,Math.min(12,+$('#nB').value||5));guard
 $('#bAddP').onclick=()=>{const n=$('#nP').value.trim().toUpperCase();if(!n||S.postos.includes(n))return;guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo()};
 $('#bRmP').onclick=()=>{const n=$('#rmP').value;if(!n||S.postos.length<2)return;guarda();S.postos=S.postos.filter(p=>p!==n);delete S.g[n];tudo()};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
+const API=(()=>{try{return parent!==window&&parent.SNIER_POSTOS||null}catch(e){return null}})();
+let LIVS=[];
+function livAtual(){return LIVS.find(l=>String(l.id)===$('#selLiv').value)}
+function carregaLiv(){const l=livAtual();if(!l)return;$('#dlNomes').innerHTML=l.nomes.map(n=>'<option value="'+esc(n)+'">').join('');
+  if(l.postos){S=Object.assign(amostra(),l.postos);HIST=null;tudo();$('#msgLiv').textContent='Carregado do livro ✓'}else $('#msgLiv').textContent='Este livro ainda não tem programação. Preencha e salve.'}
+if(API){LIVS=API.livros();if(LIVS.length){$('#liv').hidden=false;$('#liv').style.display='flex';$('#modo').textContent='Escolha o livro do plantão, preencha e toque em Salvar no livro. Avisos de desequilíbrio não impedem salvar.';
+    $('#selLiv').innerHTML=LIVS.map(l=>'<option value="'+l.id+'">'+esc(l.rotulo)+'</option>').join('');$('#selLiv').onchange=carregaLiv;carregaLiv();
+    $('#bSalvaLiv').onclick=async()=>{const b=$('#bSalvaLiv'),l=livAtual();if(!l)return;b.disabled=true;$('#msgLiv').textContent='Salvando…';
+      try{const o=JSON.parse(JSON.stringify(S));o.h0=HORAS[0];await API.salvar(l.id,o);l.postos=o;$('#msgLiv').textContent='✔ Salvo no livro ('+l.rotulo+')'}catch(e){$('#msgLiv').textContent='⚠ Não salvou: '+(e.message||e)}b.disabled=false}}
+  else $('#modo').textContent='Nenhum livro aberto agora para você. O que preencher fica só neste aparelho.'}
 $('#noite').oninput=()=>{S.noite=$('#noite').value;salva();previa()};
 tudo();
 }
