@@ -260,7 +260,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js"></script>
+<script src="/js/livro-doc.js?v=20261209at"></script>
 <script>
 // Só entra quem tem login do SNIER com acesso à Brasil Gestão (o mesmo login da Gestão de Recursos Materiais).
 (async()=>{
@@ -306,9 +306,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>
 (function(){
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null;
+  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={};
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
-  const KEYS=['efetivo','nomes','trocas','extras','folgas','obs','prog','recados','trein','agAt','real','inter','treinReal'];
+  const KEYS=['efetivo','nomes','trocas','extras','folgas','atest','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
   const dhs=q=>{if(!q)return '';const d=new Date(q);return d.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})};
   const hhmm=q=>new Date(q).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
@@ -320,7 +320,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     p.lib=lib?dhs(r.liberado_de)+' até '+dhs(r.liberado_ate):'';
     p.passou=p.assP?p.assP.nome.split(' ')[0]:'';
     p._s={};KEYS.forEach(k=>p._s[k]=JSON.stringify(LIMPA.includes(k)?p[k].filter(x=>typeof x!=='string'||x.trim()!==''):p[k]));p._s.pessoas_ids=JSON.stringify(((r.conteudo||{}).pessoas_ids||[]).slice().sort((a,b)=>a-b));return p}
-  function pessoasIds(p){const n=[];p.nomes.forEach(x=>n.push(x));p.trocas.forEach(x=>{n.push(x.t);n.push(x.x)});p.extras.forEach(x=>n.push(x.n));p.folgas.forEach(x=>n.push(x.x));
+  function pessoasIds(p){const n=[];p.nomes.forEach(x=>n.push(x));p.trocas.forEach(x=>{n.push(x.t);n.push(x.x)});p.extras.forEach(x=>n.push(x.n));p.folgas.forEach(x=>n.push(x.x));(p.atest||[]).forEach(x=>n.push(x.x));
     return [...new Set(n.filter(x=>ROT[x]).map(x=>+ROT[x].id))].sort((a,b)=>a-b)}
   let SALVANDO=Promise.resolve(),EMVOO=0;
   // Há algo digitado e ainda não salvo? (texto aberto no livro, recado ou agenda em edição, ou gravação em andamento)
@@ -387,20 +387,28 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   }
   const inp=(lb,v,dis,cls,tag)=>'<div class="campo'+(cls?' '+cls:'')+'"><label>'+lb+(tag?' <span class="esc">'+tag+'</span>':'')+'</label><input'+dis+' value="'+esc(v)+'"></div>';
   const chips=(l,vazio)=>l.length?l.map(n=>'<span class="ch">'+esc(n)+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>';
+  // Formulário "Novo bombeiro" (de outro posto), usado no 1.2 e em todas as listas de substituição (1.1, 1.3, 1.4)
+  function nxHtml(k){const X=k==='extras';
+    return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:8px 0"><b>'+(X?'Novo bombeiro extra (de outro posto)':'Novo bombeiro (de outro posto)')+'</b><p class="nota" style="margin:4px 0 8px">'+(X?'Entra só na lista de bombeiro extra, não no efetivo deste posto.':'Entra só nas listas de substituição e de bombeiro extra, não no efetivo deste posto.')+' Fica guardado para as próximas vezes.</p><div class="agl nxform"><label>Nome completo<input id="nxN" value="'+esc(NX.n)+'" autocomplete="off"></label><label>Matrícula<input id="nxM" value="'+esc(NX.m)+'" inputmode="numeric" autocomplete="off"></label><label>E-mail<input id="nxE" type="email" value="'+esc(NX.e)+'" autocomplete="off"></label><label>Telefone<input id="nxT" type="tel" value="'+esc(NX.t)+'" placeholder="(27) 99999-9999" autocomplete="off"></label></div><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button type="button" class="btn" id="nxOk">'+(X?'💾 Salvar e marcar como extra':'💾 Salvar e escolher')+'</button><button type="button" class="btn sec" id="nxNo">Cancelar</button><small id="nxMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>'}
   function parHtml(p,key,lb,edita){
-    const F=key==='folgas',turno=(p.nomes||[]).filter(Boolean),fora=TODOS.filter(n=>!turno.includes(n)),opt=(s,lst,extra)=>'<option value="">'+s+'</option>'+(extra||'')+lst.map(n=>'<option>'+esc(n)+'</option>').join('');
-    const A=F?'Bombeiro de folga':'Bombeiro do turno',B=F?'Quem cobre a folga':'Bombeiro da troca',btn=F?'＋ Registrar folga':'＋ Registrar troca',vazio=F?'✔ Nenhuma folga programada':'✔ Não houve trocas',seta=F?' ← cobre ':' ⇄ ';
+    if(!p[key])p[key]=[];
+    const F=key==='folgas',AT=key==='atest',turno=(p.nomes||[]).filter(Boolean),fora=TODOS.filter(n=>!turno.includes(n)),pre=PRE[key]||'',
+      ext=EXT.length?'<optgroup label="De outros postos">'+EXT.map(x=>'<option value="'+esc(x.rotulo)+'"'+(x.rotulo===pre?' selected':'')+'>'+esc(x.rotulo.replace(' · extra',''))+' · mat. '+esc(x.matricula)+'</option>').join('')+'</optgroup>':'',
+      opt=(s,lst,extra,tail)=>'<option value="">'+s+'</option>'+(extra||'')+lst.map(n=>'<option'+(n===pre?' selected':'')+'>'+esc(n)+'</option>').join('')+(tail||'');
+    const A=F?'Bombeiro de folga':AT?'Bombeiro de atestado':'Bombeiro do turno',B=F?'Quem cobre a folga':AT?'Bombeiro substituto':'Bombeiro da troca',btn=F?'＋ Registrar folga':AT?'＋ Registrar atestado':'＋ Registrar troca',vazio=F?'✔ Nenhuma folga programada':AT?'✔ Nenhum bombeiro de atestado':'✔ Não houve trocas',seta=F?' ← cobre ':' ⇄ ';
+    const semC=F?'<option value="—">Sem cobertura</option>':AT?'<option value="—">Sem substituto</option>':'';
     return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"><summary>'+btn+'</summary><div class="tr2"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt(turno.length?'Escolha (quem está no turno)…':'Preencha o efetivo primeiro',turno)+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',F?TODOS:fora,F?'<option value="—">Sem cobertura</option>':'')+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div></details>':'')+
-      '<div class="caixa">'+(p[key].length?p[key].map((t,k)=>'<span class="ch tr"><b>'+esc(t.t)+'</b>'+(F?' · folga · cobre: '+esc(t.x):seta+esc(t.x))+(edita?' <button type="button" data-rt="'+k+'" data-key="'+key+'" title="Tirar">✕</button>':'')+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>')+'</div></div>';
+      (edita?'<details class="dd"'+(pre?' open':'')+'><summary>'+btn+'</summary><div class="tr2"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt(turno.length?'Escolha (quem está no turno)…':'Preencha o efetivo primeiro',turno)+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',(F||AT)?TODOS:fora,semC,ext)+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div></details> <button type="button" class="addb" data-novoext="'+key+'">＋ Novo bombeiro</button>':'')+
+      (edita&&NX&&NX.k===key?nxHtml(key):'')+
+      '<div class="caixa">'+(p[key].length?p[key].map((t,k)=>'<span class="ch tr"><b>'+esc(t.t)+'</b>'+(F?' · folga · cobre: '+esc(t.x):AT?' · atestado · substituto: '+esc(t.x):seta+esc(t.x))+(edita?' <button type="button" data-rt="'+k+'" data-key="'+key+'" title="Tirar">✕</button>':'')+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>')+'</div></div>';
   }
   function multiHtml(p,k,lb,edita,dica){
     const nomes=p.extras.map(e=>e.n);
     return '<div class="campo"><label>'+lb+'</label>'+
       (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+
       (EXT.length?'<small style="display:block;margin:8px 0 4px;font-weight:700;color:#4B5B6E;text-transform:uppercase;letter-spacing:.05em">De outros postos</small>'+EXT.map(x=>'<label><input type="checkbox" data-k="extras" value="'+esc(x.rotulo)+'"'+(nomes.includes(x.rotulo)?' checked':'')+'> '+esc(x.rotulo.replace(' · extra',''))+' <small>· mat. '+esc(x.matricula)+'</small></label>').join(''):'')+
-      '</div></details> <button type="button" class="addb" data-novoext="1">＋ Novo bombeiro</button>':'')+
-      (edita&&NX?'<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:8px 0"><b>Novo bombeiro extra (de outro posto)</b><p class="nota" style="margin:4px 0 8px">Entra só na lista de bombeiro extra, não no efetivo deste posto. Fica guardado para as próximas vezes.</p><div class="agl nxform"><label>Nome completo<input id="nxN" value="'+esc(NX.n)+'" autocomplete="off"></label><label>Matrícula<input id="nxM" value="'+esc(NX.m)+'" inputmode="numeric" autocomplete="off"></label><label>E-mail<input id="nxE" type="email" value="'+esc(NX.e)+'" autocomplete="off"></label><label>Telefone<input id="nxT" type="tel" value="'+esc(NX.t)+'" placeholder="(27) 99999-9999" autocomplete="off"></label></div><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button type="button" class="btn" id="nxOk">💾 Salvar e marcar como extra</button><button type="button" class="btn sec" id="nxNo">Cancelar</button><small id="nxMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>':'')+
+      '</div></details> <button type="button" class="addb" data-novoext="extras">＋ Novo bombeiro</button>':'')+
+      (edita&&NX&&NX.k==='extras'?nxHtml('extras'):'')+
       (p.extras.length?'<div class="exl">'+p.extras.map((e,i)=>'<div class="exr"><b>'+esc(e.n)+'</b>'+(edita?'<input data-mot="'+i+'" placeholder="Motivo deste bombeiro extra (ex.: evento na praça central)" value="'+esc(e.m)+'"><button type="button" data-rx="'+i+'" title="Tirar">✕</button>':'<span>'+esc(e.m||'—')+'</span>')+'</div>').join('')+'</div>':'<div class="caixa"><span class="ch nada">Nenhum bombeiro extra</span></div>')+'</div>';
   }
   function ajustaNomes(p){if(!p.nomes)p.nomes=[];while(p.nomes.length<p.efetivo)p.nomes.push('');p.nomes.length=p.efetivo}
@@ -423,7 +431,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   function progHtml(p,edita){
     if(!p.prog)p.prog=[];
     const usadas=p.prog.map(x=>x.a);
-    const PRES=[...new Set([...(p.nomes||[]).filter(Boolean),...(p.trocas||[]).map(t=>t.x).filter(n=>n&&n!=='—'),...(p.extras||[]).map(e=>e.n)])].sort((a,b)=>a.localeCompare(b));
+    const PRES=[...new Set([...(p.nomes||[]).filter(Boolean),...(p.trocas||[]).map(t=>t.x).filter(n=>n&&n!=='—'),...(p.extras||[]).map(e=>e.n),...(p.atest||[]).map(t=>t.x).filter(n=>n&&n!=='—')])].sort((a,b)=>a.localeCompare(b));
     let h='<h4 class="sec">2 · Atividades programadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.prog+'" data-dica="'+DICA.prog+'">ⓘ</span>'+(edita?sv():'')+'</h4><div class="campo">';
     if(edita)h+='<details class="dd" id="ddAt"><summary>Atividades ▾</summary><div class="lst lst1">'+FXB+'<div class="atl">'+CAT.map(a=>'<label><input type="checkbox" data-at value="'+esc(a)+'"'+(usadas.includes(a)?' checked':'')+'> '+esc(a)+'</label>').join('')+'</div>'+
       '<div class="addat"><input id="atNova" placeholder="Adicionar atividade (ex.: Acompanhamento de serviço de solda)"><button type="button" class="btn" id="atAdd">＋ Adicionar</button><small id="atMsg"></small></div></div></details>';
@@ -472,7 +480,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       (p.assP&&p.assA?'<p class="nota">✔ Plantão finalizado com as duas assinaturas. O livro travou.</p><div style="margin-top:10px"><button type="button" class="btn sec" id="bPdf">⤓ Exportar PDF</button></div>':'<p class="nota">Cada um escolhe o próprio nome e digita a senha do app. Com as duas assinaturas, o livro trava sozinho.</p><p class="nota" style="margin-top:6px">⤓ O PDF do livro fica disponível depois das duas assinaturas.</p>');
   }
   const ACAO={abriu:'Abriu o livro',alterou:'Alterou',assinou:'Assinou',finalizou:'Livro finalizado (2 assinaturas)',liberou:'Liberou a edição',travou:'Travou',exportou:'Exportou o PDF',entrou:'Entrou no site',saiu:'Saiu do site'};
-  const ITEM={agendaResp:'Resposta da agenda',efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',obs:'1.4 Observações',prog:'1.5 Programação',recados:'2 · Recados',trein:'3 · Treinamentos',agAt:'3.1 Atividades agendadas',real:'3.2 Atividades realizadas',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
+  const ITEM={agendaResp:'Resposta da agenda',efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',atest:'1.4 Bombeiros de atestado',obs:'1.5 Observações',prog:'2 · Atividades programadas',recados:'5 · Recados',trein:'Treinamentos (antigo)',agAt:'Atividades agendadas (antigo)',real:'2.1 Atividades realizadas',treinReal:'3 · Treinamentos realizados',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
   const txt=x=>x==null?'':typeof x==='string'?x:Array.isArray(x)?'':typeof x==='object'?Object.values(x).filter(v=>typeof v!=='object').join(' · '):String(x);
   function difTxt(a,b){if(Array.isArray(a)||Array.isArray(b)){const A=(a||[]).map(x=>JSON.stringify(x)),B=(b||[]).map(x=>JSON.stringify(x));
       const mais=B.filter(x=>!A.includes(x)).map(x=>'＋ '+txt(JSON.parse(x))),menos=A.filter(x=>!B.includes(x)).map(x=>'− '+txt(JSON.parse(x)));return mais.concat(menos).join('<br>')||'(mesma lista)'}
@@ -493,8 +501,8 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     _set('<div class="fh"><div><h3>Plantão '+p.data+'</h3><p class="sub2">Turno '+p.turno+' · '+(p.turno==='Diurno'?'7h às 19h':'19h às 7h')+' · Time '+p.time+'</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><small id="salvoMsg" class="nota" style="margin:0"></small></div></div>'+av+lib+
       '<div class="g3">'+inp('Turno',p.turno,' disabled','','automático')+inp('Time',p.time,' disabled','','da escala')+inp('Data',p.data,' disabled','','automático')+'</div>'+
       '<h4 class="sec">1 · Efetivo e recursos'+(edita?sv():'')+'</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
-      parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+
-      '<div class="campo"><label class="tit sub3">1.4 Observações sobre efetivo, extra, folga programada ou trocas de plantão'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
+      parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+parHtml(p,'atest','1.4 Bombeiros de atestado',edita)+
+      '<div class="campo"><label class="tit sub3">1.5 Observações sobre efetivo, extra, folga programada, atestado ou trocas de plantão'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
       '<div class="campo"><label class="tit sub3">2.1 Atividades realizadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.real+'" data-dica="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
       '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv():'')+'</h4>'+agHtml(p,'treinReal',edita)+
       '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?addB('inter')+sv():'')+'</h4>'+listaNum(p,'inter',edita,'Nenhuma intercorrência')+
@@ -513,11 +521,11 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{p.efetivo=Math.max(0,Math.min(30,p.efetivo+ +b.dataset.ef));ajustaNomes(p);folha()});
     document.querySelectorAll('input[data-sl]').forEach(c=>c.onchange=()=>{const k=+c.dataset.sl;p.nomes[k]=c.checked?c.value:'';folha()});
     document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{p[b.dataset.key].splice(+b.dataset.rt,1);folha()});
-    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ok,F=k==='folgas',t=g('#'+k+'A').value,x=g('#'+k+'B').value;if(!t||!x){alert(F?'Escolha o bombeiro de folga e quem cobre (ou Sem cobertura).':'Escolha o bombeiro do turno e o bombeiro da troca.');return}if(t===x){alert('Escolha duas pessoas diferentes.');return}p[k].push({t,x});folha()});
+    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ok,F=k==='folgas',AT=k==='atest',t=g('#'+k+'A').value,x=g('#'+k+'B').value;if(!t||!x){alert(F?'Escolha o bombeiro de folga e quem cobre (ou Sem cobertura).':AT?'Escolha o bombeiro de atestado e o substituto (ou Sem substituto).':'Escolha o bombeiro do turno e o bombeiro da troca.');return}if(t===x){alert('Escolha duas pessoas diferentes.');return}p[k].push({t,x});delete PRE[k];folha()});
     document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));folha();const d=document.querySelector('#folha details.dd:has(input[data-k])');if(d)d.open=true});
     document.querySelectorAll('[data-mot]').forEach(i=>i.oninput=()=>p.extras[+i.dataset.mot].m=i.value);
     document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{p.extras.splice(+b.dataset.rx,1);folha()});
-    document.querySelectorAll('[data-novoext]').forEach(b=>b.onclick=()=>{NX={n:'',m:'',e:'',t:''};folha();setTimeout(()=>{const i=$('#nxN');if(i)i.focus()},50)});
+    document.querySelectorAll('[data-novoext]').forEach(b=>b.onclick=()=>{NX={n:'',m:'',e:'',t:'',k:b.dataset.novoext||'extras'};folha();setTimeout(()=>{const i=$('#nxN');if(i)i.focus()},50)});
     [['nxN','n'],['nxM','m'],['nxE','e'],['nxT','t']].forEach(([id,k])=>{const i=$('#'+id);if(i)i.oninput=()=>{NX[k]=i.value}});
     if($('#nxNo'))$('#nxNo').onclick=()=>{NX=null;folha()};
     if($('#nxOk'))$('#nxOk').onclick=async()=>{const msg=$('#nxMsg');
@@ -528,7 +536,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       const r=await sb.rpc('bg_externo_add',{p_nome:NX.n,p_matricula:NX.m,p_email:NX.e,p_telefone:NX.t});
       if(r.error){$('#nxOk').disabled=false;msg.style.color='#B91C1C';msg.textContent=r.error.message;return}
       const l=await sb.rpc('bg_externos_lista');EXT=l.data||EXT;
-      const rot=r.data.rotulo;if(!p.extras.some(e=>e.n===rot))p.extras.push({n:rot,m:''});p.extras.sort((a,b)=>a.n.localeCompare(b.n));
+      const rot=r.data.rotulo;if(NX.k==='extras'){if(!p.extras.some(e=>e.n===rot))p.extras.push({n:rot,m:''});p.extras.sort((a,b)=>a.n.localeCompare(b.n))}else PRE[NX.k]=rot;
       NX=null;folha()};
     const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
     const lk=e=>[e.dataset.lk,+e.dataset.i];
