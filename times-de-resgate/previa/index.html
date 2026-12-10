@@ -202,6 +202,31 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .atl::-webkit-scrollbar{width:8px}.atl::-webkit-scrollbar-thumb{background:#B8C4D3;border-radius:6px}
 .lst1{max-height:none!important;overflow:visible!important}
 .addat{grid-column:1/-1}
+.agis{display:flex;flex-direction:column;gap:8px}
+.agi{display:flex;gap:12px;align-items:flex-start;border:1px solid #C9D8F5;border-radius:12px;padding:10px 12px}
+.agn{flex:none;width:30px;height:30px;border-radius:50%;background:#1F3F78;color:#fff;display:grid;place-items:center;font:700 15px Inter,sans-serif}
+.agc{flex:1;min-width:0}.agt{font-size:15px}.agd{font-size:13px;color:#4B5B6E;margin-top:3px}
+.tp.tr2b{background:#EDE7F6;color:#4527A0}
+.agq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px;font-weight:600;color:#0F2A44}
+.rsb{border:1px solid #C9D2DE;border-radius:999px;padding:5px 14px;font:700 13px Inter,sans-serif;cursor:pointer;background:#fff}
+.rsb.sim{color:#1E8E4E;border-color:#1E8E4E}.rsb.nao{color:#C62828;border-color:#C62828}.rsb.cancelado{color:#5F6B7A}
+.agr{margin-top:8px;font-size:13px;padding:6px 10px;border-radius:8px;display:inline-block}
+.agr.sim{background:#E6F4EA;color:#1E6B3A}.agr.nao{background:linear-gradient(90deg,#FDE2E1 50%,#FFF4CC 50%);color:#8A1C1C}.agr.cancelado{background:#ECEFF3;color:#4B5B6E}
+.agrg{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px;background:#FFF8E1;border:1px solid #F5D77A;border-radius:8px;padding:8px;font-size:13px}
+.agrg label{display:flex;flex-direction:column;font-weight:600}.agrg input,.agrg select{min-height:32px;border:1px solid #C9D2DE;border-radius:6px;padding:3px 6px}
+.ass.trava .btn[data-assok]{opacity:.45}
+.calh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.calh b{font-size:17px;min-width:170px;text-align:center}
+.call{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#4B5B6E;align-items:center}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cald{font:700 12px Inter,sans-serif;text-align:center;color:#4B5B6E;padding:4px 0}
+.calc{background:#fff;border:1px solid #DCE3EA;border-radius:8px;padding:4px;min-height:96px;font-size:11.5px;overflow:hidden}
+.calc.hoje{border:2px solid #FCE61A;box-shadow:0 0 0 1px #E0C200}
+.caln{font:700 13px Inter,sans-serif;color:#0F2A44}
+.calt{border-top:1px dashed #E3E8EF;margin-top:3px;padding-top:2px}.calt small{color:#6B7889;font-weight:600}
+.cali{display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}.cali.clk{cursor:pointer}.cali.clk:hover{text-decoration:underline}
+.dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.dot.am{background:#F5C518}.dot.vd{background:#1E8E4E}.dot.vm{background:#D32F2F}.dot.cz{background:#B0B7C3}.dot.rv{background:linear-gradient(90deg,#D32F2F 50%,#F5C518 50%)}
+@media(max-width:700px){.calg{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.calc{min-height:80px;font-size:10.5px}}
 @media(max-width:860px){.agl{grid-template-columns:30px 1fr 1fr}}
 .agl.nxform{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .agl.agform{grid-template-columns:170px 120px 120px minmax(220px,1fr);align-items:start}
@@ -257,15 +282,17 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 </header>
 <main class="tr">
   <div class="fcli"><img src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão dos Times de Resgate</b><span class="loc">Shopping Vila Velha</span><span class="quem"><span id="quemNome">Magno</span><span class="nivel" id="quemNivel">Administrativo</span><button type="button" class="sair">Sair</button></span></div>
-  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="cal" id="tCal">Calendário</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
 
   <section class="pane" id="pCert" hidden>
     <div class="vazio-cert" style="background:#fff;border:1px dashed #C9D2DE;border-radius:12px;padding:28px;text-align:center;color:#4B5B6E"><b style="display:block;color:#0F2A44;font-size:17px;margin-bottom:6px">Gestão de certificados</b>Em preparação. Os cursos, as validades e os certificados entram aqui depois da reunião com a Escola de Heróis.</div>
   </section>
 
   <section class="pane" id="pAgenda" hidden><div id="agenda"></div>
-    <p class="nota">A agenda junta os <b>treinamentos</b> (item 3) e as <b>atividades agendadas</b> (item 3.1) de todos os livros. Cada um aparece no turno em que começa: diurno das 7h às 19h, noturno das 19h às 7h.</p>
+    <p class="nota">A agenda mostra só o que é para este plantão: treinamentos e atividades agendados para ele e os recados e orientações enviados a ele (item 5 do livro). Responda cada item; o livro só fecha com todos respondidos. O que foi agendado para outros plantões fica na aba Calendário.</p>
   </section>
+
+  <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os recados, orientações, treinamentos e atividades agendados, com a cor do status. Clique num treinamento ou atividade para editar.</p></section>
 
   <section class="pane" id="pLivro">
     <div class="livro">
@@ -310,14 +337,14 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   const plKey=x=>x.data+'|'+(x.turno==='diurno'?'0':'1');
   const proximoDe=p=>{const k=plKey({data:p.dataISO,turno:p.turno==='Diurno'?'diurno':'noturno'});return PROX.find(x=>plKey(x)>k)||null};
   const recObj=(p,r)=>{if(typeof r!=='string')return r;const n=proximoDe(p);return {t:r,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}};
-  const destTxt=r=>r&&r.data?(r.para==='proximo'?'Próximo turno':'Outro turno')+' · Time '+nmEq(r.equipe||'')+' · '+dBR(r.data).slice(0,5)+' · '+TURNO_T(r.turno):'Próximo turno';
+  const destTxt=r=>r&&r.para==='todos'?'Todos os turnos':r&&r.data?(r.para==='proximo'?'Próximo turno':'Outro turno')+' · Time '+nmEq(r.equipe||'')+' · '+dBR(r.data).slice(0,5)+' · '+TURNO_T(r.turno):'Próximo turno';
   function recHtml(p,edita){
     const L=p.recados.map(r=>recObj(p,r));let h='';
     if(edita&&RED&&RED.id===p.id){const x=RED,n=proximoDe(p),meu=p.time.toUpperCase();
       const opts=PROX.filter(y=>plKey(y)>plKey({data:p.dataISO,turno:p.turno==='Diurno'?'diurno':'noturno'})&&(!x.eq||y.equipe===x.eq));
       h+='<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:10px"><b>'+(x.i!=null?'Editar recado '+z2(x.i+1):'Novo recado ou orientação')+'</b>'+
         '<textarea id="recT" rows="3" style="width:100%;margin-top:8px;font:15px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:8px" placeholder="Escreva o recado ou a orientação…">'+esc(x.t||'')+'</textarea>'+
-        '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:14px"><label><input type="radio" name="recPara" value="proximo"'+(x.para!=='outro'?' checked':'')+'> Para o próximo turno'+(n?' <small>(Time '+nmEq(n.equipe)+' · '+dBR(n.data).slice(0,5)+' · '+TURNO_T(n.turno)+')</small>':' <small>(escala ainda não publicada)</small>')+'</label><label><input type="radio" name="recPara" value="outro"'+(x.para==='outro'?' checked':'')+'> Para outro turno</label></div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:14px"><label><input type="radio" name="recPara" value="proximo"'+(x.para!=='outro'&&x.para!=='todos'?' checked':'')+'> Para o próximo turno'+(n?' <b>(Time '+nmEq(n.equipe)+' · '+dBR(n.data).slice(0,5)+' · '+TURNO_T(n.turno)+')</b>':' <small>(escala ainda não publicada)</small>')+'</label><label><input type="radio" name="recPara" value="outro"'+(x.para==='outro'?' checked':'')+'> Para outro turno</label><label><input type="radio" name="recPara" value="todos"'+(x.para==='todos'?' checked':'')+'> Para todos os turnos</label></div>'+
         (x.para==='outro'?'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><label style="font-size:13px;font-weight:600">Time<select id="recEq" style="display:block;min-height:36px">'+['','ALFA','BRAVO','CHARLIE','DELTA'].map(e=>'<option value="'+e+'"'+(x.eq===e?' selected':'')+'>'+(e?nmEq(e):'Escolha…')+'</option>').join('')+'</select></label>'+
           '<label style="font-size:13px;font-weight:600">Plantão (data e horário)<select id="recPl" style="display:block;min-height:36px"'+(x.eq?'':' disabled')+'><option value="">'+(x.eq?'Escolha…':'Escolha o time primeiro')+'</option>'+opts.slice(0,20).map(y=>'<option value="'+y.data+'|'+y.turno+'"'+(x.data===y.data&&x.turno===y.turno?' selected':'')+'>'+dBR(y.data)+' · '+TURNO_T(y.turno)+'</option>').join('')+'</select></label></div>':'')+
         '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="recOk">💾 Salvar recado</button><button type="button" class="btn sec" id="recCanc">Cancelar</button><small id="recMsg" class="nota" style="margin:0"></small></div></div>'}
@@ -335,9 +362,10 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     if($$('#recEq'))$$('#recEq').onchange=()=>{guarda();RED.eq=$$('#recEq').value;RED.data=null;folha()};
     $$('#recCanc').onclick=()=>{RED=null;folha()};
     $$('#recOk').onclick=()=>{guarda();const t=RED.t.trim();if(!t){$$('#recMsg').textContent='Escreva o recado.';return}
-      let o;if(RED.para==='outro'){const v=($$('#recPl')||{}).value;if(!v){$$('#recMsg').textContent='Escolha o time e o plantão.';return}const [d,tu]=v.split('|');o={t,para:'outro',data:d,turno:tu,equipe:RED.eq}}
-      else{const n=proximoDe(p);o={t,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}}
-      if(RED.i!=null)p.recados[RED.i]=o;else p.recados.push(o);RED=null;folha();sync(p);aviso('✔ Recado salvo e enviado para a Agenda do turno')};
+      const velho=RED.i!=null?recObj(p,p.recados[RED.i]):null,rid=(velho&&velho.id)||novoId();
+      let o;if(RED.para==='todos'){o={id:rid,t,para:'todos'}}else if(RED.para==='outro'){const v=($$('#recPl')||{}).value;if(!v){$$('#recMsg').textContent='Escolha o time e o plantão.';return}const [d,tu]=v.split('|');o={id:rid,t,para:'outro',data:d,turno:tu,equipe:RED.eq}}
+      else{const n=proximoDe(p);o={id:rid,t,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}}
+      if(RED.i!=null)p.recados[RED.i]=o;else p.recados.push(o);RED=null;folha();sync(p);aviso('✔ Sua mensagem foi salva e enviada para a agenda '+(o.para==='todos'?'de todos os turnos':'do Time '+nmEq(o.equipe||'')));setTimeout(carregaAgenda,1500)};
   }
   document.addEventListener('click',e=>{const i=e.target.closest('.info');document.querySelectorAll('.info.on').forEach(x=>{if(x!==i)x.classList.remove('on')});if(i)i.classList.toggle('on')});
   const DICA={prog:'São as atividades que estão programadas para realização no turno de hoje.',real:'Registrar todas as atividades realizadas durante o plantão.'};
@@ -438,11 +466,13 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     const box=(tt,c,papel,a)=>{if(a)return '<div class="abox '+c+' ok"><b>'+tt+'</b><p>✔ <b>'+esc(a.nome)+'</b> · matrícula '+esc(a.matricula)+'<br><small>Assinado com a senha do app em '+dhs(a.quando)+'</small></p></div>';
       if(!edita)return '<div class="abox '+c+'"><b>'+tt+'</b><p class="nota">Ainda não assinado.</p></div>';
       return '<div class="abox '+c+'"><b>'+tt+'</b><div class="campo"><label>Bombeiro</label><select data-asb="'+papel+'"><option value="">Escolha o bombeiro…</option>'+TODOS.map(n=>'<option value="'+ROT[n].id+'">'+esc(n)+' · '+esc(ROT[n].matricula)+'</option>').join('')+'</select></div><div class="campo"><label>Senha do app</label><input type="password" inputmode="numeric" maxlength="12" data-ass="'+papel+'" autocomplete="off"></div><button type="button" class="btn" data-assok="'+papel+'">✔ Assinar e fechar o livro</button><div class="vst" data-asm="'+papel+'"></div></div>'};
-    return '<div class="g2 ass">'+box('Passando o plantão','pas','passa',p.assP)+box('Assumindo o plantão','ass2','assume',p.assA)+'</div>'+
+    const pd=edita&&RESP!==null&&!(p.assP&&p.assA)?pendentes(p):[];
+    return (pd.length?'<div class="aviso fe" style="margin-bottom:8px"><span>⚠️ <b>A agenda deste plantão tem '+pd.length+' item(ns) sem resposta</b> (ou marcado Não sem reagendar). Responda na aba <b>Agenda do turno</b> para poder assinar e fechar o livro.</span></div>':'')+
+      '<div class="g2 ass'+(pd.length?' trava':'')+'">'+box('Passando o plantão','pas','passa',p.assP)+box('Assumindo o plantão','ass2','assume',p.assA)+'</div>'+
       (p.assP&&p.assA?'<p class="nota">✔ Plantão finalizado com as duas assinaturas. O livro travou.</p><div style="margin-top:10px"><button type="button" class="btn sec" id="bPdf">⤓ Exportar PDF</button></div>':'<p class="nota">Cada um escolhe o próprio nome e digita a senha do app. Com as duas assinaturas, o livro trava sozinho.</p><p class="nota" style="margin-top:6px">⤓ O PDF do livro fica disponível depois das duas assinaturas.</p>');
   }
   const ACAO={abriu:'Abriu o livro',alterou:'Alterou',assinou:'Assinou',finalizou:'Livro finalizado (2 assinaturas)',liberou:'Liberou a edição',travou:'Travou',exportou:'Exportou o PDF',entrou:'Entrou no site',saiu:'Saiu do site'};
-  const ITEM={efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',obs:'1.4 Observações',prog:'1.5 Programação',recados:'2 · Recados',trein:'3 · Treinamentos',agAt:'3.1 Atividades agendadas',real:'3.2 Atividades realizadas',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
+  const ITEM={agendaResp:'Resposta da agenda',efetivo:'1. Efetivo (quantidade)',nomes:'1. Efetivo (nomes)',trocas:'1.1 Trocas',extras:'1.2 Bombeiro extra',folgas:'1.3 Folga programada',obs:'1.4 Observações',prog:'1.5 Programação',recados:'2 · Recados',trein:'3 · Treinamentos',agAt:'3.1 Atividades agendadas',real:'3.2 Atividades realizadas',inter:'4 · Intercorrências',passa:'quem passa',assume:'quem assume'};
   const txt=x=>x==null?'':typeof x==='string'?x:Array.isArray(x)?'':typeof x==='object'?Object.values(x).filter(v=>typeof v!=='object').join(' · '):String(x);
   function difTxt(a,b){if(Array.isArray(a)||Array.isArray(b)){const A=(a||[]).map(x=>JSON.stringify(x)),B=(b||[]).map(x=>JSON.stringify(x));
       const mais=B.filter(x=>!A.includes(x)).map(x=>'＋ '+txt(JSON.parse(x))),menos=A.filter(x=>!B.includes(x)).map(x=>'− '+txt(JSON.parse(x)));return mais.concat(menos).join('<br>')||'(mesma lista)'}
@@ -512,7 +542,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
       await SALVANDO;aviso('✔ Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))});
     document.querySelectorAll('[data-rok]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);fecha(k,i)});
     document.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);p[k].splice(i,1);ED='';folha()});
-    document.querySelectorAll('[data-assok]').forEach(b=>b.onclick=async()=>{const k=b.dataset.assok,bid=document.querySelector('[data-asb="'+k+'"]').value,sx=document.querySelector('[data-ass="'+k+'"]').value,m=document.querySelector('[data-asm="'+k+'"]');
+    document.querySelectorAll('[data-assok]').forEach(b=>b.onclick=async()=>{if(RESP===null||pendentes(p).length){alert('Antes de assinar, responda todos os itens da Agenda do turno.');aba('agenda');return}const k=b.dataset.assok,bid=document.querySelector('[data-asb="'+k+'"]').value,sx=document.querySelector('[data-ass="'+k+'"]').value,m=document.querySelector('[data-asm="'+k+'"]');
       if(!bid||!sx){m.textContent='Escolha o bombeiro e digite a senha.';return}b.disabled=true;m.textContent='Conferindo…';sync(p);await SALVANDO;
       const r=await sb.rpc('bg_livro_assina',{p_id:p.id,p_papel:k,p_bombeiro:+bid,p_senha:sx});
       if(r.error||!r.data||!r.data.ok){m.textContent='🔴 '+((r.data&&r.data.msg)||(r.error&&r.error.message)||'Não assinou.');b.disabled=false;return}recarrega()});
@@ -542,7 +572,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     }catch(e){w.document.body.innerHTML='<p style="font:16px Arial;padding:20px">Não foi possível gerar o PDF: '+esc(e.message||e)+'</p>'}
   }
 
-  function aba(t){['cert','livro','agenda'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda()}
+  function aba(t){['cert','livro','agenda','cal'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda();if(t==='cal')cal()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
   // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;
@@ -552,34 +582,103 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     for(let k=-1;k<=1;k++){const dd=base+k*1440,dia=new Date(dd*6e4).toISOString().slice(0,10);
       [['diurno',dd+420,dd+1140],['noturno',dd+1140,dd+1860]].forEach(([t,a,b])=>{if(ini<b&&fim>a){const pl=PROX.find(y=>y.data===dia&&y.turno===t);out.push((pl?'Time '+nmEq(pl.equipe)+' · ':'')+dBR(dia).slice(0,5)+' '+(t==='diurno'?'diurno':'noturno'))}})}
     return out.join(' + ')}
-  async function carregaAgenda(){const r=await sb.from('bg_turno_agenda').select('*').order('d').order('hi');AG=r.error?[]:(r.data||[]);agenda()}
   function agenda(){
-    if(AG===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
-    const TIPO={treinamento:'Treinamento',atividade:'Atividade'};
-    const G={},RG={};AG.forEach(x=>{const tu=turnoDe(x.d,x.hi);const key=tu?tu.d+'|'+tu.t:'~|Sem data ou hora';(G[key]=G[key]||[]).push(x)});
-    PL.forEach(p=>p.recados.forEach(r0=>{const r=recObj(p,r0);if(!r.data)return;const key=r.data+'|'+(r.turno==='diurno'?'Diurno':'Noturno');(RG[key]=RG[key]||[]).push({r,de:p});G[key]=G[key]||[]}));
-    const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})),tu0=turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes())),ATUAL=tu0.d+'|'+tu0.t;
-    const ks=Object.keys(G).sort().filter(k=>k===ATUAL||k.startsWith('~')||k>=tu0.d);
+    if(AG===null||RESP===null){$('#agenda').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
+    const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Recado / orientação'};
     const form=x=>{const T=x.tipo==='treinamento';return '<div class="agf" style="background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin-bottom:12px"><b>'+(x.id?'Editar':'Novo')+' '+(T?'treinamento agendado':'atividade agendada')+'</b>'+
       '<div class="agl agform" style="margin-top:8px"><label>Data<input type="date" id="agD" value="'+esc(x.d||'')+'"></label><label>Hora início<input type="time" id="agHi" value="'+esc(x.hi||'')+'"></label><label>Hora fim<input type="time" id="agHf" value="'+esc(x.hf||'')+'"></label><label>Turno <small>(automático)</small><output id="agTu" style="display:block;min-height:36px;padding:7px 4px;font-weight:700;color:#1F3F78">'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</output></label>'+
       '<label>Local<input id="agL" value="'+esc(x.l||'')+'" placeholder="Ex.: Sala da brigada"></label><label>'+(T?'Matéria':'Atividade')+'<input id="agM"'+(T?'':' list="dlCatAg"')+' value="'+esc(x.m||'')+'" placeholder="'+(T?'Ex.: Uso de extintores':'Ex.: Inspeção preventiva extintor')+'"></label></div>'+
       (T?'':'<datalist id="dlCatAg">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="agSalva">💾 Salvar</button><button type="button" class="btn sec" id="agCanc">Cancelar</button><small id="agMsg" class="nota" style="margin:0"></small></div></div>'};
-    const linha=x=>'<tr><td><span class="tp '+(x.tipo==='treinamento'?'tt':'ta')+'">'+TIPO[x.tipo]+'</span></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi||'—')+' – '+esc(x.hf||'—')+'</td><td>'+esc(turnosTxt(x.d,x.hi,x.hf)||'—')+'</td><td>'+esc(x.l||'—')+'</td><td>'+esc(x.m||'—')+'</td><td>'+esc(x.por||'—')+(x.mat&&x.mat!=='—'?'<br><small>matrícula '+esc(x.mat)+'</small>':'')+'</td><td>'+dhs(x.em)+'</td><td style="white-space:nowrap"><button type="button" class="addb" data-age="'+x.id+'">✏️</button> <button type="button" class="addb" data-agx="'+x.id+'" title="Apagar">✕</button></td></tr>';
-    const recBloco=k=>RG[k]?'<div style="background:#EEF4FF;border:1px solid #C9D8F5;border-radius:10px;padding:8px 10px;margin-bottom:8px"><b style="color:#1F3F78">📨 Recados e orientações para este turno</b>'+RG[k].map((x,i)=>'<div style="margin-top:6px"><b>Recado '+z2(i+1)+':</b> '+esc(x.r.t)+'<br><small class="nota">de: Time '+esc(x.de.time)+' · livro de '+x.de.data.slice(0,5)+' '+x.de.turno.toLowerCase()+'</small></div>').join('')+'</div>':'';
-    const bloco=k=>{const [d,t]=k.split('|');return '<div class="agb'+(k===ATUAL?' agora':'')+'"><h4>'+(k===ATUAL?'📍 Este turno · ':'')+(d==='~'?t:dBR(d)+' · '+t+' ('+(t==='Diurno'?'7h às 19h':'19h às 7h')+')')+'</h4>'+recBloco(k)+(G[k].length?'<table class="tb"><thead><tr><th>Tipo</th><th>Data</th><th>Início – fim</th><th>Turno</th><th>Local</th><th>Matéria / atividade</th><th>Adicionado por</th><th>Em</th><th></th></tr></thead><tbody>'+G[k].sort((a,b)=>((a.d||'')+' '+(a.hi||'')+' '+(a.hf||'')).localeCompare((b.d||'')+' '+(b.hi||'')+' '+(b.hf||''))).map(linha).join('')+'</tbody></table>':'')+'</div>'};
-    $('#agenda').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn" data-agnovo="treinamento">＋ Treinamento agendado</button><button type="button" class="btn" data-agnovo="atividade">＋ Atividade agendada</button></div>'+(AGED?form(AGED):'')+
-      (G[ATUAL]?'':'<div class="agb agora"><h4>📍 Este turno · '+dBR(tu0.d)+' · '+tu0.t+' ('+(tu0.t==='Diurno'?'7h às 19h':'19h às 7h')+')</h4><p class="nota">Nada agendado para este turno.</p></div>')+ks.map(bloco).join('');
+    const ab=PL.filter(p=>p.st==='ab'||p.st==='li').sort((a,b)=>kPl(a.dataISO,a.turno).localeCompare(kPl(b.dataISO,b.turno)));
+    const at=plAgora();
+    const PLS=ab.length?ab.map(p=>({d:p.dataISO,t:p.turno,eq:p.time,p})):[{d:at.d,t:at.t,eq:eqDe(at.d,at.t),p:livroDe(at.d,at.t)}];
+    const card=(o,i,P)=>{const it=o.it,p=P.p,r=p?respDe(p.id,it.key):null,ed=p&&p.edita;
+      const Q=it.tipo==='recado'?'O recado ou a orientação foi passado?':it.tipo==='treinamento'?'O treinamento foi realizado?':'A atividade foi realizada?';
+      const RL={sim:'✔ Sim',nao:'✖ Não',cancelado:'⊘ Cancelado'};
+      let h='<div class="agi" style="background:linear-gradient(90deg,#FFFFFF 0%,hsl(212,75%,'+Math.max(84,97-i*3)+'%) 100%)"><span class="agn">'+(i+1)+'</span><div class="agc">'+
+        '<div class="agt"><span class="tp '+(it.tipo==='treinamento'?'tt':it.tipo==='atividade'?'ta':'tr2b')+'">'+TIPO[it.tipo]+'</span> <b>'+esc(it.titulo)+'</b></div>'+
+        '<div class="agd">'+it.det+'</div>';
+      if(r){h+='<div class="agr '+r.resp+'"><b>'+RL[r.resp]+'</b> · '+esc(r.por||'')+(r.mat?' · mat. '+esc(r.mat):'')+' · '+dhs(r.em)+(r.reag?'<br><small>Reagendado '+esc(r.reag)+'</small>':'')+
+          (ed?' <button type="button" class="addb" data-rsx="'+esc(it.key)+'" data-l="'+p.id+'">Mudar</button>':'')+'</div>';
+        if(r.resp==='nao'&&!r.reag&&ed)h+=reagForm(it,p)}
+      else if(ed)h+='<div class="agq"><span>'+Q+'</span><button type="button" class="rsb sim" data-rs="sim" data-k="'+esc(it.key)+'" data-l="'+p.id+'">Sim</button><button type="button" class="rsb nao" data-rs="nao" data-k="'+esc(it.key)+'" data-l="'+p.id+'">Não</button><button type="button" class="rsb cancelado" data-rs="cancelado" data-k="'+esc(it.key)+'" data-l="'+p.id+'">Cancelado</button></div>';
+      else h+='<div class="agq"><small class="nota" style="margin:0">'+(p?'Livro fechado: só leitura.':'Abra o livro deste plantão para responder.')+'</small></div>';
+      if(it.a&&ed)h+='<div style="margin-top:6px"><button type="button" class="addb" data-age="'+it.a.id+'">✏️ Editar</button> <button type="button" class="addb" data-agx="'+it.a.id+'">✕ Apagar</button></div>';
+      return h+'</div></div>'};
+    const bloco=P=>{const L=itensDo(P.d,P.t);const pend=P.p?pendentes(P.p).length:0;
+      return '<div class="agb agora"><h4>📍 '+dBR(P.d)+' · '+P.t+' ('+(P.t==='Diurno'?'7h às 19h':'19h às 7h')+')'+(P.eq?' · Time '+esc(P.eq):'')+'</h4>'+
+        (L.length?(P.p&&P.p.edita?'<p class="nota" style="margin:0 0 8px">'+(pend?'⚠️ Faltam <b>'+pend+'</b> de '+L.length+' itens para responder. O livro só fecha com todos respondidos.':'✔ Todos os itens respondidos.')+'</p>':'')+'<div class="agis">'+L.map((o,i)=>card(o,i,P)).join('')+'</div>':'<p class="nota">Nada agendado para este turno.</p>')+'</div>'};
+    const futuros=AG.filter(x=>{const tu=turnoDe(x.d,x.hi);return tu&&kPl(tu.d,tu.t)>kPl(at.d,at.t)}).length;
+    $('#agenda').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn" data-agnovo="treinamento">＋ Treinamento agendado</button><button type="button" class="btn" data-agnovo="atividade">＋ Atividade agendada</button>'+(futuros?'<button type="button" class="btn sec" data-vercal="1">📅 Ver os agendados dos próximos plantões ('+futuros+')</button>':'')+'</div>'+(AGED?form(AGED):'')+PLS.map(bloco).join('');
+    document.querySelectorAll('[data-vercal]').forEach(b=>b.onclick=()=>aba('cal'));
     document.querySelectorAll('[data-agnovo]').forEach(b=>b.onclick=()=>{AGED={tipo:b.dataset.agnovo};agenda()});
     document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{AGED=Object.assign({},AG.find(x=>String(x.id)===b.dataset.age));agenda();scrollTo({top:0,behavior:'smooth'})});
     document.querySelectorAll('[data-agx]').forEach(b=>b.onclick=async()=>{const x=AG.find(y=>String(y.id)===b.dataset.agx);if(!confirm('Apagar '+TIPO[x.tipo].toLowerCase()+' "'+(x.m||'')+'" de '+dBR(x.d)+'?'))return;
       const r=await sb.from('bg_turno_agenda').delete().eq('id',x.id);if(r.error)return alert(r.error.message);carregaAgenda()});
+    document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{b.disabled=true;await responde(+b.dataset.l,b.dataset.k,b.dataset.rs,'')});
+    document.querySelectorAll('[data-rsx]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta para responder de novo?'))return;await responde(+b.dataset.l,b.dataset.rsx,'','')});
+    document.querySelectorAll('[data-reag]').forEach(b=>b.onclick=()=>reagSalva(b.dataset.reag,+b.dataset.l));
     if($('#agCanc'))$('#agCanc').onclick=()=>{AGED=null;agenda()};
     ['agD','agHi','agHf'].forEach(id=>{const e=$('#'+id);if(e)e.oninput=()=>{$('#agTu').textContent=turnosTxt($('#agD').value,$('#agHi').value,$('#agHf').value)||'—'}});
     if($('#agSalva'))$('#agSalva').onclick=async()=>{const o={tipo:AGED.tipo,d:$('#agD').value||null,hi:$('#agHi').value,hf:$('#agHf').value,l:$('#agL').value.trim(),m:$('#agM').value.trim()};
       if(!o.d||!o.hi||!o.m){$('#agMsg').textContent='Preencha data, hora de início e '+(o.tipo==='treinamento'?'matéria':'atividade')+'.';return}
       const r=AGED.id?await sb.from('bg_turno_agenda').update(o).eq('id',AGED.id):await sb.from('bg_turno_agenda').insert(Object.assign(o,{por:EU().n,mat:EU().m}));
-      if(r.error){$('#agMsg').textContent='Não salvou: '+r.error.message;return}AGED=null;aviso('✔ Salvo na agenda');carregaAgenda()};
+      if(r.error){$('#agMsg').textContent='Não salvou: '+r.error.message;return}AGED=null;aviso('✔ Salvo na agenda do plantão '+turnosTxt(o.d,o.hi,o.hf));carregaAgenda()};
+  }
+  /* ---------- Agenda v2 (09/12/2026): itens por plantão, respostas e calendário ---------- */
+  let RESP=null,CALM=null;
+  const tN=t=>(t==='Diurno'||t==='diurno')?'Diurno':'Noturno';
+  const kPl=(d,t)=>d+'|'+(tN(t)==='Diurno'?'0':'1');
+  const livroDe=(d,t)=>PL.find(p=>p.dataISO===d&&p.turno===tN(t));
+  const eqDe=(d,t)=>{const x=PROX.find(y=>y.data===d&&y.turno===tN(t).toLowerCase());if(x)return nmEq(x.equipe);const p=livroDe(d,t);return p?p.time:''};
+  const plAgora=()=>{const ag=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));return turnoDe(ag.getFullYear()+'-'+z2(ag.getMonth()+1)+'-'+z2(ag.getDate()),z2(ag.getHours())+':'+z2(ag.getMinutes()))};
+  const fimPl=(d,t)=>{const x=new Date(d+'T'+(tN(t)==='Diurno'?'20:00':'08:00')+':00-03:00');if(tN(t)==='Noturno')x.setDate(x.getDate()+1);return +x};
+  const respDe=(lid,key)=>(RESP||[]).find(r=>r.livro===lid&&r.item===key)||null;
+  const sid=k=>String(k).replace(/[^a-z0-9]/gi,'_');
+  const novoId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  function todosItens(){const L=[];
+    (AG||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(!tu)return;L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x,alvo:kPl(tu.d,tu.t),
+      det:esc((x.hi||'—')+' – '+(x.hf||'—'))+(x.l?' · '+esc(x.l):'')+' · <b>Para: Time '+esc(eqDe(tu.d,tu.t)||'?')+'</b> · agendado por '+esc(x.por||'—')})});
+    PL.forEach(p=>(p.recados||[]).forEach((r0,i)=>{const r=recObj(p,r0);if(!r||!r.t)return;const key=r.id||('r:'+p.id+':'+i),de='de: Time '+esc(p.time)+' · livro de '+esc(p.data.slice(0,5))+' '+esc(p.turno.toLowerCase());
+      if(r.para==='todos')L.push({key,tipo:'recado',titulo:r.t,todos:kPl(p.dataISO,p.turno),det:'<b>Para todos os turnos</b> · '+de});
+      else if(r.data)L.push({key,tipo:'recado',titulo:r.t,alvo:kPl(r.data,r.turno),det:'<b>Para: Time '+esc(nmEq(r.equipe||'')||eqDe(r.data,r.turno))+'</b> · '+de})}));
+    return L}
+  function itensDo(d,t,eqForcado){const k=kPl(d,t),eq=(eqForcado||eqDe(d,t)||'').toUpperCase(),p=livroDe(d,t);
+    return todosItens().filter(it=>{if(it.alvo)return it.alvo===k;if(!it.todos||k<it.todos)return false;
+      return !(RESP||[]).some(r=>{if(r.item!==it.key)return false;const l=PL.find(x=>x.id===r.livro);return l&&l.time.toUpperCase()===eq&&kPl(l.dataISO,l.turno)<k})})
+      .sort((a,b)=>((a.a?(a.a.hi||''):'00:00')).localeCompare(b.a?(b.a.hi||''):'00:00')).map(it=>({it}))}
+  const pendentes=p=>itensDo(p.dataISO,p.turno,p.time).filter(o=>{const r=respDe(p.id,o.it.key);return !r||(r.resp==='nao'&&!r.reag)});
+  function stDe(it,d,t){const p=livroDe(d,t),r=p?respDe(p.id,it.key):null;
+    if(r)return r.resp==='cancelado'?'cz':r.resp==='nao'?'rv':(p.st==='fe'?'vd':'am');
+    if((p&&p.st==='fe')||(!p&&Date.now()>fimPl(d,t)))return 'vm';return 'am'}
+  async function carregaAgenda(){const [a,r]=await Promise.all([sb.from('bg_turno_agenda').select('*').order('d').order('hi'),sb.rpc('bg_agenda_resps')]);
+    AG=a.error?[]:(a.data||[]);RESP=r.error?[]:(r.data||[]);if(!$('#pAgenda').hidden)agenda();if(!$('#pCal').hidden)cal();const f=document.activeElement;if(!$('#pLivro').hidden&&!RED&&!NX&&!ED&&!document.querySelector('#folha details[open]')&&!(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select')))folha()}
+  async function responde(lid,key,resp,reag){const r=await sb.rpc('bg_agenda_responde',{p_livro:lid,p_item:key,p_resp:resp||null,p_reag:reag||null});
+    if(r.error){alert('Não salvou: '+r.error.message);return false}aviso(resp==='nao'?'Marcado como NÃO: agora reagende abaixo':'✔ Resposta salva');await carregaAgenda();return true}
+  function reagForm(it,p){const fut=PROX.filter(y=>kPl(y.data,y.turno)>kPl(p.dataISO,p.turno)).slice(0,30);
+    if(it.a)return '<div class="agrg"><b>Reagendar para:</b><label>Data<input type="date" id="rgD_'+sid(it.key)+'"></label><label>Início<input type="time" id="rgHi_'+sid(it.key)+'" value="'+esc(it.a.hi||'')+'"></label><label>Fim<input type="time" id="rgHf_'+sid(it.key)+'" value="'+esc(it.a.hf||'')+'"></label><button type="button" class="btn" data-reag="'+esc(it.key)+'" data-l="'+p.id+'">💾 Salvar nova data</button></div>';
+    return '<div class="agrg"><b>Reagendar para:</b><label>Plantão<select id="rgP_'+sid(it.key)+'"><option value="">Escolha…</option>'+fut.map(y=>'<option value="'+y.data+'|'+y.turno+'|'+y.equipe+'">Time '+nmEq(y.equipe)+' · '+dBR(y.data)+' · '+TURNO_T(y.turno)+'</option>').join('')+'</select></label><button type="button" class="btn" data-reag="'+esc(it.key)+'" data-l="'+p.id+'">💾 Salvar nova data</button></div>'}
+  async function reagSalva(key,lid){const it=todosItens().find(x=>x.key===key),p=PL.find(x=>x.id===lid);if(!it||!p)return;
+    if(it.a){const d=($('#rgD_'+sid(key))||{}).value,hi=($('#rgHi_'+sid(key))||{}).value,hf=($('#rgHf_'+sid(key))||{}).value;if(!d||!hi){alert('Escolha a nova data e a hora de início.');return}
+      const o={tipo:it.a.tipo,d,hi,hf,l:it.a.l,m:it.a.m,por:EU().n,mat:EU().m};const r=await sb.from('bg_turno_agenda').insert(o);if(r.error){alert('Não salvou: '+r.error.message);return}
+      await responde(lid,key,'nao','para '+(turnosTxt(d,hi,hf)||dBR(d)))}
+    else{const v=($('#rgP_'+sid(key))||{}).value;if(!v){alert('Escolha o plantão.');return}const [d,tu,eq]=v.split('|');
+      p.recados.push({id:novoId(),t:it.titulo,para:'outro',data:d,turno:tu,equipe:eq});p._s.recados='';sync(p);await SALVANDO;
+      await responde(lid,key,'nao','para Time '+nmEq(eq)+' · '+dBR(d).slice(0,5)+' '+tu)}}
+  function cal(){
+    if(AG===null||RESP===null){$('#cal').innerHTML='<p class="nota">Carregando…</p>';carregaAgenda();return}
+    const at=plAgora();if(!CALM){const x=new Date(at.d+'T12:00');CALM={y:x.getFullYear(),m:x.getMonth()}}
+    const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const ini=new Date(CALM.y,CALM.m,1),n=new Date(CALM.y,CALM.m+1,0).getDate(),hoje=at.d;
+    let h='<div class="calh"><button type="button" class="btn sec" data-cm="-1">‹</button><b>'+MES[CALM.m]+' de '+CALM.y+'</b><button type="button" class="btn sec" data-cm="1">›</button><span class="call"><i class="dot am"></i>Agendado <i class="dot vd"></i>Feito e livro assinado <i class="dot rv"></i>Não feito e reagendado <i class="dot vm"></i>Sem resposta (livro fechou) <i class="dot cz"></i>Cancelado</span></div><div class="calg">'+
+      ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>'<div class="cald">'+d+'</div>').join('')+'<div></div>'.repeat(ini.getDay());
+    for(let dia=1;dia<=n;dia++){const d=CALM.y+'-'+z2(CALM.m+1)+'-'+z2(dia);
+      h+='<div class="calc'+(d===hoje?' hoje':'')+'"><span class="caln">'+dia+'</span>'+['Diurno','Noturno'].map(t=>{const eq=eqDe(d,t),L=itensDo(d,t,eq);
+        return '<div class="calt"><small>'+(t==='Diurno'?'☀':'🌙')+' '+(eq||'—')+'</small>'+L.map(o=>'<div class="cali'+(o.it.a?' clk':'')+'"'+(o.it.a?' data-cali="'+o.it.a.id+'"':'')+' title="'+esc(o.it.titulo)+'"><i class="dot '+stDe(o.it,d,t)+'"></i>'+esc(o.it.titulo)+'</div>').join('')+'</div>'}).join('')+'</div>'}
+    $('#cal').innerHTML=h+'</div>';
+    document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{CALM.m+=+b.dataset.cm;if(CALM.m<0){CALM.m=11;CALM.y--}if(CALM.m>11){CALM.m=0;CALM.y++}cal()});
+    document.querySelectorAll('[data-cali]').forEach(b=>b.onclick=()=>{AGED=Object.assign({},AG.find(x=>String(x.id)===b.dataset.cali));aba('agenda');scrollTo({top:0,behavior:'smooth'})});
   }
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>aba(b.dataset.t));
   const dtl=h=>{const d=new Date(Date.now()+h*36e5);return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())+'T'+z2(d.getHours())+':'+z2(d.getMinutes())};
@@ -588,13 +687,13 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     if(l.error){$('#lista').innerHTML='<p class="nota err">Não foi possível ler os livros: '+esc(l.error.message)+'</p>';return}
     const id=manter||(PL[SEL]&&PL[SEL].id);PL=(l.data||[]).map(norm);ABERTOS=ab.data||[];
     let i=PL.findIndex(p=>p.id===id);if(i<0)i=PL.findIndex(p=>p.edita&&p.st==='ab');SEL=Math.max(0,i);
-    lista();folha();if(!$('#pAgenda').hidden&&!AGED)carregaAgenda();
+    lista();folha();if(!AGED)carregaAgenda();
   }
   window.snierLivroInit=async function(nivel,eu){NIVEL=nivel;EUo=eu||{};
     const [pe,ca,pr,ex]=await Promise.all([sb.rpc('bg_livro_pessoas'),sb.from('bg_livro_catalogo').select('atividade').order('atividade'),sb.rpc('bg_proximos_plantoes'),sb.rpc('bg_externos_lista')]);PROX=pr.data||[];EXT=(ex&&ex.data)||[];
     PES=pe.data||[];ROT={};PES.forEach(x=>ROT[x.rotulo]=x);TODOS=PES.filter(x=>!x.adm).map(x=>x.rotulo);
     CAT=(ca.data||[]).map(x=>x.atividade);
-    aba('agenda');await recarrega();
+    await recarrega();aba('agenda');
     setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED||NX)return;sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
     let tm;document.getElementById('folha').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>sync(PL[SEL]),1200)});
     // Edição sem salvar: lembrete depois de 3 min parado e pergunta antes de fechar a página.
