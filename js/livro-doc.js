@@ -65,7 +65,7 @@
     ['trocas','extras','folgas','atest','obs','prog','recados','trein','agAt','real','inter','nomes','treinReal'].forEach(k=>p[k]=Array.isArray(c[k])?c[k]:[]);
     p.postos=c.postos&&typeof c.postos==='object'&&!Array.isArray(c.postos)?c.postos:null;p.efetivo=+c.efetivo||p.nomes.length;return p};
   // Item 2 · Programação de atividades (10/12/2026): resumo por posto, em linha, com o horário de cada bombeiro
-  G.postosLinhas=function(ps){if(!ps||!ps.postos)return null;const H0=+ps.h0||8,hh=h=>String(h%24).padStart(2,'0')+'h',nm=ps.nm||{},quem=b=>String(nm[b]||'').trim()||('Bombeiro '+b);
+  G.postosLinhas=function(ps){if(!ps||!ps.postos)return null;const H0=+ps.h0||(ps.turno==='noturno'?19:8),hh=h=>String(h%24).padStart(2,'0')+'h',nm=ps.nm||{},quem=b=>String(nm[b]||'').trim()||('Bombeiro '+b);
     const post=ps.postos.filter(p=>!(ps.off||{})[p]).map(p=>{const L=(ps.g||{})[p]||[],partes=[];let i=0;while(i<L.length){const v=L[i];let j=i;while(j+1<L.length&&L[j+1]===v)j++;
       if(typeof v==='number')partes.push(quem(v)+' '+hh(H0+i)+'–'+hh(H0+j+1));else if(v==='N')partes.push('Noturno '+hh(H0+i)+'–'+hh(H0+j+1));i=j+1}return {p,partes}}).filter(x=>x.partes.length);
     const alm=Object.keys(ps.alm||{}).map(Number).sort((a,b)=>a-b).flatMap(h=>(ps.alm[h]||[]).map(b=>quem(b)+' '+hh(h)+'–'+hh(h+1)));
@@ -73,7 +73,7 @@
     const F=ps.fun||{},fn=[];if(+F.op)fn.push('Operador: '+quem(+F.op));if(+F.base&&+F.base!==+F.op)fn.push('Base: '+quem(+F.base));
     return {post,alm,at,fun:fn,noite:String(ps.noite||'').trim()}};
   // Grade horizontal compacta (livro e PDF, 10/12/2026): linhas = postos + almoço; colunas = horas em que algo acontece; legenda dos números em uma linha
-  G.postosGrade=function(ps){if(!ps||!ps.postos)return '';const H0=+ps.h0||8,nm=ps.nm||{},F=ps.fun||{},e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  G.postosGrade=function(ps){if(!ps||!ps.postos)return '';const H0=+ps.h0||(ps.turno==='noturno'?19:8),nm=ps.nm||{},F=ps.fun||{},e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A'};
     const P=ps.postos.filter(p=>!(ps.off||{})[p]),G=ps.g||{},alm=ps.alm||{};let n=0;P.forEach(p=>n=Math.max(n,(G[p]||[]).length));
     const usa=i=>P.some(p=>{const v=(G[p]||[])[i];return typeof v==='number'||v==='N'})||((alm[H0+i]||[]).length>0);
@@ -82,7 +82,7 @@
     const td='border:1px solid #9AA3B2;padding:1px 0;text-align:center;font:700 9px Arial,sans-serif;',th=td+'background:#1F273F;color:#fff;';
     let h='<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:2px 0"><tr><th style="'+th+'width:16mm;text-align:left;padding-left:3px">Posto</th>'+cols.map(i=>'<th style="'+th+'">'+hh(H0+i)+'h</th>').join('')+'</tr>';
     P.forEach(p=>{h+='<tr><td style="'+td+'text-align:left;padding-left:3px">'+e(p)+'</td>'+cols.map(i=>{const v=(G[p]||[])[i];return typeof v==='number'?'<td style="'+td+'background:'+(COR[v]||'#555')+';color:#fff">'+v+'</td>':v==='N'?'<td style="'+td+'background:#2C2346;color:#fff;font-weight:400">noite</td>':'<td style="'+td+'background:#EEF0F4"></td>'}).join('')+'</tr>'});
-    h+='<tr><td style="'+td+'text-align:left;padding-left:3px;background:#F3ECFA">Almoço</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
+    h+='<tr><td style="'+td+'text-align:left;padding-left:3px;background:#F3ECFA">'+(ps.turno==='noturno'?'Janta':'Almoço')+'</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
     const num=[...new Set([].concat(...P.map(p=>(G[p]||[]).filter(v=>typeof v==='number')),...Object.values(alm),Object.keys(ps.at||{}).filter(k=>String(ps.at[k]||'').trim()).map(Number)))].sort((x,y)=>x-y);
     const rot=b=>+F.op===b?' (Operador)':+F.base===b?' (Base)':'';
     if(num.length)h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Bombeiros:</b> '+num.map(b=>'<b>'+b+'</b> '+e(String(nm[b]||'').trim()||'—')+rot(b)).join(' · ')+'</div>';

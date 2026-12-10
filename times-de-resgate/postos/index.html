@@ -29,7 +29,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .amostra{display:inline-block;margin-top:8px;background:var(--ama);color:#1F273F;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px}
 </style>
 <header class="top">
-  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 19h40</small></h1>
+  <h1>Programação de atividades <small style="font-size:14px;font-weight:600;color:#C9D2E4">versão 10/12 20h10</small></h1>
   <p>Escolha quem fica em cada posto a cada hora. O painel ao lado confere na hora quem está a mais, quem está a menos e se alguém ficou em dois lugares ao mesmo tempo.</p>
   <span class="amostra" id="modo">Versão de teste (10/12/2026). Fora do livro: fica salvo só neste aparelho.</span>
   <div id="liv" hidden style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -69,6 +69,7 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%}
 <section class="card" aria-labelledby="tGrade">
   <h2 id="tGrade">Grade de postos por hora</h2>
   <div class="barra">
+    <label>Turno<select id="selTurno"><option value="diurno">Diurno (08h–22h · almoço)</option><option value="noturno">Noturno (19h–07h · janta 21h–03h)</option></select></label>
     <label>Número de bombeiros para ocupar os postos<select id="selNb"></select></label>
   </div>
   <div class="pjan">
@@ -175,16 +176,19 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
 <script>
 {
 const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A',11:'#6B8E23',12:'#8B4513'};
-const HORAS=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
-const hh=h=>String(h).padStart(2,'0')+'h';
-function vazio(){return {nb:5,hor:{},fun:{},postos:['P6','P5','PA'],g:{P6:HORAS.map(()=>''),P5:HORAS.map(()=>''),PA:HORAS.map(()=>'')},alm:{},at:{},nm:{},noite:''}}
+// Turno (10/12/2026): diurno 08h–22h com Almoço (10h–16h); noturno 19h–07h com Janta (21h–03h). Horas da madrugada guardadas como 24+ (ex.: 25 = 01h)
+const TURNOS={diurno:{h:[8,9,10,11,12,13,14,15,16,17,18,19,20,21],ref:[10,16],nome:'Almoço'},noturno:{h:[19,20,21,22,23,24,25,26,27,28,29,30],ref:[21,26],nome:'Janta'}};
+let HORAS=TURNOS.diurno.h.slice();
+const REF=()=>TURNOS[(S&&S.turno)||'diurno'],nmRef=()=>REF().nome;
+const hh=h=>String(h%24).padStart(2,'0')+'h';
+function vazio(t){t=t||'diurno';HORAS=TURNOS[t].h.slice();return {turno:t,nb:5,hor:{},fun:{},postos:['P6','P5','PA'],g:{P6:HORAS.map(()=>''),P5:HORAS.map(()=>''),PA:HORAS.map(()=>'')},alm:{},at:{},nm:{},noite:''}}
 function amostra(){const F='F',N='N';
   return {nb:5,postos:['P6','P5','PA'],
     g:{P6:HORAS.map(h=>h>=19?N:F),P5:HORAS.map(h=>h>=19?N:F),PA:[F,F,F,2,5,4,1,3,2,5,4,N,N,N]},
     alm:{11:[1],12:[2],13:[3],14:[4,5]},
     at:{1:'Organização de escala / Montagem da passagem de plantão / Check list da sala de atendimento',2:'Casa de bombas no início e no final / Condutor / Check list da ambulância',3:'Check list da Ecobase no início do plantão',4:'Obra das 16h / Check list do kit crise',5:'Obra das 10h / Check list do bunker extra e do kit em altura'},noite:''}}
 let S;try{S=JSON.parse(localStorage.getItem('snierPostosV2')||'null')}catch(e){S=null}
-if(!S||!S.postos)S=vazio();
+if(!S||!S.postos)S=vazio();HORAS=TURNOS[S.turno||'diurno'].h.slice();
 let HIST=[];
 const salva=()=>{try{localStorage.setItem('snierPostosV2',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,13 +197,13 @@ const almDe=h=>(S.alm[h]||[]);
 const chip=b=>'<span class="chip" style="background:'+COR[b]+'">'+b+'</span>';
 
 function grade(){
-  let h='<tr><th>Hora</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th class="alm">Almoço</th></tr>';
+  let h='<tr><th>Hora</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th class="alm">'+nmRef()+'</th></tr>';
   const conf=conflitos();
   HORAS.forEach((H,i)=>{h+='<tr><td class="h">'+hh(H)+'–'+hh(H+1)+'</td>';
     ATV().forEach(p=>{const v=S.g[p][i];const cls=v==='F'?'fe':v==='N'?'no':'';const cf=conf.cel[p+'|'+i]?' cf':'';
       const st=typeof v==='number'?' style="background:'+COR[v]+';color:#fff;border-color:transparent"':'';
       h+='<td><select class="'+cls+cf+'" data-p="'+esc(p)+'" data-i="'+i+'" aria-label="'+esc(p)+' '+hh(H)+'"'+st+(fora(p,i)?' disabled title="Fora do horário do posto"':'')+'><option value="">—</option>'+BS().map(b=>'<option value="'+b+'"'+(v===b?' selected':'')+'>'+b+'</option>').join('')+'<option value="F"'+(v==='F'?' selected':'')+'>Fechado</option><option value="N"'+(v==='N'?' selected':'')+'>Noturno</option></select></td>'});
-    h+='<td><div class="almc">'+(H>=10&&H<=16?BS().map(b=>{const on=almDe(H).includes(b);return '<button type="button" class="'+(on?'on':'')+'" data-a="'+H+'" data-b="'+b+'" aria-pressed="'+on+'"'+(on?' style="background:'+COR[b]+'"':'')+'>'+b+'</button>'}).join(''):'')+'</div></td></tr>'});
+    h+='<td><div class="almc">'+(H>=REF().ref[0]&&H<=REF().ref[1]?BS().map(b=>{const on=almDe(H).includes(b);return '<button type="button" class="'+(on?'on':'')+'" data-a="'+H+'" data-b="'+b+'" aria-pressed="'+on+'"'+(on?' style="background:'+COR[b]+'"':'')+'>'+b+'</button>'}).join(''):'')+'</div></td></tr>'});
   $('#grade').innerHTML=h;
   $('#leg').innerHTML=BS().map(b=>chip(b)+' bombeiro '+b).join(' · ');
   document.querySelectorAll('#grade select').forEach(s=>s.onchange=()=>{guarda();const v=s.value;S.g[s.dataset.p][+s.dataset.i]=v===''?'':(v==='F'||v==='N')?v:+v;tudo()});
@@ -207,7 +211,7 @@ function grade(){
 }
 function conflitos(){const cel={},msg=[];
   HORAS.forEach((H,i)=>{const visto={};ATV().forEach(p=>{const v=S.g[p][i];if(typeof v!=='number')return;(visto[v]=visto[v]||[]).push(p);
-      if(almDe(H).includes(v)){cel[p+'|'+i]=1;msg.push('Às '+hh(H)+' o bombeiro '+v+' está no '+p+' e também no almoço.')}});
+      if(almDe(H).includes(v)){cel[p+'|'+i]=1;msg.push('Às '+hh(H)+' o bombeiro '+v+' está no '+p+' e também no horário de '+nmRef().toLowerCase()+'.')}});
     Object.entries(visto).forEach(([b,ps])=>{if(ps.length>1){ps.forEach(p=>cel[p+'|'+i]=1);msg.push('Às '+hh(H)+' o bombeiro '+b+' está em dois postos ao mesmo tempo ('+ps.join(' e ')+').')}})});
   return {cel,msg}}
 function contas(){const c={};BS().forEach(b=>{c[b]={tot:0,vz:{}};ATV().forEach(p=>c[b][p]=0)});
@@ -216,7 +220,7 @@ function livre(b,i){const H=HORAS[i];if(almDe(H).includes(b))return false;return
 function painel(){
   const c=contas(),cf=conflitos(),A=[],nb=S.nb;
   cf.msg.forEach(m=>A.push(['er','⚠ '+m]));
-  BS().forEach(b=>{if(!Object.values(S.alm).some(L=>L.includes(b)))A.push(['av','O bombeiro '+b+' ainda não tem horário de almoço.'])});
+  BS().forEach(b=>{if(!Object.values(S.alm).some(L=>L.includes(b)))A.push(['av','O bombeiro '+b+' ainda não tem horário de '+nmRef().toLowerCase()+'.'])});
   const lim={},GR=[['ob','entre Operador e Base'],['ap','entre os de Apoio']].map(([g,t])=>({g,t,m:BS().filter(b=>grp(b)===g)})).filter(x=>x.m.length);const umG=GR.length===1;
   GR.forEach(G=>[...ATV(),'tot'].forEach(p=>{const M=G.m,n=M.length,val=b=>p==='tot'?c[b].tot:c[b][p];const H=M.reduce((s,b)=>s+val(b),0);if(!H||n<2)return;const lo=Math.floor(H/n),hi=Math.ceil(H/n);lim[p+'|'+G.g]={lo,hi};
     const nome=(p==='tot'?'somando todos os postos':'no '+p)+(umG?'':' ('+G.t+')');
@@ -232,7 +236,7 @@ function painel(){
   if(FUN().op||FUN().base){const ps=ATV().filter(curto);if(ps.length)A.push(['in','ℹ Posto com menos horas: '+ps.join(', ')+'. O Distribuir coloca Operador e Base de preferência nele.'])}
   $('#alertas').innerHTML=A.map((a,k)=>'<div class="al '+a[0]+'">'+esc(a[1])+(a[2]?'<br><button class="btn" type="button" data-sug="'+k+'">Aplicar a troca</button>':'')+'</div>').join('');
   document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>{const x=A[+b.dataset.sug][2];guarda();S.g[x.p][x.i]=x.u;tudo()});
-  $('#tabHoras').innerHTML='<tr><th>Bombeiro</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Total</th><th>Almoço</th></tr>'+
+  $('#tabHoras').innerHTML='<tr><th>Bombeiro</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Total</th><th>'+nmRef()+'</th></tr>'+
     BS().map(b=>{const cl=(p,v)=>{const L=lim[p+'|'+grp(b)];return L?(v>L.hi?'mais':v<L.lo?'menos':''):''};const al=Object.keys(S.alm).filter(H=>S.alm[H].includes(b)).map(H=>hh(+H)).join(', ')||'—';
       return '<tr><td>'+chip(b)+(grp(b)==='ob'?' <small>'+rotF(b)+'</small>':'')+'</td>'+ATV().map(p=>'<td class="'+cl(p,c[b][p])+'">'+c[b][p]+' h'+(c[b].vz[p]>1?' <small>('+c[b].vz[p]+'×)</small>':'')+'</td>').join('')+'<td class="'+cl('tot',c[b].tot)+'"><b>'+c[b].tot+' h</b></td><td>'+al+'</td></tr>'}).join('');
 }
@@ -247,7 +251,7 @@ function metas(){let H=0;const PA_=ATV().filter(p=>horasP(p)>0);PA_.forEach(p=>H
   const igual=Math.floor(H/n);ob.forEach(b=>M[b]=Math.min(PA_.length,igual));let resto=H-ob.reduce((s,b)=>s+M[b],0);const lo=Math.floor(resto/ap.length);let r=resto%ap.length;ap.forEach(b=>{M[b]=lo;if(r>0){M[b]++;r--}});return M}
 // Distribui: apaga os números do(s) posto(s) escolhido(s) e preenche as horas vazias ("Fechado" e "Noturno" ficam). Em cada hora escolhe quem está mais longe da sua meta, respeitando almoço e outros postos na mesma hora e evitando o mesmo bombeiro em horas seguidas no mesmo posto; Operador e Base, quando entram, vão de preferência no posto com menos horas
 // Troca de turno (regra do Magno, 10/12 19h): na hora antes da troca (padrão 18h–19h) ficam nos postos só os que não vão para a troca (padrão: do 4 em diante); os outros vão para a base
-const TROCA=()=>({h:18,q:[4,5].filter(b=>b<=S.nb)}); // regra fixa do Magno: 18h–19h só 4 e 5 nos postos
+const TROCA=()=>(S.turno==='noturno'?{h:-1,q:[]}:{h:18,q:[4,5].filter(b=>b<=S.nb)}); // regra fixa do Magno: 18h–19h só 4 e 5 nos postos
 // Descanso (regra do Magno, 10/12 19h): no máximo 2 horas seguidas em posto (qualquer posto) para ter tempo das atividades e de descansar
 const seguidas=(b,i)=>{let n=0;for(let k=i-1;k>=0;k--){if(ATV().some(p=>S.g[p][k]===b))n++;else break}return n};
 // Ajuste depois de distribuir: trocas entre dois bombeiros NA MESMA HORA (não muda almoço, horas seguidas, troca de turno nem o total de cada um)
@@ -281,10 +285,10 @@ function ativ(){$('#dlAtiv').innerHTML=ATIVS.map(a=>'<option value="'+esc(a)+'">
   $('#noite').value=S.noite||'';
 }
 function previa(){
-  let h='<table><tr><th>Hora</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>Almoço</th></tr>'+HORAS.map((H,i)=>'<tr><td>'+hh(H)+'–'+hh(H+1)+'</td>'+ATV().map(p=>{const v=S.g[p][i];return '<td>'+(v==='F'?'fechado':v==='N'?'noturno':v===''?'':esc(v))+'</td>'}).join('')+'<td>'+almDe(H).join(', ')+'</td></tr>').join('')+'</table>';
+  let h='<table><tr><th>Hora</th>'+ATV().map(p=>'<th>'+esc(p)+'</th>').join('')+'<th>'+nmRef()+'</th></tr>'+HORAS.map((H,i)=>'<tr><td>'+hh(H)+'–'+hh(H+1)+'</td>'+ATV().map(p=>{const v=S.g[p][i];return '<td>'+(v==='F'?'fechado':v==='N'?'noturno':v===''?'':esc(v))+'</td>'}).join('')+'<td>'+almDe(H).join(', ')+'</td></tr>').join('')+'</table>';
   h+='<p style="margin:8px 0 4px"><b>Atividades:</b></p>'+BS().filter(b=>S.at[b]).map(b=>'<div>'+b+' – '+esc(S.at[b])+'</div>').join('')+(S.noite?'<p><b>Bombeiro de plantão da noite:</b> '+esc(S.noite)+'</p>':'');
   const nm=b=>((S.nm||{})[b]||'').trim();
-  h+='<h3 style="margin:14px 0 6px;font-size:19px">Cartão de cada bombeiro</h3><div class="cartoes">'+BS().map(b=>{const L=[];HORAS.forEach((H,i)=>{const p=ATV().find(p=>S.g[p][i]===b);if(p)L.push(hh(H)+'–'+hh(H+1)+': '+esc(p));if(almDe(H).includes(b))L.push(hh(H)+'–'+hh(H+1)+': ALMOÇO')});
+  h+='<h3 style="margin:14px 0 6px;font-size:19px">Cartão de cada bombeiro</h3><div class="cartoes">'+BS().map(b=>{const L=[];HORAS.forEach((H,i)=>{const p=ATV().find(p=>S.g[p][i]===b);if(p)L.push(hh(H)+'–'+hh(H+1)+': '+esc(p));if(almDe(H).includes(b))L.push(hh(H)+'–'+hh(H+1)+': '+nmRef().toUpperCase())});
     return '<div class="cart" style="border-left:8px solid '+COR[b]+'"><b>'+b+(nm(b)?' – '+esc(nm(b)):'')+' · '+rotF(b)+'</b><div>'+(L.length?L.join('<br>'):'Sem posto marcado')+'</div>'+(S.at[b]?'<div style="margin-top:4px"><i>Atividades:</i> '+esc(S.at[b])+'</div>':'')+'</div>'}).join('')+'</div>';
   $('#prev').innerHTML=h;avisaAltura()}
 function avisaAltura(){try{if(parent!==window)parent.postMessage({snierPostosAltura:Math.ceil(document.body.getBoundingClientRect().height)},'*')}catch(e){}}
@@ -295,7 +299,7 @@ async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerand
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}}
   catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar a imagem: '+(e.message||e))}
   b.disabled=false;b.textContent='📷 Gerar imagem / WhatsApp'}
-function cfg(){$('#selNb').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>'+n+'</option>').join('');$('#selAuto').innerHTML='<option value="*">Todos os postos</option>'+ATV().map(p=>'<option value="'+esc(p)+'">Só o '+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST.length;$('#bDesf').textContent=HIST.length?'Desfazer ('+HIST.length+')':'Desfazer'}
+function cfg(){$('#selTurno').value=S.turno||'diurno';$('#selNb').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>'+n+'</option>').join('');$('#selAuto').innerHTML='<option value="*">Todos os postos</option>'+ATV().map(p=>'<option value="'+esc(p)+'">Só o '+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST.length;$('#bDesf').textContent=HIST.length?'Desfazer ('+HIST.length+')':'Desfazer'}
 // Funções (10/12/2026): 1 Operador (condutor), 1 Base, o resto Apoio
 const FUN=()=>{const f=S.fun||{};return {op:+f.op&&+f.op<=S.nb?+f.op:0,base:+f.base&&+f.base<=S.nb&&+f.base!==+f.op?+f.base:0}};
 const grp=b=>{const f=FUN();return b===f.op||b===f.base?'ob':'ap'};
@@ -319,16 +323,17 @@ function janHtml(){const op=(v,ini)=>HORAS.concat([HORAS[HORAS.length-1]+1]).fil
 function guarda(){HIST.push(JSON.stringify(S));if(HIST.length>30)HIST.shift()}
 function tudo(){janHtml();funHtml();S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
 $('#bAuto').onclick=()=>auto($('#selAuto').value);
-$('#bDesf').onclick=()=>{if(HIST.length){S=JSON.parse(HIST.pop());tudo();$('#msgAuto').textContent='Desfeito.'}};
-$('#bLimpa').onclick=()=>{guarda();S=vazio();tudo();$('#msgAuto').textContent='Grade zerada. Use Desfazer se foi sem querer.'};
+$('#bDesf').onclick=()=>{if(HIST.length){S=JSON.parse(HIST.pop());HORAS=TURNOS[S.turno||'diurno'].h.slice();tudo();$('#msgAuto').textContent='Desfeito.'}};
+$('#bLimpa').onclick=()=>{guarda();S=vazio(S.turno);tudo();$('#msgAuto').textContent='Grade zerada. Use Desfazer se foi sem querer.'};
 $('#bAmo').onclick=()=>{const b=$('#bSalvaLiv');if(b&&!$('#liv').hidden){b.click();$('#msgAuto').textContent='Carregando no livro… veja a mensagem no topo da página.';scrollTo({top:0,behavior:'smooth'})}else $('#msgAuto').textContent='Para carregar no livro, abra esta aba pela página do livro (Times de Resgate), com o livro do plantão aberto.'};
+$('#selTurno').onchange=()=>{const t=$('#selTurno').value;if(t===(S.turno||'diurno'))return;guarda();const v=vazio(t);v.nb=S.nb;v.fun=S.fun;v.nm=S.nm;v.at=S.at;v.postos=S.postos.slice();v.off=S.off;v.g={};v.postos.forEach(p=>v.g[p]=HORAS.map(()=>''));S=v;tudo();$('#msgAuto').textContent=(t==='noturno'?'Turno noturno: grade das 19h às 07h, janta das 21h às 03h.':'Turno diurno: grade das 08h às 22h, almoço das 10h às 16h.')+' A grade foi zerada (Desfazer volta).'};
 $('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo();$('#msgAuto').textContent=S.nb+' bombeiro(s) para ocupar os postos. Agora toque em Distribuir.'};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
 const API=(()=>{try{return parent!==window&&parent.SNIER_POSTOS||null}catch(e){return null}})();
 let LIVS=[];
 function livAtual(){return LIVS.find(l=>String(l.id)===$('#selLiv').value)}
-function carregaLiv(){const l=livAtual();if(!l)return;$('#dlNomes').innerHTML=l.nomes.map(n=>'<option value="'+esc(n)+'">').join('');
-  if(l.postos){S=Object.assign(vazio(),l.postos);HIST=[];tudo();$('#msgLiv').textContent='Carregado do livro ✓'}else $('#msgLiv').textContent='Este livro ainda não tem programação. Preencha e salve.'}
+function carregaLiv(){const l=livAtual();if(!l)return;const tl=/Noturno/i.test(l.rotulo)?'noturno':'diurno';if(!l.postos&&(S.turno||'diurno')!==tl){$('#selTurno').value=tl;$('#selTurno').onchange()}$('#dlNomes').innerHTML=l.nomes.map(n=>'<option value="'+esc(n)+'">').join('');
+  if(l.postos){S=Object.assign(vazio(l.postos.turno),l.postos);HORAS=TURNOS[S.turno||'diurno'].h.slice();HIST=[];tudo();$('#msgLiv').textContent='Carregado do livro ✓'}else $('#msgLiv').textContent='Este livro ainda não tem programação. Preencha e salve.'}
 if(API){LIVS=API.livros();if(LIVS.length){$('#liv').hidden=false;$('#liv').style.display='flex';$('#modo').textContent='Escolha o livro do plantão, preencha e toque em Salvar no livro. Avisos de desequilíbrio não impedem salvar.';
     $('#selLiv').innerHTML=LIVS.map(l=>'<option value="'+l.id+'">'+esc(l.rotulo)+'</option>').join('');$('#selLiv').onchange=carregaLiv;carregaLiv();
     $('#bSalvaLiv').onclick=async()=>{const b=$('#bSalvaLiv'),l=livAtual();if(!l)return;b.disabled=true;$('#msgLiv').textContent='Salvando…';
