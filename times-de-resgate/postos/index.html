@@ -48,6 +48,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .barra label{font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
 .barra select{min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card);padding:0 8px}
 .scroll{overflow-x:auto}
+.pjan{background:light-dark(#F4F6FA,#141A28);border:1px solid var(--lin);border-radius:10px;padding:10px;margin-bottom:12px}.pjan h3{font-size:19px;margin:0 0 6px}
+.jl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--lin)}.jl b{min-width:110px}.jl select{min-height:40px;border-radius:8px;border:1px solid var(--lin);background:var(--card);padding:0 6px}.jl .x{min-height:40px;border:0;background:none;color:var(--er);font-weight:700;cursor:pointer}
 table.g{border-collapse:separate;border-spacing:3px;width:100%}
 .g th{font:700 15px 'Barlow Condensed',sans-serif;background:var(--nav);color:#fff;padding:6px;border-radius:6px;white-space:nowrap}
 .g th.alm{background:#3B1F57}
@@ -66,6 +68,14 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%}
 <main class="wrap">
 <section class="card" aria-labelledby="tGrade">
   <h2 id="tGrade">Grade de postos por hora</h2>
+  <div class="pjan">
+    <h3>Postos e horário de cada posto</h3>
+    <div id="jan"></div>
+    <div class="barra" style="margin:8px 0 0">
+      <label>Incluir posto<input id="nP" placeholder="Ex.: Escada rolante, P4" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card);width:220px"></label>
+      <button class="btn sec" id="bAddP" type="button">＋ Incluir posto</button>
+    </div>
+  </div>
   <div class="barra">
     <label>Número de bombeiros para ocupar os postos<select id="selNb"></select></label>
   </div>
@@ -127,16 +137,6 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
     <label style="display:grid;gap:4px;margin-top:12px;font-weight:600;font-size:14px">Bombeiro de plantão da noite (19h às 22h)
       <input id="noite" style="min-height:44px;border:1px solid var(--lin);border-radius:8px;padding:0 10px;background:var(--card)" placeholder="Ex.: números ou nomes"></label>
   </div>
-  <div class="card">
-    <h2>Ajustes da grade</h2>
-    <div class="cfg">
-      <label>Quantos bombeiros<input id="nB" type="number" min="1" max="10"></label>
-      <label>Novo posto<input id="nP" placeholder="Ex.: P4"></label>
-      <button class="btn sec" id="bAddP" type="button">＋ Posto</button>
-      <label>Remover posto<select id="rmP" style="min-height:44px;border-radius:8px;border:1px solid var(--lin);background:var(--card)"></select></label>
-      <button class="btn sec" id="bRmP" type="button">Remover</button>
-    </div>
-  </div>
   <div class="card pdf" id="prevCard">
     <div class="barra noprint"><button class="btn" id="bImg" type="button">📷 Gerar imagem / WhatsApp</button><button class="btn sec" id="bPdf" type="button">📄 Gerar PDF</button></div>
     <h2>Distribuição dos postos <small id="dtPrev" style="font-size:16px;color:var(--mut)"></small></h2>
@@ -171,7 +171,7 @@ table.t{border-collapse:collapse;width:100%;font-size:15px}
 const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A',11:'#6B8E23',12:'#8B4513'};
 const HORAS=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
 const hh=h=>String(h).padStart(2,'0')+'h';
-function vazio(){return {nb:5,postos:['P6','P5','PA'],g:{P6:HORAS.map(()=>''),P5:HORAS.map(()=>''),PA:HORAS.map(()=>'')},alm:{},at:{},nm:{},noite:''}}
+function vazio(){return {nb:5,hor:{},postos:['P6','P5','PA'],g:{P6:HORAS.map(()=>''),P5:HORAS.map(()=>''),PA:HORAS.map(()=>'')},alm:{},at:{},nm:{},noite:''}}
 function amostra(){const F='F',N='N';
   return {nb:5,postos:['P6','P5','PA'],
     g:{P6:HORAS.map(h=>h>=19?N:F),P5:HORAS.map(h=>h>=19?N:F),PA:[F,F,F,2,5,4,1,3,2,5,4,N,N,N]},
@@ -192,7 +192,7 @@ function grade(){
   HORAS.forEach((H,i)=>{h+='<tr><td class="h">'+hh(H)+'–'+hh(H+1)+'</td>';
     S.postos.forEach(p=>{const v=S.g[p][i];const cls=v==='F'?'fe':v==='N'?'no':'';const cf=conf.cel[p+'|'+i]?' cf':'';
       const st=typeof v==='number'?' style="background:'+COR[v]+';color:#fff;border-color:transparent"':'';
-      h+='<td><select class="'+cls+cf+'" data-p="'+esc(p)+'" data-i="'+i+'" aria-label="'+esc(p)+' '+hh(H)+'"'+st+'><option value="">—</option>'+BS().map(b=>'<option value="'+b+'"'+(v===b?' selected':'')+'>'+b+'</option>').join('')+'<option value="F"'+(v==='F'?' selected':'')+'>Fechado</option><option value="N"'+(v==='N'?' selected':'')+'>Noturno</option></select></td>'});
+      h+='<td><select class="'+cls+cf+'" data-p="'+esc(p)+'" data-i="'+i+'" aria-label="'+esc(p)+' '+hh(H)+'"'+st+(fora(p,i)?' disabled title="Fora do horário do posto"':'')+'><option value="">—</option>'+BS().map(b=>'<option value="'+b+'"'+(v===b?' selected':'')+'>'+b+'</option>').join('')+'<option value="F"'+(v==='F'?' selected':'')+'>Fechado</option><option value="N"'+(v==='N'?' selected':'')+'>Noturno</option></select></td>'});
     h+='<td><div class="almc">'+(H>=10&&H<=16?BS().map(b=>{const on=almDe(H).includes(b);return '<button type="button" class="'+(on?'on':'')+'" data-a="'+H+'" data-b="'+b+'" aria-pressed="'+on+'"'+(on?' style="background:'+COR[b]+'"':'')+'>'+b+'</button>'}).join(''):'')+'</div></td></tr>'});
   $('#grade').innerHTML=h;
   $('#leg').innerHTML=BS().map(b=>chip(b)+' bombeiro '+b).join(' · ');
@@ -255,17 +255,23 @@ async function imagem(){const b=$('#bImg');b.disabled=true;b.textContent='Gerand
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}}
   catch(e){if(e&&e.name!=='AbortError')alert('Não consegui gerar a imagem: '+(e.message||e))}
   b.disabled=false;b.textContent='📷 Gerar imagem / WhatsApp'}
-function cfg(){$('#nB').value=S.nb;$('#selNb').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>'+n+'</option>').join('');$('#selAuto').innerHTML='<option value="*">Todos os postos</option>'+S.postos.map(p=>'<option value="'+esc(p)+'">Só o '+esc(p)+'</option>').join('');$('#rmP').innerHTML=S.postos.map(p=>'<option>'+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST.length;$('#bDesf').textContent=HIST.length?'Desfazer ('+HIST.length+')':'Desfazer'}
+function cfg(){$('#selNb').innerHTML=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'"'+(n===S.nb?' selected':'')+'>'+n+'</option>').join('');$('#selAuto').innerHTML='<option value="*">Todos os postos</option>'+S.postos.map(p=>'<option value="'+esc(p)+'">Só o '+esc(p)+'</option>').join('');$('#bDesf').disabled=!HIST.length;$('#bDesf').textContent=HIST.length?'Desfazer ('+HIST.length+')':'Desfazer'}
+const jan=p=>((S.hor||{})[p])||[HORAS[0],HORAS[HORAS.length-1]+1];
+const fora=(p,i)=>{const [a,b]=jan(p);return HORAS[i]<a||HORAS[i]>=b};
+function janHtml(){const op=(v,ini)=>HORAS.concat([HORAS[HORAS.length-1]+1]).filter(h=>ini?h<=HORAS[HORAS.length-1]:h>HORAS[0]).map(h=>'<option value="'+h+'"'+(h===v?' selected':'')+'>'+hh(h)+'</option>').join('');
+  $('#jan').innerHTML=S.postos.map(p=>{const [a,b]=jan(p);return '<div class="jl"><b>'+esc(p)+'</b><label>das <select data-ji="'+esc(p)+'">'+op(a,1)+'</select></label><label>até <select data-jf="'+esc(p)+'">'+op(b,0)+'</select></label><button type="button" class="x" data-jx="'+esc(p)+'">✕ Excluir posto</button></div>'}).join('');
+  const muda=(p,a,b)=>{if(b<=a){$('#msgAuto').textContent='O fim do '+p+' tem que ser depois do início.';janHtml();return}guarda();const ant=jan(p);(S.hor=S.hor||{})[p]=[a,b];
+    S.g[p]=S.g[p].map((v,i)=>{const H=HORAS[i],estava=H<ant[0]||H>=ant[1],fica=H<a||H>=b;return fica?'F':(estava&&v==='F'?'':v)});tudo();$('#msgAuto').textContent=p+': das '+hh(a)+' até '+hh(b)+'. Fora desse horário fica Fechado.'};
+  document.querySelectorAll('[data-ji]').forEach(x=>x.onchange=()=>muda(x.dataset.ji,+x.value,jan(x.dataset.ji)[1]));
+  document.querySelectorAll('[data-jf]').forEach(x=>x.onchange=()=>muda(x.dataset.jf,jan(x.dataset.jf)[0],+x.value));
+  document.querySelectorAll('[data-jx]').forEach(x=>x.onclick=()=>{const p=x.dataset.jx;if(S.postos.length<2){$('#msgAuto').textContent='Precisa ficar pelo menos 1 posto.';return}guarda();S.postos=S.postos.filter(q=>q!==p);delete S.g[p];if(S.hor)delete S.hor[p];tudo();$('#msgAuto').textContent='Posto '+p+' excluído. Use Desfazer se foi sem querer.'})}
 function guarda(){HIST.push(JSON.stringify(S));if(HIST.length>30)HIST.shift()}
-function tudo(){S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
+function tudo(){janHtml();S.postos.forEach(p=>{S.g[p]=S.g[p].map(v=>typeof v==='number'&&v>S.nb?'':v)});Object.keys(S.alm).forEach(H=>S.alm[H]=S.alm[H].filter(b=>b<=S.nb));grade();painel();ativ();previa();cfg();salva()}
 $('#bAuto').onclick=()=>auto($('#selAuto').value);
 $('#bDesf').onclick=()=>{if(HIST.length){S=JSON.parse(HIST.pop());tudo();$('#msgAuto').textContent='Desfeito.'}};
 $('#bLimpa').onclick=()=>{guarda();S=vazio();tudo();$('#msgAuto').textContent='Grade zerada. Use Desfazer se foi sem querer.'};
 $('#bAmo').onclick=()=>{guarda();S=amostra();tudo();$('#msgAuto').textContent='Exemplo do Time Alfa carregado.'};
 $('#selNb').onchange=()=>{guarda();S.nb=+$('#selNb').value;tudo();$('#msgAuto').textContent=S.nb+' bombeiro(s) para ocupar os postos. Agora toque em Distribuir.'};
-$('#nB').onchange=()=>{const n=Math.max(1,Math.min(10,+$('#nB').value||5));guarda();S.nb=n;tudo()};
-$('#bAddP').onclick=()=>{const n=$('#nP').value.trim().toUpperCase();if(!n||S.postos.includes(n))return;guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo()};
-$('#bRmP').onclick=()=>{const n=$('#rmP').value;if(!n||S.postos.length<2)return;guarda();S.postos=S.postos.filter(p=>p!==n);delete S.g[n];tudo()};
 $('#bImg').onclick=imagem;$('#bPdf').onclick=()=>window.print();$('#dtPrev').textContent='· '+new Date().toLocaleDateString('pt-BR');window.addEventListener('resize',avisaAltura);
 const API=(()=>{try{return parent!==window&&parent.SNIER_POSTOS||null}catch(e){return null}})();
 let LIVS=[];
@@ -277,6 +283,8 @@ if(API){LIVS=API.livros();if(LIVS.length){$('#liv').hidden=false;$('#liv').style
     $('#bSalvaLiv').onclick=async()=>{const b=$('#bSalvaLiv'),l=livAtual();if(!l)return;b.disabled=true;$('#msgLiv').textContent='Salvando…';
       try{const o=JSON.parse(JSON.stringify(S));o.h0=HORAS[0];await API.salvar(l.id,o);l.postos=o;$('#msgLiv').textContent='✔ Salvo no livro ('+l.rotulo+')'}catch(e){$('#msgLiv').textContent='⚠ Não salvou: '+(e.message||e)}b.disabled=false}}
   else $('#modo').textContent='Nenhum livro aberto agora para você. O que preencher fica só neste aparelho.'}
+$('#bAddP').onclick=()=>{const n=$('#nP').value.trim().replace(/\s+/g,' ').toUpperCase();if(!n)return;if(S.postos.includes(n)){$('#msgAuto').textContent='O posto '+n+' já existe.';return}guarda();S.postos.push(n);S.g[n]=HORAS.map(()=>'');$('#nP').value='';tudo();$('#msgAuto').textContent='Posto '+n+' incluído (das '+hh(HORAS[0])+' às '+hh(HORAS[HORAS.length-1]+1)+'). Ajuste o horário dele acima.'};
+$('#nP').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#bAddP').click()}};
 $('#noite').onblur=()=>{$('#noite')._g=0};
 $('#noite').oninput=()=>{const t=$('#noite');if(!t._g){guarda();t._g=1;cfg()}S.noite=$('#noite').value;salva();previa()};
 tudo();
