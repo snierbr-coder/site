@@ -7,6 +7,7 @@
 <title>SNIER · Times de Resgate · Brasil Gestão</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/bg-escala.css?v=20261210a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
@@ -276,6 +277,8 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/livro-doc.js?v=20261209at"></script>
+<script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
+window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
 // Só entra quem tem login do SNIER com acesso à Brasil Gestão (o mesmo login da Gestão de Recursos Materiais).
 (async()=>{
@@ -297,8 +300,25 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 </header>
 <main class="tr">
   <div class="fcli"><img src="/img/bg-logo-branco.png" alt="Brasil Gestão"><b>Gestão dos Times de Resgate</b><span class="loc">Shopping Vila Velha</span><span class="quem"><span id="quemNome">Magno</span><span class="nivel" id="quemNivel">Administrativo</span><button type="button" class="sair">Sair</button></span></div>
-  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="cal" id="tCal">Calendário</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
+  <div class="tabs" role="tablist"><button type="button" data-t="agenda" class="on" id="tAgenda">Agenda do turno</button><button type="button" data-t="cal" id="tCal">Calendário</button><button type="button" data-t="livro" id="tLivro">Livro de passagem de plantão</button><button type="button" data-t="escala" id="tEscala">Escala</button><button type="button" data-t="bomb" id="tBomb" hidden>Bombeiros</button><button type="button" data-t="cert" id="tCert" hidden>Gestão de certificados</button></div>
 
+  <section class="pane" id="pEscala" hidden><div class="bgx">
+  <section id="escala" aria-label="Escala">
+    <div class="esub" role="tablist" aria-label="Escalas"><button type="button" data-e="antigas">Escalas antigas</button><button type="button" data-e="atual" class="on">Escala atual</button><button type="button" data-e="proxima">Próxima escala</button></div>
+    <div class="ecaixa" data-ep="antigas" hidden><div style="overflow-x:auto"><table class="etab"><thead><tr><th>Mês</th><th>Origem</th><th>Plantões preenchidos</th><th>Criada por</th><th></th></tr></thead><tbody id="eAntTb"></tbody></table></div></div>
+    <div class="ecaixa" data-ep="atual"><div id="eAtual"><p class="vazio">Carregando…</p></div></div>
+    <div class="ecaixa" data-ep="proxima" hidden><div id="eProx"><p class="vazio">Carregando…</p></div></div>
+    <div id="eJan" class="janela" role="dialog" aria-modal="true" aria-labelledby="eJanTit" hidden style="padding-top:30px"><div class="jcaixa" style="width:min(1400px,96vw)"><div class="jtopo"><h2 id="eJanTit">Escala</h2><button type="button" id="eJanFecha" aria-label="Fechar">✕</button></div><div id="eJanCorpo" style="padding:14px 18px;max-height:82vh;overflow:auto"></div></div></div>
+  </section>
+  </div></section>
+  <section class="pane" id="pBomb" hidden><div class="bgx">
+<section id="bombeiros" aria-label="Bombeiros">
+      <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><button type="button" class="ebt sec" id="bLista" title="Lista dos funcionários ativos e, em seguida, os crachás">⤓ Lista de funcionários (PDF)</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
+      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Celular</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
+      <p class="emsg" id="bMsg" aria-live="polite"></p>
+      <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
+  </section>
+  </div></section>
   <section class="pane" id="pCert" hidden>
     <div class="vazio-cert" style="background:#fff;border:1px dashed #C9D2DE;border-radius:12px;padding:28px;text-align:center;color:#4B5B6E"><b style="display:block;color:#0F2A44;font-size:17px;margin-bottom:6px">Gestão de certificados</b>Em preparação. Os cursos, as validades e os certificados entram aqui depois da reunião com a Escola de Heróis.</div>
   </section>
@@ -307,7 +327,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     <p class="nota">A agenda mostra só o que é para este plantão: treinamentos e atividades agendados para ele e os recados e orientações enviados a ele (item 5 do livro). Responda cada item; o livro só fecha com todos respondidos. O que foi agendado para outros plantões fica na aba Calendário.</p>
   </section>
 
-  <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os recados, orientações, treinamentos e atividades agendados, com a cor do status. Clique num treinamento ou atividade para editar.</p></section>
+  <section class="pane" id="pCal" hidden><div id="cal"></div><p class="nota">Cada plantão mostra os recados, orientações, treinamentos e atividades agendados, com a cor do status. Clique num item para ver os detalhes.</p></section>
 
   <section class="pane" id="pLivro">
     <div class="livro">
@@ -596,7 +616,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
     }catch(e){w.document.body.innerHTML='<p style="font:16px Arial;padding:20px">Não foi possível gerar o PDF: '+esc(e.message||e)+'</p>'}
   }
 
-  function aba(t){['cert','livro','agenda','cal'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda();if(t==='cal')cal()}
+  function aba(t){['cert','livro','agenda','cal','escala','bomb'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});if(t==='agenda')agenda();if(t==='cal')cal();if(t==='bomb'&&window.snierBombCarrega)window.snierBombCarrega()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
   // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;
@@ -791,6 +811,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   </div>
   <div class="base">© 2026 SNIER · snier.com.br</div>
 </footer>
+<script src="/js/bg-escala.js?v=20261210a"></script>
 <script>
 // O nível vem do login: administrador vê certificados (em preparação), livro e agenda; bombeiro vê livro e agenda.
 (async()=>{
@@ -799,7 +820,9 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
   try{
     const {data:{session}}=await sb.auth.getSession();if(!session)return;
     const r=await sb.rpc('bg_eu');const eu=r.data||{};const adm=!!eu.adm;
-    $('#tCert').hidden=!adm;
+    $('#tCert').hidden=!adm;$('#tBomb').hidden=!adm;
+    if(!adm)window.SNIER_NIVEL='bombeiro'; // Escala: bombeiro só lê
+    window.dispatchEvent(new Event('snier-login'));
     const qn=$('#quemNome');if(qn)qn.textContent=eu.nome||String(session.user.email||'').split('@')[0];
     const n=$('#quemNivel');if(n){n.textContent=adm?'Administrativo':'Bombeiro';n.classList.toggle('bo',!adm)}
     const k='snier_ent_'+session.user.id;try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');sb.rpc('bg_livro_acesso',{p_acao:'entrou'}).then(()=>{})}}catch(e){}
