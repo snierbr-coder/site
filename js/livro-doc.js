@@ -79,16 +79,16 @@
     const usa=i=>P.some(p=>{const v=(G[p]||[])[i];return typeof v==='number'||v==='N'})||((alm[H0+i]||[]).length>0);
     let a=-1,b=-1;for(let i=0;i<n;i++)if(usa(i)){if(a<0)a=i;b=i}if(a<0)return '';
     const hh=h=>String(h%24).padStart(2,'0');const cols=[];for(let i=a;i<=b;i++)cols.push(i);
-    const td='border:1px solid #9AA3B2;padding:1px 0;text-align:center;font:700 9px Arial,sans-serif;',th=td+'background:#1F273F;color:#fff;';
-    let h='<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:2px 0"><tr><th style="'+th+'width:16mm;text-align:left;padding-left:3px">Posto</th>'+cols.map(i=>'<th style="'+th+'">'+hh(H0+i)+'h</th>').join('')+'</tr>';
-    P.forEach(p=>{h+='<tr><td style="'+td+'text-align:left;padding-left:3px">'+e(p)+'</td>'+cols.map(i=>{const v=(G[p]||[])[i];return typeof v==='number'?'<td style="'+td+'background:'+(COR[v]||'#555')+';color:#fff">'+v+'</td>':v==='N'?'<td style="'+td+'background:#2C2346;color:#fff;font-weight:400">noite</td>':'<td style="'+td+'background:#EEF0F4"></td>'}).join('')+'</tr>'});
-    h+='<tr><td style="'+td+'text-align:left;padding-left:3px;background:#F3ECFA">'+(ps.turno==='noturno'?'Janta':'Almoço')+'</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
+    const td='border:1px solid #9AA3B2;padding:6px 0;text-align:center;font:700 12px/1.3 Arial,sans-serif;',th=td+'background:#1F273F;color:#fff;';
+    let h='<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:4px 0"><tr><th style="'+th+'width:22mm;text-align:left;padding-left:6px">Posto</th>'+cols.map(i=>'<th style="'+th+'">'+hh(H0+i)+'h</th>').join('')+'</tr>';
+    P.forEach(p=>{h+='<tr><td style="'+td+'text-align:left;padding-left:6px">'+e(p)+'</td>'+cols.map(i=>{const v=(G[p]||[])[i];return typeof v==='number'?'<td style="'+td+'background:'+(COR[v]||'#555')+';color:#fff">'+v+'</td>':v==='N'?'<td style="'+td+'background:#2C2346;color:#fff;font-weight:400">noite</td>':'<td style="'+td+'background:#EEF0F4"></td>'}).join('')+'</tr>'});
+    h+='<tr><td style="'+td+'text-align:left;padding-left:6px;background:#F3ECFA">'+(ps.turno==='noturno'?'Janta':'Almoço')+'</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
     const num=[...new Set([].concat(...P.map(p=>(G[p]||[]).filter(v=>typeof v==='number')),...Object.values(alm),Object.keys(ps.at||{}).filter(k=>String(ps.at[k]||'').trim()).map(Number)))].sort((x,y)=>x-y);
     const rot=b=>+F.op===b?' (Operador)':+F.base===b?' (Base)':'';
-    if(num.length)h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Bombeiros:</b> '+num.map(b=>'<b>'+b+'</b> '+e(String(nm[b]||'').trim()||'—')+rot(b)).join(' · ')+'</div>';
+    if(num.length)h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Bombeiros:</b> '+num.map(b=>'<b>'+b+'</b> '+e(String(nm[b]||'').trim()||'—')+rot(b)).join(' · ')+'</div>';
     const at=num.filter(b=>String((ps.at||{})[b]||'').trim());
-    if(at.length)h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Atividades:</b> '+at.map(b=>'<b>'+b+'</b> '+e(String(ps.at[b]).trim())).join(' · ')+'</div>';
-    if(String(ps.noite||'').trim())h+='<div style="font:9.5px Arial,sans-serif;margin:2px 0"><b>Noite:</b> '+e(String(ps.noite).trim())+'</div>';
+    if(at.length)h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Atividades:</b> '+at.map(b=>'<b>'+b+'</b> '+e(String(ps.at[b]).trim())).join(' · ')+'</div>';
+    if(String(ps.noite||'').trim())h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Noite:</b> '+e(String(ps.noite).trim())+'</div>';
     return h};
 
   // ---------- Seção 7: Agenda do turno (para o PDF do e-mail) ----------
