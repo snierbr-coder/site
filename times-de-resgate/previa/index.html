@@ -426,13 +426,19 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
   function lista(){
     const L=filtra();// Só o botão do plantão mais recente (pedido do Magno, 10/12 20h): os anteriores já estão na lista ao lado. Laranja da logo do SNIER (#E8590C) com letra azul-noite, para chamar atenção.
-    const ULT=[...ABERTOS].sort((x,y)=>(x.data+(x.turno==='diurno'?'0':'1')).localeCompare(y.data+(y.turno==='diurno'?'0':'1'))).slice(-1);
-    const ab=ULT.map(a=>'<button type="button" class="btn" style="width:100%;margin-bottom:6px;background:#E8590C;color:#0B1B33;border:2px solid #C2410C;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;padding:6px 10px" title="'+(a.turno==='diurno'?'Diurno':'Noturno')+'" data-abre="'+a.data+'|'+a.turno+'">📖 '+(a.equipe?'Time '+nmEq(a.equipe)+' · ':'')+(a.existe?'Ir para':'Abrir')+' o livro '+dBR(a.data).slice(0,5)+(a.turno==='diurno'?' ☀':' 🌙')+'</button>').join('');
+    // 11/12/2026 (Magno): livro ainda não aberto = LARANJA "Abrir o livro"; livro aberto (sem assinatura) = AMARELO "Livro aberto"; assinou = volta a LARANJA, já com o próximo turno.
+    const ord=(d,t)=>d+(String(t).toLowerCase()==='diurno'?'0':'1');
+    const ABL=PL.map((p,i)=>[p,i]).filter(([p])=>p.st==='ab').sort((x,y)=>ord(x[0].dataISO,x[0].turno).localeCompare(ord(y[0].dataISO,y[0].turno))).slice(-1);
+    const ULT=ABL.length?[]:[...ABERTOS].filter(a=>!a.existe).sort((x,y)=>ord(x.data,x.turno).localeCompare(ord(y.data,y.turno))).slice(-1);
+    const est='width:100%;margin-bottom:6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;padding:6px 10px;color:#0B1B33;';
+    const ab=ABL.map(([p,i])=>'<button type="button" class="btn" style="'+est+'background:#F5C518;border:2px solid #C9A100" title="Livro aberto: toque para ver" data-vai="'+i+'">📖 Time '+esc(p.time)+' · Livro aberto '+p.data.slice(0,5)+(p.turno==='Diurno'?' ☀':' 🌙')+'</button>').join('')+
+      ULT.map(a=>'<button type="button" class="btn" style="'+est+'background:#E8590C;border:2px solid #C2410C" title="'+(a.turno==='diurno'?'Diurno':'Noturno')+'" data-abre="'+a.data+'|'+a.turno+'">📖 '+(a.equipe?'Time '+nmEq(a.equipe)+' · ':'')+'Abrir o livro '+dBR(a.data).slice(0,5)+(a.turno==='diurno'?' ☀':' 🌙')+'</button>').join('');
     $('#lista').innerHTML=ab+'<div class="flt"><input id="fData" placeholder="Data (ex.: 06/12)" value="'+esc(lista.d||'')+'"><select id="fTurno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></div>'+
       (L.length?L.map(([p,i])=>'<button type="button" class="pl k-'+p.cor+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.cor+'">'+LBL[p.cor]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
     ['fTurno','fTime'].forEach(k=>{$('#'+k).value=lista[k]||'';$('#'+k).onchange=()=>{lista[k]=$('#'+k).value;lista()}});
     $('#fData').oninput=()=>{lista.d=$('#fData').value;const c=$('#fData').selectionStart;lista();const f=$('#fData');f.focus();f.setSelectionRange(c,c)};
     document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{sync(PL[SEL]);SEL=+b.dataset.i;lista();folha()});
+    document.querySelectorAll('[data-vai]').forEach(b=>b.onclick=()=>{sync(PL[SEL]);SEL=+b.dataset.vai;lista();folha()});
     document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=async()=>{const [d,t]=b.dataset.abre.split('|');b.disabled=true;sync(PL[SEL]);await SALVANDO;
       const r=await sb.rpc('bg_livro_abre',{p_data:d,p_turno:t});if(r.error){alert(r.error.message);b.disabled=false;return}await recarrega(r.data)});
   }
