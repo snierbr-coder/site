@@ -100,9 +100,11 @@
   function recados(ctx){const L=[];(ctx.livros||[]).forEach(l=>[['recados','recado'],['inter','inter']].forEach(([K,TP])=>{const rc=((l.conteudo||{})[K])||[];rc.forEach((r0,i)=>{let r=r0;if(typeof r==='string'){if(K==='inter')return;const n=proxPl(l.data,l.turno);r={t:r,para:'proximo',data:n.d,turno:n.t}}
       if(!r||!r.t)return;L.push({key:r.id||('r:'+l.id+':'+i),r,l,tipo:TP})})}));return L}
   // Itens da agenda de um plantão (mesma regra da tela)
+  const CORTE=+new Date('2026-12-10T20:00:00-03:00'),trocaNova=l=>+new Date(l.trava)>CORTE&&(!l.finalizado_em||+new Date(l.finalizado_em)>CORTE);
   function itensDo(livro,ctx){const k=kPl(livro.data,livro.turno),eq=String(livro.equipe||'').toUpperCase(),L=[];
     (ctx.agenda||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(tu&&kPl(tu.d,tu.t)===k)L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x})});
     recados(ctx).forEach(({key,r,l,tipo})=>{
+      if(trocaNova(l)&&r.para!=='outro'&&r.para!=='todos'){if(l.id===livro.id)L.push({key,tipo,titulo:r.t,de:l,para:'troca'});return}
       if(r.para==='todos'){const ini=kPl(l.data,l.turno);if(k<ini)return;
         const jaResp=(ctx.resps||[]).some(z=>{if(z.item!==key)return false;const lv=(ctx.livros||[]).find(y=>y.id===z.livro);return lv&&String(lv.equipe).toUpperCase()===eq&&kPl(lv.data,lv.turno)<k});
         if(!jaResp)L.push({key,tipo,titulo:r.t,de:l,para:'todos'})}
@@ -111,15 +113,15 @@
   const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação',inter:'Intercorrência'};
   G.livroAgendaHtml=function(livro,ctx){ctx=ctx||{};
     const L=itensDo(livro,ctx);
-    const sit=r=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ Feito</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
+    const sit=(r,tr)=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ '+(tr?'Passado':'Feito')+'</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
     let h='<h2>7 · AGENDA DO TURNO</h2><h3>7.1 O que estava na agenda deste plantão</h3><table><tr><th style="width:8mm">Nº</th><th>Tipo</th><th>Item</th><th>Quando / origem</th><th>Situação</th><th>Respondido por</th></tr>'+
       (L.length?L.map((it,i)=>{const r=(ctx.resps||[]).find(z=>z.livro===livro.id&&z.item===it.key);
-        const q=it.a?esc((it.a.hi||'?')+' – '+(it.a.hf||'?'))+(it.a.l?' · '+esc(it.a.l):'')+'<br><small>agendado por '+esc(it.a.por||'—')+'</small>':'de: Time '+esc(nmT(it.de.equipe))+' · livro de '+dBR(it.de.data).slice(0,5)+' '+it.de.turno+(it.para==='todos'?'<br><small>para todos os turnos</small>':'');
-        return '<tr><td><b>'+z2(i+1)+'</b></td><td>'+TIPO[it.tipo]+'</td><td>'+esc(it.titulo)+'</td><td>'+q+'</td><td class="'+(r?'':'tdvz')+'">'+sit(r)+'</td><td>'+(r?esc(r.por||'')+(r.mat?' · mat. '+esc(r.mat):'')+'<br><small>'+dh(r.em)+'</small>':VZ('—'))+'</td></tr>'}).join(''):'<tr><td colspan="6">Nada agendado para este plantão.</td></tr>')+'</table>';
+        const q=it.a?esc((it.a.hi||'?')+' – '+(it.a.hf||'?'))+(it.a.l?' · '+esc(it.a.l):'')+'<br><small>agendado por '+esc(it.a.por||'—')+'</small>':(it.para==='troca'?'Passado na troca de turno (item '+(it.tipo==='inter'?'4':'5')+' deste livro)':'de: Time '+esc(nmT(it.de.equipe))+' · livro de '+dBR(it.de.data).slice(0,5)+' '+it.de.turno+(it.para==='todos'?'<br><small>para todos os turnos</small>':''));
+        return '<tr><td><b>'+z2(i+1)+'</b></td><td>'+TIPO[it.tipo]+'</td><td>'+esc(it.titulo)+'</td><td>'+q+'</td><td class="'+(r?'':'tdvz')+'">'+sit(r,it.para==='troca')+'</td><td>'+(r?esc(r.por||'')+(r.mat?' · mat. '+esc(r.mat):'')+'<br><small>'+dh(r.em)+'</small>':VZ('—'))+'</td></tr>'}).join(''):'<tr><td colspan="6">Nada agendado para este plantão.</td></tr>')+'</table>';
     // 7.2 O que este plantão agendou para outros plantões: treinamentos/atividades criados enquanto o livro estava aberto + recados do item 5
     const ini=+new Date(livro.abre),fim=+new Date(livro.finalizado_em||livro.trava);
     const ag=(ctx.agenda||[]).filter(x=>{const t=+new Date(x.em);return t>=ini&&t<=fim});
-    const rc=recados(ctx).filter(o=>o.l.id===livro.id);
+    const rc=recados(ctx).filter(o=>o.l.id===livro.id&&!(trocaNova(o.l)&&o.r.para!=='outro'&&o.r.para!=='todos'));
     const E=[];
     ag.forEach(x=>{const tu=turnoDe(x.d,x.hi);E.push([TIPO[x.tipo]||x.tipo,esc(x.m||'—'),(tu?TT[tu.t]+' de '+dBR(tu.d):dBR(x.d))+' · '+esc((x.hi||'?')+' – '+(x.hf||'?'))+(x.l?' · '+esc(x.l):''),esc(x.por||'—')])});
     rc.forEach(({r,tipo})=>E.push([TIPO[tipo],esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),tipo==='inter'?'item 4 do livro':'item 5 do livro']));

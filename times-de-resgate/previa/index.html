@@ -185,6 +185,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 .rc .rn{font:700 15px 'Space Grotesk',sans-serif;color:#1F273F;padding-top:2px}.rc .rt{font:15px/1.5 Inter,sans-serif;color:#0F2A44;white-space:pre-wrap;word-break:break-word}.rc .rt.clk{cursor:text}
 .rc textarea{font:15px/1.5 Inter,sans-serif;border:1px solid #9FB3D1;border-radius:6px;padding:4px 8px;resize:none;overflow:hidden;min-height:34px;width:100%}
 .rok{border:0;background:#1F9D55;color:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:15px}.rdel{border:0;background:none;color:#7F1D1D;font-size:15px;cursor:pointer;height:30px}
+.chkl{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chk{font:700 14px Inter,sans-serif;border:2px solid #F0A65A;background:#FFF4E8;color:#7A3E00;border-radius:8px;padding:6px 12px;cursor:pointer}.chk.on{border-color:#1F9D55;background:#E6F4EA;color:#14532D}.chk:disabled{cursor:default;opacity:.85}.chkq{color:#4B5B6E;font-size:12.5px}
 .ags{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.ag{border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:8px 10px}
 /* 2.1 em 1 linha (no celular, 2 linhas). Antes usava a classe .agr, a mesma da resposta da Agenda (display:inline-block), e a linha ficava em coluna */
 .agl.agrr{grid-template-columns:30px 140px 200px minmax(0,1fr) minmax(0,1.4fr) 70px auto}
@@ -281,7 +282,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js?v=20261210n"></script>
+<script src="/js/livro-doc.js?v=20261210t"></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
 window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
@@ -391,9 +392,12 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
           '<label style="font-size:13px;font-weight:600">Plantão (data e horário)<select id="recPl" style="display:block;min-height:36px"'+(x.eq?'':' disabled')+'><option value="">'+(x.eq?'Escolha…':'Escolha o time primeiro')+'</option>'+opts.slice(0,20).map(y=>'<option value="'+y.data+'|'+y.turno+'"'+(x.data===y.data&&x.turno===y.turno?' selected':'')+'>'+dBR(y.data)+' · '+TURNO_T(y.turno)+'</option>').join('')+'</select></label></div>':'')+
         '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="recOk">💾 Salvar '+(IN?'intercorrência':'assunto')+'</button><button type="button" class="btn sec" id="recCanc">Cancelar</button><small id="recMsg" class="nota" style="margin:0"></small></div></div>'}
     if(!L.length)return h+'<div class="caixa"><span class="ch nada">'+(IN?'Nenhuma intercorrência':'Nenhum assunto')+''+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
-    return h+'<div class="rcs">'+L.map((r,i)=>'<div class="rc"><span class="rn">'+z2(i+1)+'.</span><div class="rt"><small style="display:block;color:#1F4E9A;font-weight:700">→ '+esc(destTxt(r))+'</small>'+esc(r.t)+'</div>'+(edita?'<button type="button" class="rdel" data-k="'+K+'" data-redi="'+i+'" title="Editar" style="color:#1F273F">✏️</button><button type="button" class="rdel" data-k="'+K+'" data-recx="'+i+'" title="Apagar">✕</button>':'')+'</div>').join('')+'</div>';
+    const chk=(r,i)=>{if(!ehTroca(p,r)||!String(r.t||'').trim())return '';const key=r.id||('r:'+p.id+':'+i),x=respDe(p.id,key),ok=x&&x.resp==='sim',pode=p.edita&&p.st!=='fe';
+      return '<button type="button" class="chk'+(ok?' on':'')+'" data-chk="'+esc(key)+'"'+(pode&&RESP!==null?'':' disabled')+' title="Marcar que foi passado na troca de turno">'+(ok?'✔ Passado na troca':'☐ Passado na troca')+'</button>'+(ok?'<small class="chkq">'+esc((x.por||'').split(' ')[0])+(x.mat?' · mat. '+esc(x.mat):'')+' · '+dhs(x.em)+'</small>':'')};
+    return h+'<div class="rcs">'+L.map((r,i)=>'<div class="rc"><span class="rn">'+z2(i+1)+'.</span><div class="rt"><small style="display:block;color:#1F4E9A;font-weight:700">→ '+esc(destTxt(r))+'</small>'+esc(r.t)+'<div class="chkl">'+chk(r,i)+'</div></div>'+(edita?'<button type="button" class="rdel" data-k="'+K+'" data-redi="'+i+'" title="Editar" style="color:#1F273F">✏️</button><button type="button" class="rdel" data-k="'+K+'" data-recx="'+i+'" title="Apagar">✕</button>':'')+'</div>').join('')+'</div>';
   }
   function recEventos(p){
+    document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=respDe(p.id,b.dataset.chk),ok=x&&x.resp==='sim';await responde(p.id,b.dataset.chk,ok?'':'sim');folha()});
     const $$=q=>document.querySelector(q);
     document.querySelectorAll('[data-rnovo]').forEach(b=>b.onclick=()=>{RED={id:p.id,k:b.dataset.rnovo||'recados',para:'proximo',t:''};folha();const t=$$('#recT');if(t)t.focus()});
     document.querySelectorAll('[data-redi]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k||'recados',i=+b.dataset.redi,r=recObj(p,p[k][i]);RED={id:p.id,k,i,t:r.t,para:r.para,eq:r.para==='outro'?r.equipe:'',data:r.data,turno:r.turno};folha()});
@@ -604,7 +608,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       await SALVANDO;aviso('✔ Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))});
     document.querySelectorAll('[data-rok]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);fecha(k,i)});
     document.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{const [k,i]=lk(b);p[k].splice(i,1);ED='';folha()});
-    document.querySelectorAll('[data-assok]').forEach(b=>b.onclick=async()=>{if(RESP===null||pendentes(p).length){alert('Antes de assinar, responda todos os itens da Agenda do turno.');aba('agenda');return}const k=b.dataset.assok,bid=document.querySelector('[data-asb="'+k+'"]').value,sx=document.querySelector('[data-ass="'+k+'"]').value,m=document.querySelector('[data-asm="'+k+'"]');
+    document.querySelectorAll('[data-assok]').forEach(b=>b.onclick=async()=>{if(RESP===null||pendentes(p).length){const pp=pendentes(p),soTroca=pp.length&&pp.every(o=>o.it.troca);alert(soTroca?'Antes de assinar, marque ☐ Passado na troca em todas as intercorrências e assuntos (itens 4 e 5).':'Antes de assinar, responda todos os itens da Agenda do turno e marque os itens 4 e 5 passados na troca.');if(!soTroca)aba('agenda');return}const k=b.dataset.assok,bid=document.querySelector('[data-asb="'+k+'"]').value,sx=document.querySelector('[data-ass="'+k+'"]').value,m=document.querySelector('[data-asm="'+k+'"]');
       if(!bid||!sx){m.textContent='Escolha o bombeiro e digite a senha.';return}b.disabled=true;m.textContent='Conferindo…';sync(p);await SALVANDO;
       const r=await sb.rpc('bg_livro_assina',{p_id:p.id,p_papel:k,p_bombeiro:+bid,p_senha:sx});
       if(r.error||!r.data||!r.data.ok){m.textContent='🔴 '+((r.data&&r.data.msg)||(r.error&&r.error.message)||'Não assinou.');b.disabled=false;return}recarrega()});
@@ -707,18 +711,24 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const respDe=(lid,key)=>(RESP||[]).find(r=>r.livro===lid&&r.item===key)||null;
   const sid=k=>String(k).replace(/[^a-z0-9]/gi,'_');
   const novoId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  // 10/12/2026 20h (pedido do Magno): assunto/intercorrência "para o próximo turno" é conferido no PRÓPRIO livro, na hora da troca (☐ Passado na troca),
+  // e não vai mais para a Agenda do próximo plantão. Vale para os livros que ainda estavam abertos depois desse horário. "Para outro turno" e "Para todos" continuam na Agenda.
+  const CORTE=+new Date('2026-12-10T20:00:00-03:00');
+  const trocaNova=p=>p&&p.r&&+new Date(p.r.trava)>CORTE&&(!p.r.finalizado_em||+new Date(p.r.finalizado_em)>CORTE);
+  const ehTroca=(p,r)=>trocaNova(p)&&r&&r.para!=='outro'&&r.para!=='todos';
   function todosItens(){const L=[];
     (AG||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(!tu)return;L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x,alvo:kPl(tu.d,tu.t),
       det:esc((x.hi||'—')+' – '+(x.hf||'—'))+(x.l?' · '+esc(x.l):'')+' · <b>Para: Time '+esc(eqDe(tu.d,tu.t)||'?')+'</b> · agendado por '+esc(x.por||'—')})});
     PL.forEach(p=>[['recados','recado'],['inter','inter']].forEach(([K,TP])=>(p[K]||[]).forEach((r0,i)=>{if(K==='inter'&&typeof r0==='string')return;const r=recObj(p,r0);if(!r||!r.t)return;const key=r.id||('r:'+p.id+':'+i),de='de: Time '+esc(p.time)+' · livro de '+esc(p.data.slice(0,5))+' '+esc(p.turno.toLowerCase());
+      if(ehTroca(p,r)){L.push({key,tipo:TP,titulo:r.t,alvo:kPl(p.dataISO,p.turno),troca:true,det:'<b>Passar na troca de turno</b> · '+de});return}
       if(r.para==='todos')L.push({key,tipo:TP,titulo:r.t,todos:kPl(p.dataISO,p.turno),det:'<b>Para todos os turnos</b> · '+de});
       else if(r.data)L.push({key,tipo:TP,titulo:r.t,alvo:kPl(r.data,r.turno),det:'<b>Para: Time '+esc(nmEq(r.equipe||'')||eqDe(r.data,r.turno))+'</b> · '+de})})));
     return L}
-  function itensDo(d,t,eqForcado){const k=kPl(d,t),eq=(eqForcado||eqDe(d,t)||'').toUpperCase(),p=livroDe(d,t);
-    return todosItens().filter(it=>{if(it.alvo)return it.alvo===k;if(!it.todos||k<it.todos)return false;
+  function itensDo(d,t,eqForcado,comTroca){const k=kPl(d,t),eq=(eqForcado||eqDe(d,t)||'').toUpperCase(),p=livroDe(d,t);
+    return todosItens().filter(it=>{if(it.troca&&!comTroca)return false;if(it.alvo)return it.alvo===k;if(!it.todos||k<it.todos)return false;
       return !(RESP||[]).some(r=>{if(r.item!==it.key)return false;const l=PL.find(x=>x.id===r.livro);return l&&l.time.toUpperCase()===eq&&kPl(l.dataISO,l.turno)<k})})
       .sort((a,b)=>((a.a?(a.a.hi||''):'00:00')).localeCompare(b.a?(b.a.hi||''):'00:00')).map(it=>({it}))}
-  const pendentes=p=>itensDo(p.dataISO,p.turno,p.time).filter(o=>{const r=respDe(p.id,o.it.key);return !r||(r.resp==='nao'&&!r.reag)});
+  const pendentes=p=>itensDo(p.dataISO,p.turno,p.time,true).filter(o=>{const r=respDe(p.id,o.it.key);return !r||(r.resp==='nao'&&!r.reag)});
   function stDe(it,d,t){const p=livroDe(d,t),r=p?respDe(p.id,it.key):null;
     if(r)return r.resp==='cancelado'?'cz':r.resp==='nao'?'rv':(p.st==='fe'?'vd':'am');
     if((p&&p.st==='fe')||(!p&&Date.now()>fimPl(d,t)))return 'vm';return 'am'}
