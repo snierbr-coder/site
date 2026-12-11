@@ -105,9 +105,7 @@
     (ctx.agenda||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(tu&&kPl(tu.d,tu.t)===k)L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x})});
     recados(ctx).forEach(({key,r,l,tipo})=>{
       if(trocaNova(l)&&r.para!=='outro'&&r.para!=='todos'){if(l.id===livro.id)L.push({key,tipo,titulo:r.t,de:l,para:'troca'});return}
-      if(r.para==='todos'){const ini=kPl(l.data,l.turno);if(k<ini)return;
-        const jaResp=(ctx.resps||[]).some(z=>{if(z.item!==key)return false;const lv=(ctx.livros||[]).find(y=>y.id===z.livro);return lv&&String(lv.equipe).toUpperCase()===eq&&kPl(lv.data,lv.turno)<k});
-        if(!jaResp)L.push({key,tipo,titulo:r.t,de:l,para:'todos'})}
+      if(r.para==='todos'){let x={d:l.data,t:String(l.turno).toLowerCase()};for(let n=0;n<3;n++){x=proxPl(x.d,x.t);if(kPl(x.d,x.t)===k){L.push({key,tipo,titulo:r.t,de:l,para:'todos'});break}}}
       else if(r.data&&kPl(r.data,r.turno)===k)L.push({key,tipo,titulo:r.t,de:l,para:r.para})});
     return L.sort((a,b)=>((a.a&&a.a.hi)||'00:00').localeCompare((b.a&&b.a.hi)||'00:00'))}
   const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação',inter:'Intercorrência'};

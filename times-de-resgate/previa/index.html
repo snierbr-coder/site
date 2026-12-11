@@ -282,7 +282,7 @@ label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{t
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js?v=20261210t"></script>
+<script src="/js/livro-doc.js?v=20261211a"></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
 window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
@@ -716,12 +716,14 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const CORTE=+new Date('2026-12-10T20:00:00-03:00');
   const trocaNova=p=>p&&p.r&&+new Date(p.r.trava)>CORTE&&(!p.r.finalizado_em||+new Date(p.r.finalizado_em)>CORTE);
   const ehTroca=(p,r)=>trocaNova(p)&&r&&r.para!=='outro'&&r.para!=='todos';
+  const rodada=(d,t)=>{const R=[];let x={d,t:/^d/i.test(t)?'diurno':'noturno'};for(let n=0;n<3;n++){if(x.t==='diurno')x={d:x.d,t:'noturno'};else{const y=new Date(x.d+'T12:00:00Z');y.setUTCDate(y.getUTCDate()+1);x={d:y.toISOString().slice(0,10),t:'diurno'}}R.push(x)}return R};
   function todosItens(){const L=[];
     (AG||[]).forEach(x=>{const tu=turnoDe(x.d,x.hi);if(!tu)return;L.push({key:'a'+x.id,tipo:x.tipo,titulo:x.m||'—',a:x,alvo:kPl(tu.d,tu.t),
       det:esc((x.hi||'—')+' – '+(x.hf||'—'))+(x.l?' · '+esc(x.l):'')+' · <b>Para: Time '+esc(eqDe(tu.d,tu.t)||'?')+'</b> · agendado por '+esc(x.por||'—')})});
     PL.forEach(p=>[['recados','recado'],['inter','inter']].forEach(([K,TP])=>(p[K]||[]).forEach((r0,i)=>{if(K==='inter'&&typeof r0==='string')return;const r=recObj(p,r0);if(!r||!r.t)return;const key=r.id||('r:'+p.id+':'+i),de='de: Time '+esc(p.time)+' · livro de '+esc(p.data.slice(0,5))+' '+esc(p.turno.toLowerCase());
       if(ehTroca(p,r)){L.push({key,tipo:TP,titulo:r.t,alvo:kPl(p.dataISO,p.turno),troca:true,det:'<b>Passar na troca de turno</b> · '+de});return}
-      if(r.para==='todos')L.push({key,tipo:TP,titulo:r.t,todos:kPl(p.dataISO,p.turno),det:'<b>Para todos os turnos</b> · '+de});
+      // "Para todos os turnos" = UMA RODADA (regra do Magno, 11/12/2026 07h18): só os 3 plantões seguintes ao de quem escreveu (os outros 3 times)
+      if(r.para==='todos'){rodada(p.dataISO,p.turno).forEach((x,n)=>L.push({key,tipo:TP,titulo:r.t,alvo:kPl(x.d,x.t),det:'<b>Para todos os turnos</b> ('+(n+1)+'º de 3 · Time '+esc(eqDe(x.d,x.t)||'?')+') · '+de}));return}
       else if(r.data)L.push({key,tipo:TP,titulo:r.t,alvo:kPl(r.data,r.turno),det:'<b>Para: Time '+esc(nmEq(r.equipe||'')||eqDe(r.data,r.turno))+'</b> · '+de})})));
     return L}
   function itensDo(d,t,eqForcado,comTroca){const k=kPl(d,t),eq=(eqForcado||eqDe(d,t)||'').toUpperCase(),p=livroDe(d,t);
