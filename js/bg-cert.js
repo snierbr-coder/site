@@ -35,6 +35,11 @@
 #pCert .arq{font-size:20px;background:none;border:0;cursor:pointer;opacity:.9}
 #pCert .arq.sem{opacity:.3}
 #pCert td.cpf{font-size:13px;color:#1F273F}
+#pCert .ctsub{display:flex;gap:4px;margin:-4px 0 14px;border-bottom:2px solid #DCE3EA}
+#pCert .ctsub button{font:600 14px Inter,sans-serif;border:0;background:none;padding:9px 16px;cursor:pointer;color:#4B5B6E;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:40px}
+#pCert .ctsub button.on{color:#0F2A44;border-bottom-color:#E8590C}
+#pCert .ep{display:inline-block;min-width:74px;border-radius:7px;padding:5px 6px;font-weight:600;font-size:12.5px}
+#pCert .ctinfo{font-size:13px;color:#4B5B6E;background:#fff;border:1px solid #DCE3EA;border-radius:10px;padding:8px 12px;margin-bottom:10px}
 #pCert .vazio{padding:30px;text-align:center;color:#4B5B6E}
 .ctjan{position:fixed;inset:0;background:rgba(10,29,49,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
 .ctjan .cx{background:#fff;border-radius:14px;width:min(620px,96vw);font:14px Inter,sans-serif;color:#1F273F}
@@ -58,6 +63,8 @@
     if(montado)return;montado=true;
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     $('#pCert').innerHTML=`
+<div class="ctsub" role="tablist"><button type="button" data-cs="svv" class="on">Certificados SVV</button><button type="button" data-cs="ead">EAD</button></div>
+<div id="ctSvv">
 <div class="ctbar">
   <input type="search" id="ctBusca" placeholder="Buscar nome ou matrícula">
   <select id="ctTime"><option value="">Todos os times</option></select>
@@ -69,7 +76,10 @@
 </div>
 <div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
-<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna mostra os certificados anexados (ver e baixar). O Excel e o PDF saem com os filtros aplicados.</p>`;
+<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna mostra os certificados anexados (ver e baixar). O Excel e o PDF saem com os filtros aplicados.</p>
+</div>
+<div id="ctEad" hidden></div>`;
+    $('#pCert').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{$('#pCert').querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b));$('#ctSvv').hidden=b.dataset.cs!=='svv';$('#ctEad').hidden=b.dataset.cs!=='ead';if(b.dataset.cs==='ead')ead()});
     ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
     $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
     $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
@@ -190,6 +200,57 @@
     const css='@page{size:A4 landscape;margin:10mm}body{font:11px Inter,Arial,sans-serif;color:#1F273F;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cab{display:flex;align-items:center;gap:12px;background:#0F2A44;color:#fff;padding:10px 14px;border-radius:8px}.cab img{height:30px}.cab h1{font-size:16px;margin:0;flex:1}.cab span{font-size:10px;text-align:right}p.f{margin:6px 0;color:#4B5B6E}table{width:100%;border-collapse:collapse}th{background:#F2F5F8;padding:6px;border:1px solid #DCE3EA}td{padding:5px;border:1px solid #fff;text-align:center;font-weight:600}td.n{text-align:left;font-weight:400;border:1px solid #EEF2F6}.leg span{display:inline-block;margin-right:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.rod{margin-top:8px;color:#7A8797;font-size:9px}tr{page-break-inside:avoid}';
     w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados · Brasil Gestão</title><style>'+css+'</style></head><body><div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" onerror="this.remove()" alt=""><h1>Gestão de certificados · Shopping Vila Velha</h1><span>Brasil Gestão<br>Gerado em '+new Date().toLocaleString('pt-BR')+'</span></div><p class="f">Filtros: '+esc(filtrosTxt())+' · '+T.length+' funcionário(s)</p><p class="leg f">'+Object.values(COR).map(c=>'<span><i style="background:'+c[0]+'"></i>'+c[2]+'</span>').join('')+'<span>! = divergência na planilha</span></p><table><thead><tr><th>Funcionário</th><th>CPF</th>'+C.map(c=>'<th>'+esc(c.curto)+'</th>').join('')+'</tr></thead><tbody>'+lin+'</tbody></table><p class="rod">SNIER · snier.com.br</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
     w.document.close();
+  }
+  // ===== Sub-aba EAD (escoladeherois.net): progresso dos cursos por grupo (11/12/2026) =====
+  let EP=null;
+  const GRUPOS={SVV:'SVV · Shopping Vila Velha'};
+  const PRINC=[/Desfibrilador/i,/^NR ?10/i,/NR ?33/i,/NR ?35/i];
+  const curto=n=>n.replace(/^\d+ - /,'').replace('Curso Online de Operador de Desfibrilador Externo Automático','DEA (Desfibrilador)').replace('NR10 Segurança em Instalações e Serviços em Eletricidade','NR 10').replace('NR 33 - Trabalho em Espaço Confinado','NR 33').replace('NR 35 - Trabalho em Altura','NR 35').replace('NR - 06 Equipamentos de Proteção Individual','NR 06 (EPI)');
+  const dBR2=s=>{const d=new Date(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2)};
+  async function ead(){
+    const box=$('#ctEad');
+    if(!EP){box.innerHTML='<p class="vazio">Carregando…</p>';
+      try{const [b,v,p,a]=await Promise.all([sb.from('bg_bombeiros').select('id,matricula,nome,equipe,contrato,ativo,classificacao,papel'),sb.from('bg_ead_vinculo').select('*'),sb.from('bg_ead_progresso').select('bombeiro_id,ead_curso_id,curso,progresso,concluido_em,certificado_url'),sb.from('bg_ead_atualizacoes').select('*').order('feita_em',{ascending:false}).limit(1)]);
+        if(b.error||v.error||p.error)throw(b.error||v.error||p.error);EP={b:b.data,v:v.data,p:p.data,a:(a.data||[])[0]}}catch(e){box.innerHTML='<p class="vazio">Não foi possível carregar os dados do EAD.</p>';console.error(e);return}
+      const gs=[...new Set(EP.b.filter(x=>x.ativo&&x.contrato).map(x=>x.contrato))].sort();
+      box.innerHTML=`<div class="ctbar"><select id="eaGrupo">${gs.map(g=>`<option value="${esc(g)}">${esc(GRUPOS[g]||g)}</option>`).join('')}</select><input type="search" id="eaBusca" placeholder="Buscar nome ou matrícula"><select id="eaVer"><option value="">Todos os cursos do EAD</option><option value="princ">Só DEA, NR 10, NR 33 e NR 35</option></select><button type="button" class="ctbt" id="eaAtu" title="Ligação automática com o EAD em preparação">⟳ Atualizar do EAD</button><button type="button" class="ctbt" id="eaXls">⤓ Excel</button></div><div class="ctinfo" id="eaInfo"></div><div class="ctleg"><span><i style="background:#2FB344"></i>Concluído (data de conclusão)</span><span><i style="background:#FFD43B"></i>Em andamento (%)</span><span><i style="background:#C9D2DE"></i>Inscrito, não iniciado</span><span>vazio = não inscrito</span><span class="ctcont" id="eaCont"></span></div><div class="ctwrap"><div id="eaTab"></div></div>`;
+      ['eaGrupo','eaBusca','eaVer'].forEach(id=>$('#'+id).addEventListener('input',eadDesenha));
+      $('#eaAtu').onclick=()=>alert('A atualização automática com o EAD está sendo ligada. Por enquanto os dados são de '+(EP.a?new Date(EP.a.feita_em).toLocaleString('pt-BR'):'—')+'.');
+      $('#eaXls').onclick=eadExcel;
+    }
+    eadDesenha();
+  }
+  function eadDados(){
+    const g=$('#eaGrupo').value,q=$('#eaBusca').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),so=$('#eaVer').value==='princ';
+    const V=Object.fromEntries(EP.v.map(x=>[x.bombeiro_id,x]));
+    const pes=EP.b.filter(x=>x.ativo&&x.contrato===g&&x.equipe!=='ADMINISTRAÇÃO'&&x.classificacao!=='Teste'&&x.papel!=='Administrador').filter(x=>!q||x.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)||String(x.matricula).includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    const ids=new Set(pes.map(x=>x.id)),P=EP.p.filter(x=>ids.has(x.bombeiro_id));
+    const cont={};P.forEach(x=>{cont[x.ead_curso_id]=cont[x.ead_curso_id]||{id:x.ead_curso_id,nome:x.curso,n:0};cont[x.ead_curso_id].n++});
+    let cur=Object.values(cont).sort((a,b)=>{const pa=PRINC.findIndex(r=>r.test(a.nome)),pb=PRINC.findIndex(r=>r.test(b.nome));return (pa<0?9:pa)-(pb<0?9:pb)||b.n-a.n||a.nome.localeCompare(b.nome)});
+    if(so)cur=cur.filter(c=>PRINC.some(r=>r.test(c.nome))&&!/Vigia|^\d+ - /.test(c.nome));
+    const M={};P.forEach(x=>M[x.bombeiro_id+'|'+x.ead_curso_id]=x);
+    return {pes,cur,M,V};
+  }
+  function eadDesenha(){
+    const {pes,cur,M,V}=eadDados();let nc=0,na=0;
+    $('#eaInfo').innerHTML='Fonte: EAD Escola de Heróis (escoladeherois.net). Última atualização: <b>'+(EP.a?new Date(EP.a.feita_em).toLocaleString('pt-BR')+'</b> ('+esc(EP.a.feita_por||'')+')':'—</b>')+'. Validade calculada: DEA e NR 33 = 1 ano · NR 10 e NR 35 = 2 anos (confere com a planilha).';
+    const lin=pes.map(p=>{const v=V[p.id];return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}${v?'':' · <b style="color:#B91C1C">sem usuário no EAD</b>'}</span></td>${cur.map(c=>{const x=M[p.id+'|'+c.id];if(!x)return '<td></td>';
+      if(x.progresso>=100&&x.concluido_em){nc++;return `<td><span class="ep" style="background:#2FB344;color:#fff" title="Concluído em ${new Date(x.concluido_em).toLocaleString('pt-BR')}">${dBR2(x.concluido_em)}</span></td>`}
+      if(x.progresso>0){na++;return `<td><span class="ep" style="background:#FFD43B;color:#3A2E00">${x.progresso}%</span></td>`}
+      return '<td><span class="ep" style="background:#C9D2DE;color:#3B4656">0%</span></td>'}).join('')}</tr>`}).join('');
+    $('#eaTab').innerHTML=pes.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th>${cur.map(c=>`<th title="${esc(c.nome)}" style="white-space:normal;min-width:86px">${esc(curto(c.nome))}</th>`).join('')}</tr></thead><tbody>${lin}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
+    $('#eaCont').textContent=pes.length+' funcionário(s) · '+cur.length+' curso(s) · ✅ '+nc+' concluídos · '+na+' em andamento';
+  }
+  async function eadExcel(){
+    if(!window.XLSX){await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)}).catch(()=>{})}
+    if(!window.XLSX){alert('Não foi possível gerar o Excel agora. Tente de novo.');return}
+    const {pes,cur,M}=eadDados();
+    const aoa=[['EAD Escola de Heróis · '+($('#eaGrupo').selectedOptions[0]||{}).text],['Dados de '+(EP.a?new Date(EP.a.feita_em).toLocaleString('pt-BR'):'—')],[],['Matrícula','Nome','Time',...cur.map(c=>curto(c.nome))]];
+    pes.forEach(p=>aoa.push([p.matricula,p.nome,p.equipe||'',...cur.map(c=>{const x=M[p.id+'|'+c.id];return !x?'':x.progresso>=100&&x.concluido_em?'Concluído '+dBR2(x.concluido_em):x.progresso+'%'})]));
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:10},{wch:38},{wch:12},...cur.map(()=>({wch:16}))];
+    aoa[3].forEach((_,ci)=>{const a=XLSX.utils.encode_cell({r:3,c:ci});ws[a].s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F2A44'}},alignment:{wrapText:true,horizontal:'center'}}});
+    pes.forEach((p,ri)=>cur.forEach((c,k)=>{const a=XLSX.utils.encode_cell({r:4+ri,c:3+k});const v=ws[a]&&ws[a].v;if(!v)return;ws[a].s={fill:{fgColor:{rgb:/^Conclu/.test(v)?'2FB344':v==='0%'?'C9D2DE':'FFD43B'}},font:{bold:true,color:{rgb:/^Conclu/.test(v)?'FFFFFF':'1F273F'}},alignment:{horizontal:'center'}}}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'EAD');XLSX.writeFile(wb,'EAD Escola de Herois '+$('#eaGrupo').value+' '+new Date().toISOString().slice(0,10)+'.xlsx');
   }
   window.snierCertCarrega=carrega;
 })();
