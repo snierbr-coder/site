@@ -1,0 +1,193 @@
+/* SNIER · Gestão de certificados (BG · Shopping Vila Velha) — etapa 2: consulta, filtros, semáforo, histórico, exportação.
+   Dados no Supabase (bg_cert_cursos, bg_certificados, bg_bombeiros); acesso só administrativo (RLS eh_bg).
+   Regras do Magno (11/12/2026): Bombeiro Civil avisa 1 ano antes; os demais cursos 3 meses antes.
+   Vermelho = vencido · Amarelo = dentro do prazo de aviso · Verde = válido · Cinza = Pendente (sem certificado). */
+(function(){
+  const $=q=>document.querySelector(q);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const BR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+  const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+  const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+  const dias=s=>Math.round((dt(s)-hoje())/864e5);
+  const COR={verm:['#E5484D','#fff','Vencido'],amar:['#FFD43B','#3A2E00','Vencendo'],verd:['#2FB344','#fff','Válido'],pend:['#C9D2DE','#3B4656','Pendente']};
+  let C=[],P=[],R={},carregado=false,montado=false;
+
+  const css=`
+#pCert .ctbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#pCert .ctbar input[type=search],#pCert .ctbar select{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid #C9D2DE;border-radius:8px;background:#fff;min-height:40px}
+#pCert .ctbar input[type=search]{min-width:220px;flex:1 1 220px}
+#pCert .ctbt{font:600 14px Inter,sans-serif;border:0;border-radius:8px;padding:9px 14px;background:#0F2A44;color:#fff;cursor:pointer;min-height:40px}
+#pCert .ctbt.sec{background:#fff;color:#0F2A44;border:1px solid #0F2A44}
+#pCert .ctleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#4B5B6E;margin:4px 0 10px}
+#pCert .ctleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#pCert .ctcont{font-size:13px;color:#4B5B6E;margin-left:auto}
+#pCert .ctwrap{overflow:auto;background:#fff;border:1px solid #DCE3EA;border-radius:12px;max-height:75vh}
+#pCert table{border-collapse:separate;border-spacing:0;width:100%;font:14px Inter,sans-serif}
+#pCert th{position:sticky;top:0;background:#F7F9FB;z-index:2;text-align:center;font-size:12.5px;color:#4B5B6E;font-weight:700;padding:9px 6px;border-bottom:1px solid #DCE3EA;white-space:nowrap}
+#pCert th small{display:block;font-weight:500;font-size:11px;color:#7A8797}
+#pCert td{padding:6px;border-bottom:1px solid #EEF2F6;text-align:center;white-space:nowrap}
+#pCert td.nm,#pCert th.nm{text-align:left;position:sticky;left:0;background:#fff;z-index:1;white-space:normal;min-width:190px}
+#pCert th.nm{z-index:3;background:#F7F9FB}
+#pCert td.nm b{display:block;color:#0F2A44}#pCert td.nm span{font-size:12px;color:#7A8797}
+#pCert .cel{display:inline-block;min-width:96px;border-radius:7px;padding:6px 8px;font-weight:600;font-size:13px;cursor:pointer;border:0;font-family:Inter,sans-serif;position:relative}
+#pCert .cel .cf{position:absolute;top:-6px;right:-6px;background:#7C3AED;color:#fff;border-radius:99px;font-size:10.5px;width:17px;height:17px;line-height:17px}
+#pCert .arq{font-size:20px;background:none;border:0;cursor:pointer;opacity:.9}
+#pCert .arq.sem{opacity:.3}
+#pCert .vazio{padding:30px;text-align:center;color:#4B5B6E}
+.ctjan{position:fixed;inset:0;background:rgba(10,29,49,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
+.ctjan .cx{background:#fff;border-radius:14px;width:min(620px,96vw);font:14px Inter,sans-serif;color:#1F273F}
+.ctjan .tp{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #DCE3EA}.ctjan .tp h3{margin:0;font-size:16px;flex:1}
+.ctjan .tp button{border:0;background:none;font-size:20px;cursor:pointer}
+.ctjan .cp{padding:14px 18px}.ctjan table{width:100%;border-collapse:collapse}.ctjan td,.ctjan th{padding:7px 6px;border-bottom:1px solid #EEF2F6;text-align:left}
+.ctjan .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:600;font-size:12.5px}
+.ctjan .av{background:#F3EEFF;border:1px solid #C9B6FF;border-radius:8px;padding:8px 10px;margin:0 0 10px;color:#4C1D95}
+.ctjan a.bx{display:inline-block;margin-right:10px;font-weight:600;color:#0F2A44}
+.ctjan iframe,.ctjan img.pv{width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px;margin-top:8px;object-fit:contain}
+@media(max-width:700px){#pCert td.nm,#pCert th.nm{min-width:140px}#pCert .cel{min-width:84px;font-size:12px}}`;
+
+  function situ(c,curso){
+    if(!c)return 'pend';
+    const d=dias(c.vencimento);
+    if(d<0)return 'verm';
+    if(d<=curso.alerta_dias)return 'amar';
+    return 'verd';
+  }
+  function monta(){
+    if(montado)return;montado=true;
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+    $('#pCert').innerHTML=`
+<div class="ctbar">
+  <input type="search" id="ctBusca" placeholder="Buscar nome ou matrícula">
+  <select id="ctTime"><option value="">Todos os times</option></select>
+  <select id="ctCurso"><option value="">Todos os cursos</option></select>
+  <select id="ctSit"><option value="">Qualquer situação</option><option value="verm">🔴 Vencido</option><option value="amar">🟡 Vencendo</option><option value="alerta">🔴🟡 Vencido ou vencendo</option><option value="pend">⚪ Pendente</option><option value="verd">🟢 Tudo válido</option><option value="conf">🟣 Com divergência</option></select>
+  <button type="button" class="ctbt sec" id="ctLimpa">Limpar filtros</button>
+  <button type="button" class="ctbt" id="ctXls">⤓ Excel</button>
+  <button type="button" class="ctbt" id="ctPdf">⤓ PDF</button>
+</div>
+<div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
+<div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
+<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna mostra os certificados anexados (ver e baixar). O Excel e o PDF saem com os filtros aplicados.</p>`;
+    ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
+    $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
+    $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
+  }
+  async function carrega(){
+    monta();
+    try{
+      const [k,b,c]=await Promise.all([
+        sb.from('bg_cert_cursos').select('*').eq('ativo',true).order('ordem'),
+        sb.from('bg_bombeiros').select('id,matricula,nome,equipe,ativo,cpf,classificacao,papel'),
+        sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,obs,atual,origem,criado_em,substituido_em').order('vencimento',{ascending:false})
+      ]);
+      if(k.error||b.error||c.error)throw (k.error||b.error||c.error);
+      C=k.data;
+      P=b.data.filter(p=>p.ativo&&p.equipe!=='ADMINISTRAÇÃO'&&p.classificacao!=='Teste'&&p.papel!=='Administrador').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+      R={};c.data.forEach(x=>{const k2=x.bombeiro_id+'|'+x.curso_id;(R[k2]=R[k2]||[]).push(x)});
+      const tm=$('#ctTime');if(tm.options.length<2)[...new Set(P.map(p=>p.equipe).filter(Boolean))].sort().forEach(t=>tm.add(new Option(t,t)));
+      const cu=$('#ctCurso');if(cu.options.length<2)C.forEach(x=>cu.add(new Option(x.curto,x.id)));
+      carregado=true;desenha();
+    }catch(e){$('#ctTab').innerHTML='<p class="vazio">Não foi possível carregar os certificados. Tente de novo em instantes.</p>';console.error(e)}
+  }
+  function info(p,curso){
+    const L=R[p.id+'|'+curso.id]||[];
+    const atual=L.find(x=>x.atual)||null;
+    const conf=atual?L.filter(x=>!x.atual&&x.vencimento>atual.vencimento):[];
+    return {atual,hist:L,conf,s:situ(atual,curso)};
+  }
+  function filtrados(){
+    const q=$('#ctBusca').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+    const t=$('#ctTime').value,cu=$('#ctCurso').value,s=$('#ctSit').value;
+    const cs=cu?C.filter(x=>x.id===cu):C;
+    return P.filter(p=>{
+      if(t&&p.equipe!==t)return false;
+      if(q&&!(p.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)||String(p.matricula).includes(q)))return false;
+      if(!s)return true;
+      const I=cs.map(c=>info(p,c));
+      if(s==='verd')return I.every(i=>i.s==='verd');
+      if(s==='alerta')return I.some(i=>i.s==='verm'||i.s==='amar');
+      if(s==='conf')return I.some(i=>i.conf.length);
+      return I.some(i=>i.s===s);
+    });
+  }
+  function desenha(){
+    if(!carregado)return;
+    const L=filtrados();
+    let tot={verm:0,amar:0,verd:0,pend:0};
+    const linhas=L.map(p=>{
+      const cels=C.map(c=>{const i=info(p,c);tot[i.s]++;const [bg,fg]=COR[i.s];
+        const tx=i.atual?BR(i.atual.vencimento):'Pendente';
+        const tt=i.atual?(i.s==='verm'?'Venceu há '+(-dias(i.atual.vencimento))+' dias':'Faltam '+dias(i.atual.vencimento)+' dias')+(i.atual.obs?' · '+i.atual.obs:''):'Sem certificado';
+        return `<td><button type="button" class="cel" style="background:${bg};color:${fg}" data-p="${p.id}" data-c="${c.id}" title="${esc(tt)}">${tx}${i.atual&&i.atual.obs?' *':''}${i.conf.length?'<span class="cf">!</span>':''}</button></td>`}).join('');
+      const nArq=C.reduce((n,c)=>n+((info(p,c).atual||{}).arquivo?1:0),0);
+      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}${p.cpf?' · CPF '+esc(p.cpf):''}</span></td>${cels}<td><button type="button" class="arq${nArq?'':' sem'}" data-arq="${p.id}" title="${nArq?nArq+' certificado(s) anexado(s)':'Nenhum certificado anexado'}">📄</button></td></tr>`;
+    }).join('');
+    $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
+    $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
+    $('#ctTab').querySelectorAll('.cel').forEach(b=>b.onclick=()=>historico(+b.dataset.p,b.dataset.c));
+    $('#ctTab').querySelectorAll('.arq').forEach(b=>b.onclick=()=>arquivos(+b.dataset.arq));
+  }
+  function janela(tit,html){
+    const d=document.createElement('div');d.className='ctjan';
+    d.innerHTML=`<div class="cx" role="dialog" aria-modal="true"><div class="tp"><h3>${esc(tit)}</h3><button type="button" aria-label="Fechar">✕</button></div><div class="cp">${html}</div></div>`;
+    d.onclick=e=>{if(e.target===d||e.target.closest('.tp button'))d.remove()};
+    document.body.appendChild(d);return d;
+  }
+  async function urlArq(path){const {data,error}=await sb.storage.from('bg-certificados').createSignedUrl(path,600);if(error)throw error;return data.signedUrl}
+  function historico(pid,cid){
+    const p=P.find(x=>x.id===pid),c=C.find(x=>x.id===cid),i=info(p,c);
+    const tag=(s)=>`<span class="tag" style="background:${COR[s][0]};color:${COR[s][1]}">${COR[s][2]}</span>`;
+    let h='';
+    if(i.conf.length)h+=`<div class="av"><b>Divergência na planilha:</b> o histórico tem vencimento mais novo (${i.conf.map(x=>BR(x.vencimento)).join(', ')}) do que o atual (${BR(i.atual.vencimento)}). Conferir com o Guilherme qual é o certo.</div>`;
+    if(!i.hist.length)h+='<p>Nenhum certificado lançado. Situação: <b>Pendente</b>.</p>';
+    else h+=`<table><thead><tr><th>Vencimento</th><th>Situação</th><th>Origem</th><th>Arquivo</th></tr></thead><tbody>${i.hist.map(x=>`<tr><td><b>${BR(x.vencimento)}</b>${x.obs?'<br><small>'+esc(x.obs)+'</small>':''}</td><td>${x.atual?tag(i.s):'<span class="tag" style="background:#EEF2F6;color:#4B5B6E">Histórico</span>'}</td><td><small>${esc(x.origem||'')}</small></td><td>${x.arquivo?`<a class="bx" href="#" data-v="${esc(x.arquivo)}">Ver</a>`:'—'}</td></tr>`).join('')}</tbody></table>`;
+    const d=janela(p.nome+' · '+c.curto,h);
+    d.querySelectorAll('[data-v]').forEach(a=>a.onclick=async e=>{e.preventDefault();try{window.open(await urlArq(a.dataset.v),'_blank')}catch(er){alert('Não foi possível abrir o arquivo.')}});
+  }
+  async function arquivos(pid){
+    const p=P.find(x=>x.id===pid);
+    const L=C.map(c=>({c,a:(info(p,c).atual||{})})).filter(x=>x.a.arquivo);
+    if(!L.length){janela(p.nome+' · Certificados','<p>Nenhum certificado anexado ainda. O envio da foto ou do PDF do certificado entra na próxima etapa (edição).</p>');return}
+    const d=janela(p.nome+' · Certificados',`<p>${L.map((x,n)=>`<a class="bx" href="#" data-n="${n}">${esc(x.c.curto)}</a>`).join('')}</p><div id="ctPrev"></div>`);
+    const abre=async n=>{const x=L[n];const box=d.querySelector('#ctPrev');box.innerHTML='Carregando…';
+      try{const u=await urlArq(x.a.arquivo);const pdf=/\.pdf$/i.test(x.a.arquivo);
+        box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)} · <a class="bx" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="bx" href="${u}&download=${encodeURIComponent(p.nome+' - '+x.c.curto+(pdf?'.pdf':'.jpg'))}">⤓ Baixar</a></p>`+(pdf?`<iframe src="${u}" title="Certificado"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}">`);
+      }catch(e){box.textContent='Não foi possível abrir o arquivo.'}};
+    d.querySelectorAll('[data-n]').forEach(a=>a.onclick=e=>{e.preventDefault();abre(+a.dataset.n)});abre(0);
+  }
+  function tabela(){ // linhas filtradas para Excel/PDF
+    return filtrados().map(p=>({p,I:C.map(c=>info(p,c))}));
+  }
+  function filtrosTxt(){
+    const f=[];const v=id=>$('#'+id);
+    if(v('ctBusca').value)f.push('busca "'+v('ctBusca').value+'"');
+    ['ctTime','ctCurso','ctSit'].forEach(id=>{const s=v(id);if(s.value)f.push(s.options[s.selectedIndex].text.replace(/^[^\wÀ-ú]+/,''))});
+    return f.length?f.join(' · '):'sem filtro';
+  }
+  async function excel(){
+    if(!window.XLSX){await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)}).catch(()=>{})}
+    if(!window.XLSX){alert('Não foi possível gerar o Excel agora. Tente de novo.');return}
+    const T=tabela();
+    const cab=['Matrícula','Nome','Time',...C.flatMap(c=>[c.curto+' (vencimento)',c.curto+' (situação)'])];
+    const aoa=[['Gestão de certificados · Brasil Gestão · Shopping Vila Velha'],['Gerado em '+new Date().toLocaleString('pt-BR')+' · Filtros: '+filtrosTxt()],[],cab];
+    T.forEach(({p,I})=>aoa.push([p.matricula,p.nome,p.equipe||'',...I.flatMap(i=>[i.atual?BR(i.atual.vencimento):'',COR[i.s][2]+(i.conf.length?' (divergência)':'')])]));
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols']=[{wch:10},{wch:38},{wch:12},...C.flatMap(()=>[{wch:14},{wch:12}])];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:cab.length-1}}];
+    const hx=c=>c.replace('#','').toUpperCase();
+    ws['A1'].s={font:{bold:true,sz:14}};
+    cab.forEach((_,ci)=>{const a=XLSX.utils.encode_cell({r:3,c:ci});ws[a].s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F2A44'}},alignment:{horizontal:'center',wrapText:true}}});
+    T.forEach(({I},ri)=>I.forEach((i,k)=>{const [bg,fg]=COR[i.s];[3+k*2,4+k*2].forEach(ci=>{const a=XLSX.utils.encode_cell({r:4+ri,c:ci});if(ws[a])ws[a].s={fill:{fgColor:{rgb:hx(bg)}},font:{color:{rgb:hx(fg)},bold:true},alignment:{horizontal:'center'}}})}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Certificados');
+    XLSX.writeFile(wb,'Certificados BG Shopping Vila Velha '+new Date().toISOString().slice(0,10)+'.xlsx');
+  }
+  function pdf(){
+    const T=tabela();
+    const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para snier.com.br e tente de novo.');return}
+    const lin=T.map(({p,I})=>`<tr><td class="n"><b>${esc(p.nome)}</b><br><small>${esc(p.matricula)} · ${esc(p.equipe||'')}</small></td>${I.map(i=>`<td style="background:${COR[i.s][0]};color:${COR[i.s][1]}">${i.atual?BR(i.atual.vencimento):'Pendente'}${i.conf.length?' !':''}</td>`).join('')}</tr>`).join('');
+    const css='@page{size:A4 landscape;margin:10mm}body{font:11px Inter,Arial,sans-serif;color:#1F273F;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cab{display:flex;align-items:center;gap:12px;background:#0F2A44;color:#fff;padding:10px 14px;border-radius:8px}.cab img{height:30px}.cab h1{font-size:16px;margin:0;flex:1}.cab span{font-size:10px;text-align:right}p.f{margin:6px 0;color:#4B5B6E}table{width:100%;border-collapse:collapse}th{background:#F2F5F8;padding:6px;border:1px solid #DCE3EA}td{padding:5px;border:1px solid #fff;text-align:center;font-weight:600}td.n{text-align:left;font-weight:400;border:1px solid #EEF2F6}.leg span{display:inline-block;margin-right:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.rod{margin-top:8px;color:#7A8797;font-size:9px}tr{page-break-inside:avoid}';
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados · Brasil Gestão</title><style>'+css+'</style></head><body><div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" onerror="this.remove()" alt=""><h1>Gestão de certificados · Shopping Vila Velha</h1><span>Brasil Gestão<br>Gerado em '+new Date().toLocaleString('pt-BR')+'</span></div><p class="f">Filtros: '+esc(filtrosTxt())+' · '+T.length+' funcionário(s)</p><p class="leg f">'+Object.values(COR).map(c=>'<span><i style="background:'+c[0]+'"></i>'+c[2]+'</span>').join('')+'<span>! = divergência na planilha</span></p><table><thead><tr><th>Funcionário</th>'+C.map(c=>'<th>'+esc(c.curto)+'</th>').join('')+'</tr></thead><tbody>'+lin+'</tbody></table><p class="rod">SNIER · snier.com.br</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+    w.document.close();
+  }
+  window.snierCertCarrega=carrega;
+})();

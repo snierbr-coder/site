@@ -328,8 +328,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
   </section>
   </div></section>
-  <section class="pane" id="pCert" hidden>
-    <div class="vazio-cert" style="background:#fff;border:1px dashed #C9D2DE;border-radius:12px;padding:28px;text-align:center;color:#4B5B6E"><b style="display:block;color:#0F2A44;font-size:17px;margin-bottom:6px">Gestão de certificados</b>Em preparação. Os cursos, as validades e os certificados entram aqui depois da reunião com a Escola de Heróis.</div>
+  <section class="pane" id="pCert" hidden><p style="padding:20px;color:#4B5B6E">Carregando…</p>
   </section>
 
   <section class="pane" id="pAgenda" hidden><div id="agenda"></div>
@@ -649,7 +648,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     salvar:async(id,obj)=>{const p=PL.find(x=>x.id===id);if(!p||!p.edita)throw new Error('Este livro não está aberto para edição.');await SALVANDO;
       const r=await sb.rpc('bg_livro_salva',{p_id:id,p_item:'postos',p_valor:obj});if(r.error)throw r.error;p.postos=JSON.parse(JSON.stringify(obj));if(!$('#pLivro').hidden)folha();return true}};
   window.addEventListener('message',e=>{const h=e.data&&e.data.snierPostosAltura;const f=document.getElementById('frPostos');if(h&&f)f.style.height=(h+20)+'px'});
-  function aba(t){if(t==='postos'){const f=document.getElementById('frPostos');if(f&&!f.src)f.src='/times-de-resgate/postos/?v='+Date.now()}['cert','livro','agenda','cal','escala','bomb','postos'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});{const G=['agenda','postos','livro','cal'].includes(t);$('#tPass').classList.toggle('on',G);$('#subtabs').hidden=!G}if(t==='agenda')agenda();if(t==='cal')cal();if(t==='bomb'&&window.snierBombCarrega)window.snierBombCarrega()}
+  function aba(t){if(t==='postos'){const f=document.getElementById('frPostos');if(f&&!f.src)f.src='/times-de-resgate/postos/?v='+Date.now()}['cert','livro','agenda','cal','escala','bomb','postos'].forEach(k=>{const K=k.charAt(0).toUpperCase()+k.slice(1);$('#t'+K).classList.toggle('on',t===k);$('#p'+K).hidden=t!==k});{const G=['agenda','postos','livro','cal'].includes(t);$('#tPass').classList.toggle('on',G);$('#subtabs').hidden=!G}if(t==='agenda')agenda();if(t==='cal')cal();if(t==='bomb'&&window.snierBombCarrega)window.snierBombCarrega();if(t==='cert'&&window.snierCertCarrega)window.snierCertCarrega()}
   function turnoDe(d,h){if(!d||!h)return null;const hh=+h.slice(0,2);if(hh>=7&&hh<19)return {d,t:'Diurno'};if(hh>=19)return {d,t:'Noturno'};const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return {d:x.toISOString().slice(0,10),t:'Noturno'}}
   // Agenda do turno (09/12/2026): treinamentos e atividades AGENDADOS ficam aqui (tabela bg_turno_agenda), não mais no livro.
   let AG=null,AGED=null;
@@ -872,8 +871,9 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   <div class="base">© 2026 SNIER · snier.com.br</div>
 </footer>
 <script src="/js/bg-escala.js?v=20261210a"></script>
+<script src="/js/bg-cert.js?v=20261211a"></script>
 <script>
-// O nível vem do login: administrador vê certificados (em preparação), livro e agenda; bombeiro vê livro e agenda.
+// O nível vem do login: administrador vê certificados, livro e agenda; bombeiro vê livro e agenda.
 (async()=>{
   const $=q=>document.querySelector(q);
   const sairBt=$('.fcli .sair');if(sairBt)sairBt.onclick=async()=>{try{await sb.rpc('bg_livro_acesso',{p_acao:'saiu'})}catch(e){}window.snierSair&&window.snierSair()};
