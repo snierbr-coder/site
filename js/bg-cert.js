@@ -8,6 +8,7 @@
   const BR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
   const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
   const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+  const fcpf=c=>{const d=String(c).replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):c};
   const dias=s=>Math.round((dt(s)-hoje())/864e5);
   const COR={verm:['#E5484D','#fff','Vencido'],amar:['#FFD43B','#3A2E00','Vencendo'],verd:['#2FB344','#fff','Válido'],pend:['#C9D2DE','#3B4656','Pendente']};
   let C=[],P=[],R={},carregado=false,montado=false;
@@ -33,6 +34,7 @@
 #pCert .cel .cf{position:absolute;top:-6px;right:-6px;background:#7C3AED;color:#fff;border-radius:99px;font-size:10.5px;width:17px;height:17px;line-height:17px}
 #pCert .arq{font-size:20px;background:none;border:0;cursor:pointer;opacity:.9}
 #pCert .arq.sem{opacity:.3}
+#pCert td.cpf{font-size:13px;color:#1F273F}
 #pCert .vazio{padding:30px;text-align:center;color:#4B5B6E}
 .ctjan{position:fixed;inset:0;background:rgba(10,29,49,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
 .ctjan .cx{background:#fff;border-radius:14px;width:min(620px,96vw);font:14px Inter,sans-serif;color:#1F273F}
@@ -120,9 +122,9 @@
         const tt=i.atual?(i.s==='verm'?'Venceu há '+(-dias(i.atual.vencimento))+' dias':'Faltam '+dias(i.atual.vencimento)+' dias')+(i.atual.obs?' · '+i.atual.obs:''):'Sem certificado';
         return `<td><button type="button" class="cel" style="background:${bg};color:${fg}" data-p="${p.id}" data-c="${c.id}" title="${esc(tt)}">${tx}${i.atual&&i.atual.obs?' *':''}${i.conf.length?'<span class="cf">!</span>':''}</button></td>`}).join('');
       const nArq=C.reduce((n,c)=>n+((info(p,c).atual||{}).arquivo?1:0),0);
-      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}${p.cpf?' · CPF '+esc(p.cpf):''}</span></td>${cels}<td><button type="button" class="arq${nArq?'':' sem'}" data-arq="${p.id}" title="${nArq?nArq+' certificado(s) anexado(s)':'Nenhum certificado anexado'}">📄</button></td></tr>`;
+      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td><button type="button" class="arq${nArq?'':' sem'}" data-arq="${p.id}" title="${nArq?nArq+' certificado(s) anexado(s)':'Nenhum certificado anexado'}">📄</button></td></tr>`;
     }).join('');
-    $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
+    $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>CPF</th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
     $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
     $('#ctTab').querySelectorAll('.cel').forEach(b=>b.onclick=()=>historico(+b.dataset.p,b.dataset.c));
     $('#ctTab').querySelectorAll('.arq').forEach(b=>b.onclick=()=>arquivos(+b.dataset.arq));
@@ -168,25 +170,25 @@
     if(!window.XLSX){await new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)}).catch(()=>{})}
     if(!window.XLSX){alert('Não foi possível gerar o Excel agora. Tente de novo.');return}
     const T=tabela();
-    const cab=['Matrícula','Nome','Time',...C.flatMap(c=>[c.curto+' (vencimento)',c.curto+' (situação)'])];
+    const cab=['Matrícula','Nome','Time','CPF',...C.flatMap(c=>[c.curto+' (vencimento)',c.curto+' (situação)'])];
     const aoa=[['Gestão de certificados · Brasil Gestão · Shopping Vila Velha'],['Gerado em '+new Date().toLocaleString('pt-BR')+' · Filtros: '+filtrosTxt()],[],cab];
-    T.forEach(({p,I})=>aoa.push([p.matricula,p.nome,p.equipe||'',...I.flatMap(i=>[i.atual?BR(i.atual.vencimento):'',COR[i.s][2]+(i.conf.length?' (divergência)':'')])]));
+    T.forEach(({p,I})=>aoa.push([p.matricula,p.nome,p.equipe||'',p.cpf?fcpf(p.cpf):'',...I.flatMap(i=>[i.atual?BR(i.atual.vencimento):'',COR[i.s][2]+(i.conf.length?' (divergência)':'')])]));
     const ws=XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols']=[{wch:10},{wch:38},{wch:12},...C.flatMap(()=>[{wch:14},{wch:12}])];
+    ws['!cols']=[{wch:10},{wch:38},{wch:12},{wch:15},...C.flatMap(()=>[{wch:14},{wch:12}])];
     ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:cab.length-1}}];
     const hx=c=>c.replace('#','').toUpperCase();
     ws['A1'].s={font:{bold:true,sz:14}};
     cab.forEach((_,ci)=>{const a=XLSX.utils.encode_cell({r:3,c:ci});ws[a].s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F2A44'}},alignment:{horizontal:'center',wrapText:true}}});
-    T.forEach(({I},ri)=>I.forEach((i,k)=>{const [bg,fg]=COR[i.s];[3+k*2,4+k*2].forEach(ci=>{const a=XLSX.utils.encode_cell({r:4+ri,c:ci});if(ws[a])ws[a].s={fill:{fgColor:{rgb:hx(bg)}},font:{color:{rgb:hx(fg)},bold:true},alignment:{horizontal:'center'}}})}));
+    T.forEach(({I},ri)=>I.forEach((i,k)=>{const [bg,fg]=COR[i.s];[4+k*2,5+k*2].forEach(ci=>{const a=XLSX.utils.encode_cell({r:4+ri,c:ci});if(ws[a])ws[a].s={fill:{fgColor:{rgb:hx(bg)}},font:{color:{rgb:hx(fg)},bold:true},alignment:{horizontal:'center'}}})}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Certificados');
     XLSX.writeFile(wb,'Certificados BG Shopping Vila Velha '+new Date().toISOString().slice(0,10)+'.xlsx');
   }
   function pdf(){
     const T=tabela();
     const w=window.open('','_blank');if(!w){alert('O navegador bloqueou a janela. Permita pop-ups para snier.com.br e tente de novo.');return}
-    const lin=T.map(({p,I})=>`<tr><td class="n"><b>${esc(p.nome)}</b><br><small>${esc(p.matricula)} · ${esc(p.equipe||'')}</small></td>${I.map(i=>`<td style="background:${COR[i.s][0]};color:${COR[i.s][1]}">${i.atual?BR(i.atual.vencimento):'Pendente'}${i.conf.length?' !':''}</td>`).join('')}</tr>`).join('');
+    const lin=T.map(({p,I})=>`<tr><td class="n"><b>${esc(p.nome)}</b><br><small>${esc(p.matricula)} · ${esc(p.equipe||'')}</small></td><td class="n">${p.cpf?esc(fcpf(p.cpf)):'—'}</td>${I.map(i=>`<td style="background:${COR[i.s][0]};color:${COR[i.s][1]}">${i.atual?BR(i.atual.vencimento):'Pendente'}${i.conf.length?' !':''}</td>`).join('')}</tr>`).join('');
     const css='@page{size:A4 landscape;margin:10mm}body{font:11px Inter,Arial,sans-serif;color:#1F273F;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cab{display:flex;align-items:center;gap:12px;background:#0F2A44;color:#fff;padding:10px 14px;border-radius:8px}.cab img{height:30px}.cab h1{font-size:16px;margin:0;flex:1}.cab span{font-size:10px;text-align:right}p.f{margin:6px 0;color:#4B5B6E}table{width:100%;border-collapse:collapse}th{background:#F2F5F8;padding:6px;border:1px solid #DCE3EA}td{padding:5px;border:1px solid #fff;text-align:center;font-weight:600}td.n{text-align:left;font-weight:400;border:1px solid #EEF2F6}.leg span{display:inline-block;margin-right:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.rod{margin-top:8px;color:#7A8797;font-size:9px}tr{page-break-inside:avoid}';
-    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados · Brasil Gestão</title><style>'+css+'</style></head><body><div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" onerror="this.remove()" alt=""><h1>Gestão de certificados · Shopping Vila Velha</h1><span>Brasil Gestão<br>Gerado em '+new Date().toLocaleString('pt-BR')+'</span></div><p class="f">Filtros: '+esc(filtrosTxt())+' · '+T.length+' funcionário(s)</p><p class="leg f">'+Object.values(COR).map(c=>'<span><i style="background:'+c[0]+'"></i>'+c[2]+'</span>').join('')+'<span>! = divergência na planilha</span></p><table><thead><tr><th>Funcionário</th>'+C.map(c=>'<th>'+esc(c.curto)+'</th>').join('')+'</tr></thead><tbody>'+lin+'</tbody></table><p class="rod">SNIER · snier.com.br</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+    w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificados · Brasil Gestão</title><style>'+css+'</style></head><body><div class="cab"><img src="'+location.origin+'/img/bg-logo-branco.png" onerror="this.remove()" alt=""><h1>Gestão de certificados · Shopping Vila Velha</h1><span>Brasil Gestão<br>Gerado em '+new Date().toLocaleString('pt-BR')+'</span></div><p class="f">Filtros: '+esc(filtrosTxt())+' · '+T.length+' funcionário(s)</p><p class="leg f">'+Object.values(COR).map(c=>'<span><i style="background:'+c[0]+'"></i>'+c[2]+'</span>').join('')+'<span>! = divergência na planilha</span></p><table><thead><tr><th>Funcionário</th><th>CPF</th>'+C.map(c=>'<th>'+esc(c.curto)+'</th>').join('')+'</tr></thead><tbody>'+lin+'</tbody></table><p class="rod">SNIER · snier.com.br</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
     w.document.close();
   }
   window.snierCertCarrega=carrega;
