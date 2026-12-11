@@ -216,10 +216,10 @@
       box.innerHTML=`<div class="ctbar"><select id="eaGrupo">${gs.map(g=>`<option value="${esc(g)}">${esc(GRUPOS[g]||g)}</option>`).join('')}</select><input type="search" id="eaBusca" placeholder="Buscar nome ou matrícula" style="flex:0 1 210px;min-width:0;width:210px"><select id="eaVer"><option value="">Todos os cursos do EAD</option><option value="princ">Só DEA, NR 10, NR 33 e NR 35</option></select><button type="button" class="ctbt" id="eaAtu" title="Busca agora no EAD os cursos de todos os bombeiros do grupo">⟳ Atualizar do EAD</button><button type="button" class="ctbt" id="eaXls">⤓ Excel</button><button type="button" class="ctbt" id="eaPdf">⤓ PDF</button></div><div class="ctleg"><span id="eaData" style="font-weight:600;color:#0F2A44"></span><span><i style="background:#2FB344"></i>Concluído</span><span><i style="background:#FFD43B"></i>Em andamento</span><span><i style="background:#C9D2DE"></i>Inscrito</span><span><i style="background:#fff;border:1px solid #fff"></i>Não inscrito</span></div><div class="ctwrap"><div id="eaTab"></div></div>`;
       ['eaGrupo','eaBusca','eaVer'].forEach(id=>$('#'+id).addEventListener('input',eadDesenha));
       $('#eaAtu').onclick=()=>eadAtualiza(true);
-      eadDesenha();eadAtualiza(false);return;
       $('#eaXls').onclick=eadExcel;$('#eaPdf').onclick=eadPdf;
+      $('#eaGrupo').addEventListener('change',()=>eadAtualiza(false));
     }
-    eadDesenha();
+    eadDesenha();eadAtualiza(false);
   }
   // Atualiza do EAD (ao abrir a sub-aba e no botão). manual=true mostra aviso de quem ficou sem usuário no EAD.
   let eadRodando=false;
