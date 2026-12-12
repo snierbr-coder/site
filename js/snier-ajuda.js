@@ -47,7 +47,7 @@
     bt.onclick=async()=>{const t=tx.value.trim();if(t.length<5){er.textContent='Escreva a sua dúvida antes de enviar.';tx.focus();return}
       if(!C.envia){er.textContent='Envio indisponível nesta página.';return}bt.disabled=true;bt.textContent='Enviando…';
       try{const r=await C.envia(t);d.remove();msg(esc(t).replace(/\n/g,'<br>'),true);msg('Em breve você receberá a sua resposta, que poderá chegar por e-mail ou por WhatsApp.'+(r&&r.codigo?'<br><small style="color:#4B5B6E">Código da sua pergunta: <b>'+esc(r.codigo)+'</b></small>':''));ops([['Voltar aos assuntos',inicio,1]])}
-      catch(e){bt.disabled=false;bt.textContent='Enviar';er.textContent='Não enviou: '+((e&&e.message)||e)+'. Tente de novo.'}}}
+      catch(e){bt.disabled=false;bt.textContent='Enviar';const m=String((e&&e.message)||e||'');er.textContent=/^Entre /.test(m)?m:'Não enviou: '+m+'. Tente de novo.'}}}
   function inicio(){msg('Olá! Sobre qual assunto é a sua dúvida?');ops(assuntos().map(a=>[a.t,()=>abreAssunto(a)]).concat([naoAchou()]))}
   function abreAssunto(a){msg(esc(a.t),true);msg('Escolha a pergunta:');ops(perguntas(a).map(x=>[x.q,()=>responde(x)]).concat([['Voltar aos assuntos',inicio,1],naoAchou()]))}
   function responde(x){msg(esc(x.q),true);msg(x.r);ops([['Voltar aos assuntos',inicio,1],naoAchou()])}
