@@ -50,9 +50,6 @@
 .ctjan .av{background:#F3EEFF;border:1px solid #C9B6FF;border-radius:8px;padding:8px 10px;margin:0 0 10px;color:#4C1D95}
 .ctjan a.bx{display:inline-block;margin-right:10px;font-weight:600;color:#0F2A44}
 .ctjan iframe,.ctjan img.pv{width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px;margin-top:8px;object-fit:contain}
-#pCert .ia{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid #DCE3EA;border-left:4px solid #7C3AED;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
-#pCert .ia b{color:#0F2A44}#pCert .ia select{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid #C9D2DE;border-radius:8px;min-height:40px;background:#fff}
-#pCert .ia small{color:#4B5B6E;flex:1 1 220px}#pCert .ia a{font-size:13px;color:#0F2A44;font-weight:600;cursor:pointer}
 @media(max-width:700px){#pCert td.nm,#pCert th.nm{min-width:140px}#pCert .cel{min-width:84px;font-size:12px}}`;
 
   function situ(c,curso){
@@ -66,7 +63,6 @@
     if(montado)return;montado=true;
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     $('#pCert').innerHTML=`
-<div class="ia" id="iaBox"><b>🤖 Quem está de posse da IA:</b><select id="iaSel" disabled><option>Carregando…</option></select><button type="button" class="ctbt" id="iaOk" hidden>Salvar</button><small id="iaMsg">Essa pessoa recebe os avisos de certificados no relatório das 7h.</small><a id="iaHist">Histórico</a></div>
 <div class="ctsub" role="tablist"><button type="button" data-cs="svv" class="on">Certificados SVV</button><button type="button" data-cs="ead">EAD</button></div>
 <div id="ctSvv">
 <div class="ctbar">
@@ -87,41 +83,9 @@
     ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
     $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
     $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
-    $('#iaSel').onchange=()=>{$('#iaOk').hidden=+$('#iaSel').value===IA.atual};
-    $('#iaOk').onclick=iaGrava;$('#iaHist').onclick=iaHist;
-  }
-  // Quem está de posse da IA (bg_ia_posse: cada troca é uma linha nova; vale a mais recente). Lista = Administradores ativos, nesta ordem.
-  const IA_ORDEM=['Magno','Mauricio','Guilherme','Jeferson','Clei'];
-  const nome1=n=>String(n||'').split(' ')[0];
-  const sAc=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const dh=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  let IA={pes:[],hist:[],atual:null};
-  async function iaCarrega(){
-    try{
-      const [b,h]=await Promise.all([sb.from('bg_bombeiros').select('id,nome,ativo,papel').eq('papel','Administrador').eq('ativo',true),sb.from('bg_ia_posse').select('id,bombeiro_id,desde').order('desde',{ascending:false}).limit(30)]);
-      if(b.error||h.error)throw(b.error||h.error);
-      const pos=p=>{const i=IA_ORDEM.indexOf(sAc(nome1(p.nome)));return i<0?99:i};
-      IA.pes=b.data.sort((x,y)=>pos(x)-pos(y)||x.nome.localeCompare(y.nome,'pt-BR'));IA.hist=h.data;IA.atual=h.data[0]?h.data[0].bombeiro_id:null;
-      const se=$('#iaSel');se.innerHTML=(IA.atual?'':'<option value="">Escolha…</option>')+IA.pes.map(p=>'<option value="'+p.id+'">'+esc(nome1(p.nome))+'</option>').join('');
-      se.value=IA.atual||'';se.disabled=false;$('#iaOk').hidden=true;
-      $('#iaMsg').textContent=IA.atual?'Desde '+dh(h.data[0].desde)+'. Essa pessoa recebe os avisos de certificados no relatório das 7h.':'Ninguém definido ainda.';
-    }catch(e){$('#iaMsg').textContent='Não foi possível ler quem está de posse da IA.';console.error(e)}
-  }
-  async function iaGrava(){
-    const id=+$('#iaSel').value,p=IA.pes.find(x=>x.id===id);if(!p||id===IA.atual)return;
-    if(!confirm('Passar a posse da IA para '+nome1(p.nome)+'?\nA partir de agora os avisos de certificados vão para essa pessoa.'))return;
-    $('#iaOk').disabled=true;
-    const {error}=await sb.from('bg_ia_posse').insert({bombeiro_id:id});
-    $('#iaOk').disabled=false;
-    if(error){alert('Não foi possível salvar. Tente de novo.');console.error(error);return}
-    iaCarrega();
-  }
-  function iaHist(){
-    const nm=id=>{const p=IA.pes.find(x=>x.id===id);return p?esc(nome1(p.nome)):'—'};
-    janela('Histórico da posse da IA',IA.hist.length?'<table><tr><th>Desde</th><th>Com quem</th></tr>'+IA.hist.map(h=>'<tr><td>'+dh(h.desde)+'</td><td>'+nm(h.bombeiro_id)+'</td></tr>').join('')+'</table>':'<p>Sem registros.</p>');
   }
   async function carrega(){
-    monta();iaCarrega();
+    monta();
     try{
       const [k,b,c]=await Promise.all([
         sb.from('bg_cert_cursos').select('*').eq('ativo',true).order('ordem'),
