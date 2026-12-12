@@ -4,6 +4,9 @@ window.SNIER_AJUDA={
   titulo:'Times de Resgate',
   ancora:'#quemNivel',
   soAdm:true, // 12/12/2026: só o Administrativo vê até o Magno aprovar os textos
+  envia:async function(texto){const aba=document.querySelector('.tabs.sub button.on, .tabs button.on'),sub=document.querySelector('#subtabs button.on'),pr=document.querySelector('.tabs:not(.sub) button.on');
+    const pag='Gestão dos Times de Resgate'+(pr?' › '+pr.textContent.trim():'')+(sub&&pr&&pr.id==='tPass'?' › '+sub.textContent.trim():'');
+    const r=await window.sb.rpc('bg_ajuda_envia',{p_texto:texto,p_pagina:pag});if(r.error)throw new Error(r.error.message);return r.data},
   ehAdm:function(){const n=document.getElementById('quemNivel');return !!n&&/administra/i.test(n.textContent)},
   assuntos:[
   {id:'livro',t:'📖 Livro de passagem de plantão',p:[

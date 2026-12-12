@@ -41,7 +41,13 @@
   const rola=()=>{requestAnimationFrame(()=>{corpo.scrollTop=corpo.scrollHeight})};
   const assuntos=()=>C.assuntos.filter(a=>!a.adm||adm());
   const perguntas=a=>a.p.filter(x=>!x.adm||adm());
-  const naoAchou=()=>['Minha dúvida não está aqui',()=>{msg('Minha dúvida não está aqui',true);msg('Em breve você vai poder mandar a sua pergunta por aqui, e ela chega por e-mail ao administrativo. Por enquanto, fale com o administrativo pelo WhatsApp.');ops([['Voltar aos assuntos',inicio,1]])},1];
+  const naoAchou=()=>['Minha dúvida não está aqui',()=>{msg('Minha dúvida não está aqui',true);pergunta()},1];
+  function pergunta(){const d=msg('<p style="margin:0 0 6px">Escreva aqui a sua dúvida:</p><textarea rows="5" style="width:100%;box-sizing:border-box;border:1px solid #C9D2DE;border-radius:8px;padding:8px;font:14px/1.5 Inter,sans-serif;resize:vertical" aria-label="Sua dúvida"></textarea><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><button type="button" style="border:0;background:#1F273F;color:#fff;border-radius:8px;padding:7px 14px;font:700 13px Inter,sans-serif;cursor:pointer">Enviar</button><small style="color:#B91C1C"></small></div>');
+    d.style.maxWidth='100%';d.style.alignSelf='stretch';const tx=d.querySelector('textarea'),bt=d.querySelector('button'),er=d.querySelector('small');tx.focus();rola();tx.oninput=()=>{er.textContent=''};
+    bt.onclick=async()=>{const t=tx.value.trim();if(t.length<5){er.textContent='Escreva a sua dúvida antes de enviar.';tx.focus();return}
+      if(!C.envia){er.textContent='Envio indisponível nesta página.';return}bt.disabled=true;bt.textContent='Enviando…';
+      try{const r=await C.envia(t);d.remove();msg(esc(t).replace(/\n/g,'<br>'),true);msg('Em breve você receberá a sua resposta, que poderá chegar por e-mail ou por WhatsApp.'+(r&&r.codigo?'<br><small style="color:#4B5B6E">Código da sua pergunta: <b>'+esc(r.codigo)+'</b></small>':''));ops([['Voltar aos assuntos',inicio,1]])}
+      catch(e){bt.disabled=false;bt.textContent='Enviar';er.textContent='Não enviou: '+((e&&e.message)||e)+'. Tente de novo.'}}}
   function inicio(){msg('Olá! Sobre qual assunto é a sua dúvida?');ops(assuntos().map(a=>[a.t,()=>abreAssunto(a)]).concat([naoAchou()]))}
   function abreAssunto(a){msg(esc(a.t),true);msg('Escolha a pergunta:');ops(perguntas(a).map(x=>[x.q,()=>responde(x)]).concat([['Voltar aos assuntos',inicio,1],naoAchou()]))}
   function responde(x){msg(esc(x.q),true);msg(x.r);ops([['Voltar aos assuntos',inicio,1],naoAchou()])}
