@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Confirmar recebimento · SNIER</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F5F8;color:#0F2A44;font:17px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:#0F2A44;color:#fff;padding:16px 20px;border-bottom:4px solid #E8590C}header b{font:700 20px Arial;letter-spacing:.04em}header span{display:block;font-size:13px;color:#C9D3E3}
+main{max-width:620px;margin:0 auto;padding:22px}
+.cx{background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:22px}
+h1{font-size:22px;margin:0 0 10px}p{margin:8px 0}
+button{font:700 18px Inter,Arial;background:#1E8E4E;color:#fff;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;width:100%;margin-top:14px}
+button:disabled{opacity:.6;cursor:default}
+.ok{background:#E3F5EA;border:2px solid #1E8E4E;color:#14532D;border-radius:12px;padding:14px 16px;margin-top:14px}
+.no{background:#FDE2E2;border:2px solid #C62828;color:#7F1D1D;border-radius:12px;padding:14px 16px;margin-top:14px}
+.nota{font-size:13px;color:#4B5B6E;margin-top:16px}
+</style>
+</head>
+<body>
+<header><b>SNIER</b><span>Brasil Gestão · Times de Resgate · Aviso de certificado</span></header>
+<main><div class="cx" id="cx"><p>Carregando o aviso…</p></div></main>
+<script>
+// Página pública do botão "Confirmo que recebi" do e-mail de aviso de certificado.
+// Só abre o aviso pelo código do link; a confirmação grava data e hora quando a pessoa toca no botão.
+(()=>{
+  const URL_RPC='https://jesngbkgnrfeppnvtbtz.supabase.co/rest/v1/rpc/bg_cert_confirma';
+  const KEY='sb_publishable_SZCXxZHKd4q7GwytuygGqg_u9dc_5GE';
+  const cx=document.getElementById('cx');
+  const t=new URLSearchParams(location.search).get('t')||'';
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const chama=(ver)=>fetch(URL_RPC,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
+    body:JSON.stringify({p_token:t,p_ver:ver,p_navegador:navigator.userAgent})}).then(r=>r.json());
+  const feito=d=>`<h1>Obrigado, ${esc(d.nome)}!</h1><div class="ok"><b>Recebimento confirmado</b> em ${esc(d.confirmado_em)}.</div>
+    <p>Curso: <b>${esc(d.curso)}</b> · vencimento ${esc(d.vencimento)}.</p><p>Agora é só refazer o curso na plataforma da Escola de Heróis.</p>`;
+  if(!/^[0-9a-f-]{36}$/i.test(t)){cx.innerHTML='<div class="no">Link incompleto. Abra de novo pelo botão do e-mail.</div>';return;}
+  chama(true).then(d=>{
+    if(!d||!d.ok){cx.innerHTML='<div class="no">Aviso não encontrado. Abra de novo pelo botão do e-mail.</div>';return;}
+    if(d.confirmado_em){cx.innerHTML=feito(d);return;}
+    cx.innerHTML=`<h1>Olá, ${esc(d.nome)}</h1><p>Aviso do certificado de <b>${esc(d.curso)}</b>, que vence em <b>${esc(d.vencimento)}</b>.</p>
+      <p>Toque no botão para confirmar que você recebeu este aviso.</p><button id="b">✔ Confirmo que recebi este aviso</button>
+      <p class="nota">Ao confirmar, ficam gravadas a data e a hora.</p>`;
+    document.getElementById('b').onclick=e=>{e.target.disabled=true;e.target.textContent='Confirmando…';
+      chama(false).then(x=>{cx.innerHTML=x&&x.ok?feito(x):'<div class="no">Não foi possível confirmar agora. Tente de novo em instantes.</div>';})
+      .catch(()=>{cx.innerHTML='<div class="no">Sem conexão. Tente de novo em instantes.</div>';});};
+  }).catch(()=>{cx.innerHTML='<div class="no">Sem conexão. Tente de novo em instantes.</div>';});
+})();
+</script>
+</body>
+</html>
