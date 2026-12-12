@@ -197,7 +197,7 @@ label.sub3{display:flex!important;align-items:center;gap:8px 10px;flex-wrap:wrap
 .abox.ok{border-color:#1F9D55!important;box-shadow:0 0 0 2px #BFE5CC}.abox.err{border-color:#DC2626!important;box-shadow:0 0 0 2px #F5B5B5}
 .vst{font:600 13.5px Inter,sans-serif;color:#4B5B6E;margin-top:2px}.g2.m0 .campo{margin-bottom:6px}.nota.err{color:#B91C1C}
 .agn{font:700 15px 'Space Grotesk',sans-serif;color:#1F273F;padding-bottom:7px}
-.agtw{overflow-x:auto;margin-bottom:10px}.agt{width:100%;border-collapse:collapse;font:13.5px/1.35 Inter,sans-serif;color:#0F2A44}.agt th{background:#E9EDF2;color:#1F273F;font:700 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 6px;text-align:center;border:1px solid #DCE3EA;white-space:nowrap}.agt td{border:1px solid #DCE3EA;padding:6px;text-align:center;vertical-align:middle;background:#fff}.agt{table-layout:fixed;min-width:760px}.agt td.at{text-align:left}.agt td.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}.agt td.nw{white-space:nowrap}.agt td.ac{white-space:nowrap;width:1%}.agt .nb{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#1F4E79;color:#fff;font:700 12px Inter,sans-serif;border:2px solid #0F2A44}.agt .ed{border:0;background:none;cursor:pointer;font-size:14px;padding:2px 4px}.agt .ed:hover{background:#EEF3FB;border-radius:6px}.agfb{background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:6px 0 10px}.agl.agfm{display:flex;flex-wrap:wrap;gap:8px 10px}.agfm>label:nth-child(1){flex:0 0 150px}.agfm>label:nth-child(2){flex:0 0 220px}.agfm>label:nth-child(3){flex:1 1 170px}.agfm>label:nth-child(4){flex:3 1 280px}.agfm>label:nth-child(5){flex:0 0 80px}
+.agtw{overflow-x:auto;margin-bottom:10px}.agt{width:100%;border-collapse:collapse;font:13.5px/1.35 Inter,sans-serif;color:#0F2A44}.agt th{background:#E9EDF2;color:#1F273F;font:700 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 6px;text-align:center;border:1px solid #DCE3EA;white-space:nowrap}.agt td{border:1px solid #DCE3EA;padding:6px;text-align:center;vertical-align:middle;background:#fff}.agt{table-layout:fixed}.agt td.hr{line-height:1.25;white-space:nowrap}.agt tr.sel td{background:#FFF8E1}.agt .agck{width:17px;height:17px;accent-color:#1F273F;cursor:pointer;vertical-align:middle}.addb.agtool{margin-left:0;padding:5px 8px}.agt th{padding:7px 3px}.agt td.at{text-align:left}.agt td.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}.agt td.nw{white-space:nowrap}.agt td.ac{white-space:nowrap;width:1%}.agt .nb{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#1F4E79;color:#fff;font:700 12px Inter,sans-serif;border:2px solid #0F2A44}.agt .ed{border:0;background:none;cursor:pointer;font-size:14px;padding:2px 4px}.agt .ed:hover{background:#EEF3FB;border-radius:6px}.agfb{background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:6px 0 10px}.agl.agfm{display:flex;flex-wrap:wrap;gap:8px 10px}.agfm>label:nth-child(1){flex:0 0 150px}.agfm>label:nth-child(2){flex:0 0 220px}.agfm>label:nth-child(3){flex:1 1 170px}.agfm>label:nth-child(4){flex:3 1 280px}.agfm>label:nth-child(5){flex:0 0 80px}
 .agl{display:grid;grid-template-columns:30px 150px 210px 1fr 1.4fr auto;gap:8px;align-items:end}
 .agl label{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5B6E;display:block}
 .agl input{display:block;width:100%;margin-top:3px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:6px 8px;color:#0F2A44;background:#fff}.agl input:disabled{background:#F4F6FA}
@@ -353,7 +353,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 <script>
 (function(){
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={},ABRE={},ABRE_SEL=-1,AGF=null;
+  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={},ABRE={},ABRE_SEL=-1,AGF=null,AGS={};
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
   const KEYS=['efetivo','nomes','trocas','extras','folgas','atest','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
@@ -525,22 +525,27 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const hmTxt=x=>{const m=mins(x),n=+x.n||1;return m?fmt(m)+' × '+n+' bombeiro'+(n>1?'s':'')+' = '+fmt(m*n):'informe início e fim'};
   const totTxt=p=>{const t=p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0);return '<b>Total de atividades realizadas:</b> '+fmt(t)+' <small>(tempo × nº de bombeiros, somando todas as linhas)</small>'};
   // 12/12/2026: 2.1 em grade (tabela) + formulário "Inserir"
-  const dBR2=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.split('-').reverse().join('/'):(d||'—');
+  // 12/12/2026: 2.1 e 3 em grade + formulário "Inserir"; quadradinhos para editar (✏️) ou apagar (✕) várias linhas
+  const dBR2=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(2,4):(d||'—');
   const dISO=d=>/^\d{2}\/\d{2}\/\d{4}$/.test(d||'')?d.split('/').reverse().join('-'):'';
-  function agFormHtml(){const x=AGF,R=x.k==='real',a=f=>' data-agf="'+f+'"';
-    return '<div class="agfb"><div class="agl agfm"><label>Data<input type="date"'+a('d')+' value="'+esc(x.d)+'"></label>'+
+  function agFormHtml(){const R=AGF.k==='real',N=AGF.it.length,nv=AGF.it[0].i<0;
+    return AGF.it.map((x,j)=>{const a=f=>' data-agf="'+j+'|'+f+'"';
+      return '<div class="agfb">'+(N>1||!nv?'<b style="display:block;margin-bottom:6px">'+(R?'Editar atividade ':'Editar treinamento ')+(x.i+1)+'</b>':'')+'<div class="agl agfm"><label>Data<input type="date"'+a('d')+' value="'+esc(x.d)+'"></label>'+
       '<label>Hora início – fim<span class="hh"><input type="time"'+a('hi')+' value="'+esc(x.hi)+'"><i>–</i><input type="time"'+a('hf')+' value="'+esc(x.hf)+'"></span></label>'+
       '<label>Local<input'+a('l')+' value="'+esc(x.l)+'" placeholder="'+(R?'Ex.: Ambulância':'Ex.: Sala da brigada')+'"></label>'+
       '<label>'+(R?'Atividade':'Matéria')+'<input'+a('m')+(R?' list="dlCatR"':'')+' value="'+esc(x.m)+'" placeholder="'+(R?'Ex.: Troca do cilindro de oxigênio':'Ex.: Uso de extintores')+'"></label>'+
-      (R?'<label>Nº bomb.<input type="number" min="1" max="30"'+a('n')+' value="'+esc(x.n||1)+'"></label>':'')+'</div>'+
+      (R?'<label>Nº bomb.<input type="number" min="1" max="30"'+a('n')+' value="'+esc(x.n||1)+'"></label>':'')+'</div>'+(j===N-1?'':'</div>')}).join('')+
       (R?'<datalist id="dlCatR">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>':'')+
-      '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="agfOk">'+(x.i>=0?'💾 Salvar alteração':'＋ Inserir')+'</button><button type="button" class="btn sec" id="agfNo">Cancelar</button><small id="agfMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>'}
-  function realGrade(p,edita,k){k=k||'real';const R=k==='real',L=p[k];
+      '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="agfOk">'+(nv?'＋ Inserir':'💾 Salvar alteração'+(N>1?'es':''))+'</button><button type="button" class="btn sec" id="agfNo">Cancelar</button><small id="agfMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>'}
+  const agTools=k=>'<button type="button" class="addb agtool" data-agbed="'+k+'" title="Editar as linhas marcadas" aria-label="Editar as linhas marcadas">✏️</button><button type="button" class="addb agtool" data-agbdel="'+k+'" title="Apagar as linhas marcadas" aria-label="Apagar as linhas marcadas">✕</button>';
+  function realGrade(p,edita,k){k=k||'real';const R=k==='real',L=p[k],S=AGS[k]||(AGS[k]=new Set());
     if(!L.length)return '<div class="caixa"><span class="ch nada">'+(R?'Nenhuma atividade realizada':'Nenhum treinamento realizado')+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
-    const nm=x=>esc(((x.por||'—').split(' ')[0]||'—').toUpperCase());
-    return '<div class="agtw"><table class="agt"><colgroup><col style="width:44px"><col style="width:112px"><col style="width:100px"><col style="width:122px"><col style="width:22%"><col>'+(R?'<col style="width:62px"><col style="width:70px">':'')+(edita?'<col style="width:72px">':'')+'</colgroup><thead><tr><th>Nº</th><th>Adicionado</th><th>Data</th><th>Horário</th><th>Local</th><th>'+(R?'Atividade':'Matéria')+'</th>'+(R?'<th>Bomb.</th><th>Tempo</th>':'')+(edita?'<th></th>':'')+'</tr></thead><tbody>'+
-      L.map((x,i)=>'<tr><td><span class="nb">'+(i+1)+'</span></td><td title="'+esc(x.por||'')+(x.mat&&x.mat!=='—'?' · matrícula '+esc(x.mat):'')+(x.em?' · em '+esc(x.em):'')+'">'+nm(x)+'</td><td class="nw">'+dBR2(x.d)+'</td><td class="nw">'+esc(x.hi||'—')+' às '+esc(x.hf||'—')+'</td><td class="el" title="'+esc(x.l||'')+'">'+esc(x.l||'—')+'</td><td class="at el" title="'+esc(x.m||'')+'">'+esc(x.m||'—')+'</td>'+(R?'<td>'+esc(x.n||1)+'</td><td class="nw">'+(mins(x)?fmt(mins(x)*(+x.n||1)):'—')+'</td>':'')+
-      (edita?'<td class="ac"><button type="button" class="ed" data-agedit="'+i+'" data-k="'+k+'" title="Editar" aria-label="Editar">✏️</button><button type="button" class="rdel" data-agdel="'+k+'" data-i="'+i+'" title="Apagar" aria-label="Apagar">✕</button></td>':'')+'</tr>').join('')+
+    const nm=x=>esc(((x.por||'—').split(' ')[0]||'—').toUpperCase()),todos=L.length&&L.every((x,i)=>S.has(i));
+    return '<div class="agtw"><table class="agt"><colgroup><col style="width:40px"><col style="width:96px"><col style="width:76px"><col style="width:66px"><col><col>'+(R?'<col style="width:50px"><col style="width:60px">':'')+(edita?'<col style="width:34px">':'')+'</colgroup>'+
+      '<thead><tr><th>Nº</th><th>Adicionado</th><th>Data</th><th>Horário</th><th>Local</th><th>'+(R?'Atividade':'Matéria')+'</th>'+(R?'<th>Bomb.</th><th>Tempo</th>':'')+(edita?'<th><input type="checkbox" class="agck" data-agall="'+k+'"'+(todos?' checked':'')+' title="Marcar todas" aria-label="Marcar todas"></th>':'')+'</tr></thead><tbody>'+
+      L.map((x,i)=>'<tr'+(S.has(i)?' class="sel"':'')+'><td><span class="nb">'+(i+1)+'</span></td><td class="el" title="'+esc(x.por||'')+(x.mat&&x.mat!=='—'?' · matrícula '+esc(x.mat):'')+(x.em?' · em '+esc(x.em):'')+'">'+nm(x)+'</td><td class="nw">'+dBR2(x.d)+'</td><td class="hr">'+esc(x.hi||'—')+' às<br>'+esc(x.hf||'—')+'</td><td class="el" title="'+esc(x.l||'')+'">'+esc(x.l||'—')+'</td><td class="at el" title="'+esc(x.m||'')+'">'+esc(x.m||'—')+'</td>'+
+      (R?'<td>'+esc(x.n||1)+'</td><td class="nw">'+(mins(x)?fmt(mins(x)*(+x.n||1)):'—')+'</td>':'')+
+      (edita?'<td><input type="checkbox" class="agck" data-agck="'+k+'" data-i="'+i+'"'+(S.has(i)?' checked':'')+' aria-label="Marcar linha '+(i+1)+'"></td>':'')+'</tr>').join('')+
       '</tbody></table></div>'+(R?'<div class="tot" id="realTot">'+totTxt(p)+'</div>':'')}
   function agHtml(p,k,edita){
     const T=k==='trein'||k==='treinReal',R=k==='real',L=p[k],D=edita?'':' disabled';
@@ -580,7 +585,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const p=PL[SEL];if(!p){$('#folha').innerHTML='<p class="nota">Nenhum livro ainda. Use o botão <b>📖 Abrir o livro</b> ao lado (aparece 1 hora antes do turno).</p>';return}
     // 10/12/2026: intercorrências antigas (texto simples) num livro aberto viram item com destino "próximo turno" e entram na checagem
     if(p.edita&&proximoDe(p))p.inter=p.inter.map(x=>typeof x==='string'&&x.trim()?Object.assign(recObj(p,x),{id:novoId()}):x);
-    if(ABRE_SEL!==SEL){ABRE={};AGF=null;ABRE_SEL=SEL}
+    if(ABRE_SEL!==SEL){ABRE={};AGF=null;AGS={};ABRE_SEL=SEL}
     sync(p);const adm=NIVEL==='adm',edita=p.edita,dis=edita?'':' disabled';
     let av='';
     if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Você pode ler este livro.')+'</span></div>';
@@ -593,8 +598,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       '<h4 class="sec">1 · Efetivo e recursos'+(edita?sv():'')+'</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+parHtml(p,'atest','1.4 Bombeiros de atestado',edita)+
       '<div class="campo"><label class="tit sub3">1.5 Observações: Efetivo, extra, folga, atestado ou trocas'+(edita?addB('obs'):'')+'</label>'+listaNum(p,'obs',edita,'Nenhuma observação')+'</div>'+progHtml(p,edita)+
-      '<div class="campo"><label class="tit sub3">2.1 Atividades realizadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.real+'" data-dica="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv():'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
-      '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv():'')+'</h4>'+agHtml(p,'treinReal',edita)+
+      '<div class="campo"><label class="tit sub3">2.1 Atividades realizadas <span class="info" tabindex="0" role="button" aria-label="'+DICA.real+'" data-dica="'+DICA.real+'">ⓘ</span>'+(edita?'<button type="button" class="addb" data-agadd="real">＋ Adicionar</button>'+sv()+agTools('real'):'')+'</label>'+agHtml(p,'real',edita)+'</div>'+
+      '<h4 class="sec">3 · Treinamentos realizados'+(edita?'<button type="button" class="addb" data-agadd="treinReal">＋ Adicionar</button>'+sv()+agTools('treinReal'):'')+'</h4>'+agHtml(p,'treinReal',edita)+
       '<h4 class="sec">4 · Intercorrências durante o plantão'+(edita?'<button type="button" class="addb" data-rnovo="inter">＋ Adicionar</button>'+sv():'')+'</h4>'+recHtml(p,edita,'inter')+
       '<h4 class="sec">5 · Assuntos e orientações para a troca de turno'+(edita?'<button type="button" class="addb" data-rnovo="recados">＋ Adicionar</button>'+sv():'')+'</h4>'+recHtml(p,edita,'recados')+
       '<h4 class="sec">6 · Assinatura eletrônica <small>(senha do app)</small></h4>'+assHtml(p,edita)+
@@ -645,15 +650,20 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       if(!bid||!sx){m.textContent='Escolha o bombeiro e digite a senha.';return}b.disabled=true;m.textContent='Conferindo…';sync(p);await SALVANDO;
       const r=await sb.rpc('bg_livro_assina',{p_id:p.id,p_papel:k,p_bombeiro:+bid,p_senha:sx});
       if(r.error||!r.data||!r.data.ok){m.textContent='🔴 '+((r.data&&r.data.msg)||(r.error&&r.error.message)||'Não assinou.');b.disabled=false;return}recarrega()});
-    document.querySelectorAll('[data-agadd="real"],[data-agadd="treinReal"]').forEach(b=>b.onclick=()=>{AGF={k:b.dataset.agadd,i:-1,d:dISO(p.data),hi:'',hf:'',l:'',m:'',n:1};folha();setTimeout(()=>{const i=document.querySelector('[data-agf="hi"]');if(i)i.focus()},50)});
-    document.querySelectorAll('[data-agf]').forEach(i=>i.oninput=()=>{if(AGF)AGF[i.dataset.agf]=i.value;const m=g('#agfMsg');if(m)m.textContent=''});
-    document.querySelectorAll('[data-agedit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.agedit,k=b.dataset.k||'real',x=p[k][i];AGF={k,i,d:x.d||'',hi:x.hi||'',hf:x.hf||'',l:x.l||'',m:x.m||'',n:x.n||1};folha()});
+    const agVazio=(k,i)=>{const x=i>=0?p[k][i]:{};return {i,d:i>=0?x.d||'':dISO(p.data),hi:x.hi||'',hf:x.hf||'',l:x.l||'',m:x.m||'',n:x.n||1}};
+    document.querySelectorAll('[data-agadd="real"],[data-agadd="treinReal"]').forEach(b=>b.onclick=()=>{AGF={k:b.dataset.agadd,it:[agVazio(b.dataset.agadd,-1)]};folha();setTimeout(()=>{const i=document.querySelector('[data-agf="0|hi"]');if(i)i.focus()},50)});
+    document.querySelectorAll('[data-agf]').forEach(i=>i.oninput=()=>{if(AGF){const [j,f]=i.dataset.agf.split('|');AGF.it[+j][f]=i.value}const m=g('#agfMsg');if(m)m.textContent=''});
+    document.querySelectorAll('[data-agck]').forEach(c=>c.onchange=()=>{const k=c.dataset.agck,S=AGS[k]||(AGS[k]=new Set()),i=+c.dataset.i;if(c.checked)S.add(i);else S.delete(i);c.closest('tr').classList.toggle('sel',c.checked);const a=document.querySelector('[data-agall="'+k+'"]');if(a)a.checked=p[k].every((x,j)=>S.has(j))});
+    document.querySelectorAll('[data-agall]').forEach(c=>c.onchange=()=>{const k=c.dataset.agall;AGS[k]=new Set(c.checked?p[k].map((x,i)=>i):[]);folha()});
+    document.querySelectorAll('[data-agbed]').forEach(b=>b.onclick=()=>{const k=b.dataset.agbed,S=[...(AGS[k]||[])].sort((a,b)=>a-b);if(!S.length){alert('Marque no quadradinho as linhas que quer editar.');return}AGF={k,it:S.map(i=>agVazio(k,i))};folha();const f=document.querySelector('#folha .agfb');if(f)f.scrollIntoView({block:'center'})});
+    document.querySelectorAll('[data-agbdel]').forEach(b=>b.onclick=()=>{const k=b.dataset.agbdel,S=[...(AGS[k]||[])];if(!S.length){alert('Marque no quadradinho as linhas que quer apagar.');return}
+      if(!confirm('Apagar '+(S.length===1?'a linha '+(S[0]+1):'as '+S.length+' linhas marcadas')+'?'))return;p[k]=p[k].filter((x,i)=>!S.includes(i));AGS[k]=new Set();AGF=null;folha()});
     if(g('#agfNo'))g('#agfNo').onclick=()=>{AGF=null;folha()};
-    if(g('#agfOk'))g('#agfOk').onclick=()=>{const x=AGF,ms=g('#agfMsg'),falta=[];if(!x.d)falta.push('data');if(!x.hi)falta.push('hora de início');if(!x.hf)falta.push('hora de fim');if(!(x.l||'').trim())falta.push('local');if(!(x.m||'').trim())falta.push(x.k==='treinReal'?'matéria':'atividade');
-      if(falta.length){ms.textContent='Preencha: '+falta.join(', ')+'.';return}
-      const n=Math.max(1,Math.min(30,+x.n||1)),v={d:x.d,hi:x.hi,hf:x.hf,l:x.l.trim(),m:x.m.trim(),n};
-      const L=p[x.k||'real'];if(x.i>=0)Object.assign(L[x.i],v);else{const u=EU();L.push(Object.assign(v,{por:u.n,mat:u.m,em:agora()}))}
-      L.sort((a,b)=>((a.d||'')+(a.hi||'')).localeCompare((b.d||'')+(b.hi||'')));AGF=null;folha()};
+    if(g('#agfOk'))g('#agfOk').onclick=()=>{const ms=g('#agfMsg'),T=AGF.k==='treinReal';
+      for(let j=0;j<AGF.it.length;j++){const x=AGF.it[j],falta=[];if(!x.d)falta.push('data');if(!x.hi)falta.push('hora de início');if(!x.hf)falta.push('hora de fim');if(!(x.l||'').trim())falta.push('local');if(!(x.m||'').trim())falta.push(T?'matéria':'atividade');
+        if(falta.length){ms.textContent=(AGF.it.length>1?'Linha '+(x.i+1)+': ':'')+'Preencha: '+falta.join(', ')+'.';return}}
+      const Lk=p[AGF.k];AGF.it.forEach(x=>{const v={d:x.d,hi:x.hi,hf:x.hf,l:x.l.trim(),m:x.m.trim(),n:Math.max(1,Math.min(30,+x.n||1))};if(x.i>=0)Object.assign(Lk[x.i],v);else{const u=EU();Lk.push(Object.assign(v,{por:u.n,mat:u.m,em:agora()}))}});
+      Lk.sort((a,b)=>((a.d||'')+(a.hi||'')).localeCompare((b.d||'')+(b.hi||'')));AGS[AGF.k]=new Set();AGF=null;folha()};
     document.querySelectorAll('[data-agadd]:not([data-agadd="real"]):not([data-agadd="treinReal"])').forEach(b=>b.onclick=()=>{const u=EU();p[b.dataset.agadd].push({d:'',hi:'',hf:'',l:'',m:'',n:1,por:u.n,mat:u.m,em:agora()});folha()});
     document.querySelectorAll('[data-ag]').forEach(i=>i.oninput=()=>{const x=p[i.dataset.ag][+i.dataset.i];x[i.dataset.f]=i.value;if(i.dataset.ag==='real'){const h=document.querySelector('[data-hm="'+i.dataset.i+'"]');if(h)h.textContent=hmTxt(x);const t=g('#realTot');if(t)t.innerHTML=totTxt(p)}});
     document.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{if(b.dataset.agdel==='real'||b.dataset.agdel==='treinReal'){AGF=null;if(!confirm(b.dataset.agdel==='real'?'Apagar esta atividade?':'Apagar este treinamento?'))return}p[b.dataset.agdel].splice(+b.dataset.i,1);folha()});
