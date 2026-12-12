@@ -464,7 +464,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   function multiHtml(p,k,lb,edita,dica){
     const nomes=p.extras.map(e=>e.n);
     const ab=!!ABRE.extras;
-    return '<div class="campo"><label class="tit sub3">'+lb+(edita?'<button type="button" class="addb'+(ab?' on':'')+'" data-tg="extras">'+dica+' ▾</button><button type="button" class="addb" data-novoext="extras">＋ Novo bombeiro</button>':'')+'</label>'+
+    return '<div class="campo"><label class="tit sub3">'+lb+(edita?'<button type="button" class="addb'+(ab?' on':'')+'" data-tg="extras" title="'+dica+'">＋ Marcar extra</button><button type="button" class="addb" data-novoext="extras">＋ Novo bombeiro</button>':'')+'</label>'+
       (edita?'<div class="lst" data-pn="extras"'+(ab?'':' hidden')+'><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+
       (EXT.length?'<small style="display:block;margin:8px 0 4px;font-weight:700;color:#4B5B6E;text-transform:uppercase;letter-spacing:.05em">De outros postos</small>'+EXT.map(x=>'<label><input type="checkbox" data-k="extras" value="'+esc(x.rotulo)+'"'+(nomes.includes(x.rotulo)?' checked':'')+'> '+esc(x.rotulo.replace(' · extra',''))+' <small>· mat. '+esc(x.matricula)+'</small></label>').join(''):'')+
       '</div>':'')+
