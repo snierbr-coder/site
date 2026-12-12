@@ -427,7 +427,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const ids=pessoasIds(p),vi=JSON.stringify(ids);if(ids.length&&vi!==p._s.pessoas_ids){p._s.pessoas_ids=vi;salva(p,'pessoas_ids',ids)}}
   const LBL={ab:'🟡 Aberto · trava ',ok:'🟢 Fechado e assinado · ',fe:'🔴 Fechado ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
-  const LVNOVO=new URLSearchParams(location.search).has('novo');
+  const LVNOVO=!new URLSearchParams(location.search).has('antigo');// 12/12/2026: layout novo aprovado pelo Magno (barra em cima); ?antigo=1 mostra a coluna lateral antiga
   function lista(){
     const L=filtra();// Só o botão do plantão mais recente (pedido do Magno, 10/12 20h): os anteriores já estão na lista ao lado. Laranja da logo do SNIER (#E8590C) com letra azul-noite, para chamar atenção.
     // 11/12/2026 (Magno): livro ainda não aberto = LARANJA "Abrir o livro"; livro aberto (sem assinatura) = AMARELO "Livro aberto"; assinou = volta a LARANJA, já com o próximo turno.
