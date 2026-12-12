@@ -649,7 +649,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     document.querySelectorAll('[data-agf]').forEach(i=>i.oninput=()=>{if(AGF)AGF[i.dataset.agf]=i.value;const m=g('#agfMsg');if(m)m.textContent=''});
     document.querySelectorAll('[data-agedit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.agedit,k=b.dataset.k||'real',x=p[k][i];AGF={k,i,d:x.d||'',hi:x.hi||'',hf:x.hf||'',l:x.l||'',m:x.m||'',n:x.n||1};folha()});
     if(g('#agfNo'))g('#agfNo').onclick=()=>{AGF=null;folha()};
-    if(g('#agfOk'))g('#agfOk').onclick=()=>{const x=AGF,ms=g('#agfMsg'),falta=[];if(!x.d)falta.push('data');if(!x.hi)falta.push('hora de início');if(!x.hf)falta.push('hora de fim');if(!(x.l||'').trim())falta.push('local');if(!(x.m||'').trim())falta.push('atividade');
+    if(g('#agfOk'))g('#agfOk').onclick=()=>{const x=AGF,ms=g('#agfMsg'),falta=[];if(!x.d)falta.push('data');if(!x.hi)falta.push('hora de início');if(!x.hf)falta.push('hora de fim');if(!(x.l||'').trim())falta.push('local');if(!(x.m||'').trim())falta.push(x.k==='treinReal'?'matéria':'atividade');
       if(falta.length){ms.textContent='Preencha: '+falta.join(', ')+'.';return}
       const n=Math.max(1,Math.min(30,+x.n||1)),v={d:x.d,hi:x.hi,hf:x.hf,l:x.l.trim(),m:x.m.trim(),n};
       const L=p[x.k||'real'];if(x.i>=0)Object.assign(L[x.i],v);else{const u=EU();L.push(Object.assign(v,{por:u.n,mat:u.m,em:agora()}))}
