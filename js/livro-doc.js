@@ -73,7 +73,7 @@
     const F=ps.fun||{},fn=[];if(+F.op)fn.push('Operador: '+quem(+F.op));if(+F.base&&+F.base!==+F.op)fn.push('Base: '+quem(+F.base));
     return {post,alm,at,fun:fn,noite:String(ps.noite||'').trim()}};
   // Grade horizontal compacta (livro e PDF, 10/12/2026): linhas = postos + almoço; colunas = horas em que algo acontece; legenda dos números em uma linha
-  G.postosGrade=function(ps){if(!ps||!ps.postos)return '';const H0=+ps.h0||(ps.turno==='noturno'?19:8),nm=ps.nm||{},F=ps.fun||{},e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  G.postosGrade=function(ps,opt){opt=opt||{};if(!ps||!ps.postos)return '';const H0=+ps.h0||(ps.turno==='noturno'?19:8),nm=ps.nm||{},F=ps.fun||{},e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const COR={1:'#D97C8C',2:'#0070C0',3:'#00A040',4:'#E00000',5:'#8C8C8C',6:'#7030A0',7:'#C76A00',8:'#0F8A8A',9:'#B0287A',10:'#4A5A8A'};
     const P=ps.postos.filter(p=>!(ps.off||{})[p]),G=ps.g||{},alm=ps.alm||{};let n=0;P.forEach(p=>n=Math.max(n,(G[p]||[]).length));
     const usa=i=>P.some(p=>{const v=(G[p]||[])[i];return typeof v==='number'||v==='N'})||((alm[H0+i]||[]).length>0);
@@ -85,9 +85,12 @@
     h+='<tr><td style="'+td+'text-align:left;padding-left:6px;background:#F3ECFA">'+(ps.turno==='noturno'?'Janta':'Almoço')+'</td>'+cols.map(i=>'<td style="'+td+'background:#F3ECFA">'+((alm[H0+i]||[]).join(','))+'</td>').join('')+'</tr></table>';
     const num=[...new Set([].concat(...P.map(p=>(G[p]||[]).filter(v=>typeof v==='number')),...Object.values(alm),Object.keys(ps.at||{}).filter(k=>String(ps.at[k]||'').trim()).map(Number)))].sort((x,y)=>x-y);
     const rot=b=>+F.op===b?' (Operador)':+F.base===b?' (Base)':'';
+    // 12/12/2026 (Magno): na tela do livro, Bombeiros à esquerda e Atividades à direita na mesma linha (opt.linha); o PDF continua igual
+    if(opt.linha)h+='<div style="display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline">';
     if(num.length)h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Bombeiros:</b> '+num.map(b=>'<b>'+b+'</b> '+e(String(nm[b]||'').trim()||'—')+rot(b)).join(' · ')+'</div>';
     const at=num.filter(b=>String((ps.at||{})[b]||'').trim());
-    if(at.length)h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Atividades:</b> '+at.map(b=>'<b>'+b+'</b> '+e(String(ps.at[b]).trim())).join(' · ')+'</div>';
+    if(at.length)h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0'+(opt.linha?';margin-left:auto;text-align:right':'')+'"><b>Atividades:</b> '+at.map(b=>'<b>'+b+'</b> '+e(String(ps.at[b]).trim())).join(' · ')+'</div>';
+    if(opt.linha)h+='</div>';
     if(String(ps.noite||'').trim())h+='<div style="font:12px/1.5 Arial,sans-serif;margin:4px 0"><b>Noite:</b> '+e(String(ps.noite).trim())+'</div>';
     return h};
 

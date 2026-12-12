@@ -287,7 +287,7 @@ label.sub3{display:flex!important;align-items:center;gap:8px 10px;flex-wrap:wrap
 <script>document.documentElement.style.visibility='hidden'</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/auth.js"></script>
-<script src="/js/livro-doc.js?v=20261211c"></script>
+<script src="/js/livro-doc.js?v=20261212a"></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
 window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
 <script>
@@ -507,7 +507,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const num=t=>(t.match(/\d+/g)||[]).join(' ');
   const parecida=t=>{const k=chave(t);if(!k)return null;for(const c of CAT){const kc=chave(c);if(kc===k)return c;if(num(k)!==num(kc))continue;const lim=Math.min(k.length,kc.length)>=8?2:1;if(dist(k,kc)<=lim)return c}return null};
   // Item 2 (10/12/2026): Programação de atividades vem da aba própria (postos, horários, almoço, atividades). Livros antigos com a lista antiga continuam mostrando a lista antiga.
-  function progNovo(p,edita){const g=window.postosGrade?postosGrade(p.postos):'';
+  function progNovo(p,edita){const g=window.postosGrade?postosGrade(p.postos,{linha:true}):'';
     const h='<h4 class="sec">2 · Programação de atividades'+(edita?'<button type="button" class="addb" data-irpostos>✏️ Abrir a aba Programação de atividades</button>':'')+'</h4><div class="campo">';
     if(!g)return h+'<div class="caixa"><span class="ch nada">Programação de atividades não preenchida'+(edita?' · use a aba Programação de atividades':'')+'</span></div></div>';
     return h+'<div style="overflow-x:auto"><div style="min-width:560px">'+g+'</div></div></div>'}
