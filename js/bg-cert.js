@@ -212,10 +212,11 @@
     [/Fauna/i,'Manejo de Fauna'],[/C[âa]meras? T[ée]rmica/i,'Câmera Térmica'],[/Motosserra/i,'NR 12 Motosserra'],[/Desencarceramento/i,'Desencarceramento'],
     [/OPERADOR DE VE[ÍI]CULO/i,'Operador VE'],[/NT ?07/i,'NT07 BPC'],[/^BREC/i,'BREC']];
   // Validade (Magno, 11/12/2026): tirada da planilha do Guilherme (vencimento − conclusão no EAD, 40+ casos). Sem dado = "a definir".
-  const VAL={'DEA':'1 ano','NR 33<br>Trabalho':'1 ano','NR 10':'2 anos','NR 35 Altura':'2 anos'};
+  const VAL={'DEA':'1 ano','NR 33<br>Trabalho':'1 ano','NR 33 Vigia':'1 ano','NR 10':'2 anos','NR 35 Altura':'2 anos','C. Conduta BG':'2 anos','M. Térmica VE':'1 ano'};
+  // Só os cursos exigidos no contrato da BG (Guilherme/Magno, 11/12/2026). Os outros ficam no EAD, só não aparecem aqui.
   const valid=n=>{const r=regra(n);return r&&r[1]&&VAL[r[1]]?'validade '+VAL[r[1]]:'validade a definir'};
   const regra=n=>NOMES.find(([re])=>re.test(n));
-  const oculto=n=>{const r=regra(n);return !!r&&r[1]===null};
+  const oculto=n=>{const r=regra(n);return !(r&&r[1]&&VAL[r[1]])};
   const curto=n=>{const r=regra(n);return r&&r[1]?r[1]:esc(n.replace(/^\d+\s*[-–]\s*/,''))};
   const dBR2=s=>{const d=new Date(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2)};
   async function ead(){
