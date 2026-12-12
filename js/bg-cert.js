@@ -206,14 +206,14 @@
   const GRUPOS={SVV:'SVV · Shopping Vila Velha'};
   const PRINC=[/Desfibrilador/i,/^NR ?10/i,/NR ?33/i,/NR ?35/i];
   // Nomes curtos das colunas do EAD (Magno, 11/12/2026). null = curso fora da tabela (não apaga nada no EAD).
-  const NOMES=[[/^18 - NR 35/i,null],[/^35 - NR 10/i,null],[/AVALIA[ÇC][ÕO]ES.*BOMBEIRO/i,null],[/M[óo]dulo Auxiliar/i,null],
-    [/Desfibrilador/i,'DEA'],[/^14 - NR 33/i,'NR 33 Vigia'],[/NR ?33/i,'NR 33<br>Trabalho'],[/NR ?10/i,'NR 10'],[/NR ?35/i,'NR 35 Altura'],
+  const NOMES=[[/^18\s*[-–]\s*NR ?35/i,null],[/^35\s*[-–]\s*NR ?10/i,null],[/AVALIA[ÇC][ÕO]ES.*BOMBEIRO/i,null],[/M[óo]dulo Auxiliar/i,null],
+    [/Desfibrilador/i,'DEA'],[/^14\s*[-–]\s*NR ?33|Vigia/i,'NR 33 Vigia'],[/NR ?33/i,'NR 33<br>Trabalho'],[/NR ?10/i,'NR 10'],[/NR ?35/i,'NR 35 Altura'],
     [/Conduta/i,'C. Conduta BG'],[/Mantas T[ée]rmicas/i,'M. Térmica VE'],[/NR\W*0?6/i,'NR 6 EPI'],[/Primeiros Socorros/i,'Primeiros Socorros'],
     [/Fauna/i,'Manejo de Fauna'],[/C[âa]meras? T[ée]rmica/i,'Câmera Térmica'],[/Motosserra/i,'NR 12 Motosserra'],[/Desencarceramento/i,'Desencarceramento'],
     [/OPERADOR DE VE[ÍI]CULO/i,'Operador VE'],[/NT ?07/i,'NT07 BPC'],[/^BREC/i,'BREC']];
   const regra=n=>NOMES.find(([re])=>re.test(n));
   const oculto=n=>{const r=regra(n);return !!r&&r[1]===null};
-  const curto=n=>{const r=regra(n);return r&&r[1]?r[1]:esc(n.replace(/^\d+ - /,''))};
+  const curto=n=>{const r=regra(n);return r&&r[1]?r[1]:esc(n.replace(/^\d+\s*[-–]\s*/,''))};
   const dBR2=s=>{const d=new Date(s);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2)};
   async function ead(){
     const box=$('#ctEad');
