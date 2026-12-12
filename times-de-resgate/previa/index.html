@@ -109,6 +109,7 @@ main.tr{max-width:1280px;padding-top:18px}
 .livro{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
 @media(max-width:860px){.livro{grid-template-columns:1fr}}
 .lista{display:flex;flex-direction:column;gap:8px}
+.livro.lvn{grid-template-columns:1fr}.livro.lvn .lista{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:8px 10px}.lvn .lista .btn{width:auto!important;margin:0!important;flex:0 0 auto}.lvn .lista select{font:13.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:8px;padding:6px 8px;min-height:40px;background:#fff;color:#0F2A44}.lvn #fDataS{flex:0 0 120px}.lvn #fTurno,.lvn #fTime{flex:0 0 105px}.lvn #fLivro{flex:1 1 360px;min-width:0;font-weight:600}
 .pl{background:#fff;border:1px solid #DCE3EA;border-radius:12px;padding:10px 14px;text-align:left;cursor:pointer;font:14px Inter,sans-serif;color:#0F2A44}
 .pl.on{border-color:#1F273F;box-shadow:0 0 0 2px #FCE61A}
 .pl b{display:block;font-size:15px}.pl small{display:block;margin-top:4px;font-weight:600}
@@ -426,6 +427,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const ids=pessoasIds(p),vi=JSON.stringify(ids);if(ids.length&&vi!==p._s.pessoas_ids){p._s.pessoas_ids=vi;salva(p,'pessoas_ids',ids)}}
   const LBL={ab:'🟡 Aberto · trava ',ok:'🟢 Fechado e assinado · ',fe:'🔴 Fechado ',li:'🔓 Liberado: '};
   const filtra=()=>{const d=(lista.d||'').trim(),t=lista.fTurno||'',e=lista.fTime||'';return PL.map((p,i)=>[p,i]).filter(([p])=>(!d||p.data.includes(d))&&(!t||p.turno===t)&&(!e||p.time===e))};
+  const LVNOVO=new URLSearchParams(location.search).has('novo');
   function lista(){
     const L=filtra();// Só o botão do plantão mais recente (pedido do Magno, 10/12 20h): os anteriores já estão na lista ao lado. Laranja da logo do SNIER (#E8590C) com letra azul-noite, para chamar atenção.
     // 11/12/2026 (Magno): livro ainda não aberto = LARANJA "Abrir o livro"; livro aberto (sem assinatura) = AMARELO "Livro aberto"; assinou = volta a LARANJA, já com o próximo turno.
@@ -435,6 +437,21 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const est='width:100%;margin-bottom:6px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;padding:6px 10px;color:#0B1B33;';
     const ab=ABL.map(([p,i])=>'<button type="button" class="btn" style="'+est+'background:#F5C518;border:2px solid #C9A100" title="Livro aberto: toque para ver" data-vai="'+i+'">📖 Time '+esc(p.time)+' · Livro aberto '+p.data.slice(0,5)+(p.turno==='Diurno'?' ☀':' 🌙')+'</button>').join('')+
       ULT.map(a=>'<button type="button" class="btn" style="'+est+'background:#E8590C;border:2px solid #C2410C" title="'+(a.turno==='diurno'?'Diurno':'Noturno')+'" data-abre="'+a.data+'|'+a.turno+'">📖 '+(a.equipe?'Time '+nmEq(a.equipe)+' · ':'')+'Abrir o livro '+dBR(a.data).slice(0,5)+(a.turno==='diurno'?' ☀':' 🌙')+'</button>').join('');
+    if(LVNOVO){const lv=document.querySelector('#pLivro .livro');if(lv)lv.classList.add('lvn');
+      // 12/12/2026 (prévia do Magno): barra única em cima (livro aberto · data · turno · time · lista de livros) e o livro na largura toda
+      const DT=[...new Set(PL.map(p=>p.data))].sort((a,b)=>b.split('/').reverse().join('').localeCompare(a.split('/').reverse().join('')));
+      const LF=PL.map((p,i)=>[p,i]).filter(([p])=>(!lista.ds||p.data===lista.ds)&&(!lista.fTurno||p.turno===lista.fTurno)&&(!lista.fTime||p.time===lista.fTime));
+      const txt=p=>p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+' · Efetivo '+p.efetivo+(p.passou?' · passou '+p.passou:'')+' · '+LBL[p.cor]+(p.st==='li'?p.lib:p.fim);
+      $('#lista').innerHTML=ab+'<select id="fDataS" aria-label="Data"><option value="">Data</option>'+DT.map(d=>'<option'+(d===lista.ds?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select>'+
+        '<select id="fTurno" aria-label="Turno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime" aria-label="Time"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select>'+
+        '<select id="fLivro" aria-label="Livro">'+(LF.some(([p,i])=>i===SEL)?'':'<option value="">'+(LF.length?'Escolha o livro ('+LF.length+')':'Nenhum livro com esse filtro')+'</option>')+LF.map(([p,i])=>'<option value="'+i+'"'+(i===SEL?' selected':'')+'>'+esc(txt(p))+'</option>').join('')+'</select>';
+      ['fTurno','fTime'].forEach(k=>{$('#'+k).value=lista[k]||'';$('#'+k).onchange=()=>{lista[k]=$('#'+k).value;lista()}});
+      $('#fDataS').onchange=()=>{lista.ds=$('#fDataS').value;lista()};
+      $('#fLivro').onchange=()=>{const v=$('#fLivro').value;if(v==='')return;sync(PL[SEL]);SEL=+v;lista();folha()};
+      document.querySelectorAll('[data-vai]').forEach(b=>b.onclick=()=>{sync(PL[SEL]);SEL=+b.dataset.vai;lista();folha()});
+      document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=async()=>{const [d,t]=b.dataset.abre.split('|');b.disabled=true;sync(PL[SEL]);await SALVANDO;
+        const r=await sb.rpc('bg_livro_abre',{p_data:d,p_turno:t});if(r.error){alert(r.error.message);b.disabled=false;return}await recarrega(r.data)});
+      return}
     $('#lista').innerHTML=ab+'<div class="flt"><input id="fData" placeholder="Data (ex.: 06/12)" value="'+esc(lista.d||'')+'"><select id="fTurno"><option value="">Turno</option><option>Diurno</option><option>Noturno</option></select><select id="fTime"><option value="">Time</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></div>'+
       (L.length?L.map(([p,i])=>'<button type="button" class="pl k-'+p.cor+(i===SEL?' on':'')+'" data-i="'+i+'"><b>'+p.data.slice(0,5)+' · '+p.turno+' · Time '+p.time+'</b>Efetivo '+p.efetivo+(p.passou?' · passou '+esc(p.passou):'')+'<small class="'+p.cor+'">'+LBL[p.cor]+(p.st==='li'?p.lib:p.fim)+'</small></button>').join(''):'<p class="nota">Nenhum plantão com esse filtro.</p>');
     ['fTurno','fTime'].forEach(k=>{$('#'+k).value=lista[k]||'';$('#'+k).onchange=()=>{lista[k]=$('#'+k).value;lista()}});
