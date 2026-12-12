@@ -116,6 +116,7 @@ main.tr{max-width:1280px;padding-top:18px}
 .pl.k-ok{border-left:6px solid #1E8E4E}.pl.k-fe{border-left:6px solid #D32F2F}.pl.k-ab{border-left:6px solid #F5C518}.pl.k-li{border-left:6px solid #1F4E9A}
 .folha{background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:18px 20px}
 .folha h3{font:700 20px 'Space Grotesk',sans-serif;margin:0 0 2px}.folha .sub2{color:#4B5B6E;font-size:14px;margin:0 0 12px}
+.fl2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}.folha .fl2 .sub2{margin:0}.fl2 .aviso{margin:0;flex:0 1 auto;max-width:640px}
 .aviso{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .aviso.ab{background:#E3F5EA;color:#14532D;border:1px solid #BFE5CC}.aviso.ok{background:#E3F5EA;color:#14532D;border:1px solid #9FD8B4}.aviso.fe{background:#FDE2E2;color:#7F1D1D;border:1px solid #F5B5B5}.aviso.li{background:#E3EDFB;color:#1F3F78;border:1px solid #BCD0F0}
 .aviso .sp{flex:1}
@@ -181,7 +182,7 @@ details.dd[open] summary{background:#EEF3FB}
 .prog .pa{display:block;margin-top:4px;color:#0F2A44;font-size:15px}.prog .px{position:static!important;margin-left:auto}
 h4.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h4.sec small{font-weight:500;color:#4B5B6E}
 .addb{margin-left:auto;font:600 13px Inter,sans-serif;color:#1F4E9A;background:#fff;border:1px dashed #9FB3D1;border-radius:8px;padding:5px 10px;cursor:pointer}.addb:hover{background:#EEF3FB}
-label.sub3{display:flex!important;align-items:center;gap:10px}label.sub3 .addb{text-transform:none;letter-spacing:0}
+label.sub3{display:flex!important;align-items:center;gap:8px 10px;flex-wrap:wrap}label.sub3 .addb+.addb{margin-left:0}.addb.on{background:#EEF3FB}.tr2[hidden],.lst[hidden]{display:none!important}label.sub3 .addb{text-transform:none;letter-spacing:0}
 .rcs{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .rc{display:grid;grid-template-columns:34px 1fr auto auto;gap:6px;align-items:start;border:1px solid #C9D2DE;border-radius:8px;background:#fff;padding:7px 8px}
 .rc .rn{font:700 15px 'Space Grotesk',sans-serif;color:#1F273F;padding-top:2px}.rc .rt{font:15px/1.5 Inter,sans-serif;color:#0F2A44;white-space:pre-wrap;word-break:break-word}.rc .rt.clk{cursor:text}
@@ -351,7 +352,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 <script>
 (function(){
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={};
+  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={},ABRE={},ABRE_SEL=-1;
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
   const KEYS=['efetivo','nomes','trocas','extras','folgas','atest','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
@@ -454,17 +455,19 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       opt=(s,lst,extra,tail)=>'<option value="">'+s+'</option>'+(extra||'')+lst.map(n=>'<option'+(n===pre?' selected':'')+'>'+esc(n)+'</option>').join('')+(tail||'');
     const A=F?'Bombeiro de folga':AT?'Bombeiro de atestado':'Bombeiro do turno',B=F?'Quem cobre a folga':AT?'Bombeiro substituto':'Bombeiro da troca',btn=F?'＋ Registrar folga':AT?'＋ Registrar atestado':'＋ Registrar troca',vazio=F?'✔ Nenhuma folga programada':AT?'✔ Nenhum bombeiro de atestado':'✔ Não houve trocas',seta=F?' ← cobre ':' ⇄ ';
     const semC=F?'<option value="—">Sem cobertura</option>':AT?'<option value="—">Sem substituto</option>':'';
-    return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"'+(pre?' open':'')+'><summary>'+btn+'</summary><div class="tr2"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt(turno.length?'Escolha (quem está no turno)…':'Preencha o efetivo primeiro',turno)+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',(F||AT)?TODOS:fora,semC,ext)+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div></details> <button type="button" class="addb" data-novoext="'+key+'">＋ Novo bombeiro</button>':'')+
+    const ab=!!(pre||ABRE[key]);
+    return '<div class="campo"><label class="tit sub3">'+lb+(edita?'<button type="button" class="addb'+(ab?' on':'')+'" data-tg="'+key+'">'+btn+'</button><button type="button" class="addb" data-novoext="'+key+'">＋ Novo bombeiro</button>':'')+'</label>'+
+      (edita?'<div class="tr2" data-pn="'+key+'"'+(ab?'':' hidden')+'><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button><label>'+A+'<select id="'+key+'A">'+opt(turno.length?'Escolha (quem está no turno)…':'Preencha o efetivo primeiro',turno)+'</select></label><label>'+B+'<select id="'+key+'B">'+opt('Escolha…',(F||AT)?TODOS:fora,semC,ext)+'</select></label><button type="button" class="btn" data-ok="'+key+'">Registrar</button></div>':'')+
       (edita&&NX&&NX.k===key?nxHtml(key):'')+
       '<div class="caixa">'+(p[key].length?p[key].map((t,k)=>'<span class="ch tr"><b>'+esc(t.t)+'</b>'+(F?' · folga · cobre: '+esc(t.x):AT?' · atestado · substituto: '+esc(t.x):seta+esc(t.x))+(edita?' <button type="button" data-rt="'+k+'" data-key="'+key+'" title="Tirar">✕</button>':'')+'</span>').join(''):'<span class="ch nada">'+vazio+'</span>')+'</div></div>';
   }
   function multiHtml(p,k,lb,edita,dica){
     const nomes=p.extras.map(e=>e.n);
-    return '<div class="campo"><label>'+lb+'</label>'+
-      (edita?'<details class="dd"><summary>'+dica+' ▾</summary><div class="lst"><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+
+    const ab=!!ABRE.extras;
+    return '<div class="campo"><label class="tit sub3">'+lb+(edita?'<button type="button" class="addb'+(ab?' on':'')+'" data-tg="extras">'+dica+' ▾</button><button type="button" class="addb" data-novoext="extras">＋ Novo bombeiro</button>':'')+'</label>'+
+      (edita?'<div class="lst" data-pn="extras"'+(ab?'':' hidden')+'><button type="button" class="fx" title="Fechar" aria-label="Fechar">✕</button>'+TODOS.map(n=>{const no=(p.nomes||[]).includes(n);return '<label'+(no?' class="usado" style="color:#B91C1C;text-decoration:line-through" title="Já está no turno: não faz extra"':'')+'><input type="checkbox" data-k="extras" value="'+esc(n)+'"'+(nomes.includes(n)?' checked':'')+(no?' disabled':'')+'> '+esc(n)+(no?' <small>(no turno)</small>':'')+'</label>'}).join('')+
       (EXT.length?'<small style="display:block;margin:8px 0 4px;font-weight:700;color:#4B5B6E;text-transform:uppercase;letter-spacing:.05em">De outros postos</small>'+EXT.map(x=>'<label><input type="checkbox" data-k="extras" value="'+esc(x.rotulo)+'"'+(nomes.includes(x.rotulo)?' checked':'')+'> '+esc(x.rotulo.replace(' · extra',''))+' <small>· mat. '+esc(x.matricula)+'</small></label>').join(''):'')+
-      '</div></details> <button type="button" class="addb" data-novoext="extras">＋ Novo bombeiro</button>':'')+
+      '</div>':'')+
       (edita&&NX&&NX.k==='extras'?nxHtml('extras'):'')+
       (p.extras.length?'<div class="exl">'+p.extras.map((e,i)=>'<div class="exr"><b>'+esc(e.n)+'</b>'+(edita?'<input data-mot="'+i+'" placeholder="Motivo deste bombeiro extra (ex.: evento na praça central)" value="'+esc(e.m)+'"><button type="button" data-rx="'+i+'" title="Tirar">✕</button>':'<span>'+esc(e.m||'—')+'</span>')+'</div>').join('')+'</div>':'<div class="caixa"><span class="ch nada">Nenhum bombeiro extra</span></div>')+'</div>';
   }
@@ -557,6 +560,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const p=PL[SEL];if(!p){$('#folha').innerHTML='<p class="nota">Nenhum livro ainda. Use o botão <b>📖 Abrir o livro</b> ao lado (aparece 1 hora antes do turno).</p>';return}
     // 10/12/2026: intercorrências antigas (texto simples) num livro aberto viram item com destino "próximo turno" e entram na checagem
     if(p.edita&&proximoDe(p))p.inter=p.inter.map(x=>typeof x==='string'&&x.trim()?Object.assign(recObj(p,x),{id:novoId()}):x);
+    if(ABRE_SEL!==SEL){ABRE={};ABRE_SEL=SEL}
     sync(p);const adm=NIVEL==='adm',edita=p.edita,dis=edita?'':' disabled';
     let av='';
     if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Você pode ler este livro.')+'</span></div>';
@@ -564,7 +568,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     if(p.st==='li')av='<div class="aviso li"><span><b>Status:</b> 🔓 Liberado pelo administrativo para edição: <b>'+p.lib+'</b>. Depois disso trava de novo sozinho.</span><span class="sp"></span>'+(adm?'<button type="button" class="btn sec" id="bTrava">🔒 Travar agora</button>':'')+'</div>';
     const lib=adm?'<div class="libera" id="pLib"><label>Liberar de<input type="datetime-local" value="'+dtl(0)+'"></label><label>até<input type="datetime-local" value="'+dtl(2)+'"></label><button type="button" class="btn" id="bOk">Liberar</button><button type="button" class="btn sec" id="bCan">Cancelar</button></div>':'';
     const _set=h=>{$('#folha').innerHTML=h;document.querySelectorAll('#folha .campo>label').forEach(l=>{if(/^\s*\d+(\.\d+)?[\s.]/.test(l.textContent))l.classList.add('tit')})};
-    _set('<div class="fh"><div><h3>Plantão '+p.data+'</h3><p class="sub2">Turno '+p.turno+' · '+(p.turno==='Diurno'?'7h às 19h':'19h às 7h')+' · Time '+p.time+'</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><small id="salvoMsg" class="nota" style="margin:0"></small></div></div>'+av+lib+
+    _set('<div class="fh"><div style="flex:1;min-width:0"><h3>Plantão '+p.data+'</h3><div class="fl2"><p class="sub2">Turno '+p.turno+' · '+(p.turno==='Diurno'?'7h às 19h':'19h às 7h')+' · Time '+p.time+'</p>'+av+'</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><small id="salvoMsg" class="nota" style="margin:0"></small></div></div>'+lib+
       '<div class="g3">'+inp('Turno',p.turno,' disabled','','automático')+inp('Time',p.time,' disabled','','da escala')+inp('Data',p.data,' disabled','','automático')+'</div>'+
       '<h4 class="sec">1 · Efetivo e recursos'+(edita?sv():'')+'</h4><div>'+'<div class="campo"><label>1. Efetivo total no plantão <span class="esc">da escala</span></label><div class="efrow"><div class="step" title="Quantidade de bombeiros"><button type="button" data-ef="-1"'+dis+' aria-label="Diminuir">▼</button><output>'+p.efetivo+'</output><button type="button" data-ef="1"'+dis+' aria-label="Aumentar">▲</button></div>'+slotsHtml(p,edita)+'</div></div>'+'</div>'+
       parHtml(p,'trocas','1.1 Trocas de plantão',edita)+multiHtml(p,'extras','1.2 Bombeiro extra',edita,'Marque quem está a mais neste plantão')+parHtml(p,'folgas','1.3 Folga programada',edita)+parHtml(p,'atest','1.4 Bombeiros de atestado',edita)+
@@ -588,8 +592,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{p.efetivo=Math.max(0,Math.min(30,p.efetivo+ +b.dataset.ef));ajustaNomes(p);folha()});
     document.querySelectorAll('input[data-sl]').forEach(c=>c.onchange=()=>{const k=+c.dataset.sl;p.nomes[k]=c.checked?c.value:'';folha()});
     document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{p[b.dataset.key].splice(+b.dataset.rt,1);folha()});
-    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ok,F=k==='folgas',AT=k==='atest',t=g('#'+k+'A').value,x=g('#'+k+'B').value;if(!t||!x){alert(F?'Escolha o bombeiro de folga e quem cobre (ou Sem cobertura).':AT?'Escolha o bombeiro de atestado e o substituto (ou Sem substituto).':'Escolha o bombeiro do turno e o bombeiro da troca.');return}if(t===x){alert('Escolha duas pessoas diferentes.');return}p[k].push({t,x});delete PRE[k];folha()});
-    document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));folha();const d=document.querySelector('#folha details.dd:has(input[data-k])');if(d)d.open=true});
+    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ok,F=k==='folgas',AT=k==='atest',t=g('#'+k+'A').value,x=g('#'+k+'B').value;if(!t||!x){alert(F?'Escolha o bombeiro de folga e quem cobre (ou Sem cobertura).':AT?'Escolha o bombeiro de atestado e o substituto (ou Sem substituto).':'Escolha o bombeiro do turno e o bombeiro da troca.');return}if(t===x){alert('Escolha duas pessoas diferentes.');return}p[k].push({t,x});delete PRE[k];ABRE[k]=false;folha()});
+    document.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)p.extras.push({n:c.value,m:''});else p.extras=p.extras.filter(e=>e.n!==c.value);p.extras.sort((a,b)=>a.n.localeCompare(b.n));ABRE.extras=true;folha()});
     document.querySelectorAll('[data-mot]').forEach(i=>i.oninput=()=>p.extras[+i.dataset.mot].m=i.value);
     document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{p.extras.splice(+b.dataset.rx,1);folha()});
     document.querySelectorAll('[data-novoext]').forEach(b=>b.onclick=()=>{NX={n:'',m:'',e:'',t:'',k:b.dataset.novoext||'extras'};folha();setTimeout(()=>{const i=$('#nxN');if(i)i.focus()},50)});
@@ -633,7 +637,8 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       g('#atAdd').onclick=add;g('#atNova').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}}
     document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{p.prog.splice(+b.dataset.pr,1);folha()});
     document.querySelectorAll('input[data-pb]').forEach(c=>c.onchange=()=>{const i=+c.dataset.pb,l=p.prog[i].b;if(c.checked)l.push(c.value);else l.splice(l.indexOf(c.value),1);l.sort();folha();const d=document.querySelectorAll('#folha .pdd')[i];if(d)d.open=true});
-    document.querySelectorAll('#folha .fx').forEach(b=>b.onclick=()=>{b.closest('details').open=false});
+    document.querySelectorAll('#folha .fx').forEach(b=>b.onclick=()=>{const pn=b.closest('[data-pn]');if(pn){pn.hidden=true;ABRE[pn.dataset.pn]=false;const t=document.querySelector('#folha [data-tg="'+pn.dataset.pn+'"]');if(t)t.classList.remove('on');return}b.closest('details').open=false});
+    document.querySelectorAll('#folha [data-tg]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.tg,pn=document.querySelector('#folha [data-pn="'+k+'"]');if(!pn)return;pn.hidden=!pn.hidden;ABRE[k]=!pn.hidden;b.classList.toggle('on',!pn.hidden)});
   }
   const agPdf=(tt,L,c)=>'<h2>'+tt+'</h2><table><tr><th style="width:8mm">Nº</th><th>Data</th><th>Horário</th><th>Local</th><th>'+c+'</th><th>Adicionado por</th></tr>'+(L.length?L.map((x,i)=>'<tr><td><b>'+String(i+1).padStart(2,'0')+'</b></td><td>'+dBR(x.d)+'</td><td>'+esc(x.hi)+' – '+esc(x.hf)+'</td><td>'+esc(x.l)+'</td><td>'+esc(x.m)+'</td><td>'+esc(x.por)+(x.mat&&x.mat!=='—'?' ('+esc(x.mat)+')':'')+'<br><small>'+esc(x.em)+'</small></td></tr>').join(''):'<tr><td colspan="6">—</td></tr>')+'</table>';
   const qrLib=()=>window.qrcode?Promise.resolve():new Promise((ok,er)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';x.onload=ok;x.onerror=er;document.head.append(x)});
