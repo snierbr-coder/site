@@ -197,6 +197,7 @@ label.sub3{display:flex!important;align-items:center;gap:8px 10px;flex-wrap:wrap
 .abox.ok{border-color:#1F9D55!important;box-shadow:0 0 0 2px #BFE5CC}.abox.err{border-color:#DC2626!important;box-shadow:0 0 0 2px #F5B5B5}
 .vst{font:600 13.5px Inter,sans-serif;color:#4B5B6E;margin-top:2px}.g2.m0 .campo{margin-bottom:6px}.nota.err{color:#B91C1C}
 .agn{font:700 15px 'Space Grotesk',sans-serif;color:#1F273F;padding-bottom:7px}
+.agtw{overflow-x:auto;margin-bottom:10px}.agt{width:100%;border-collapse:collapse;font:13.5px/1.35 Inter,sans-serif;color:#0F2A44}.agt th{background:#E9EDF2;color:#1F273F;font:700 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 6px;text-align:center;border:1px solid #DCE3EA;white-space:nowrap}.agt td{border:1px solid #DCE3EA;padding:6px;text-align:center;vertical-align:middle;background:#fff}.agt td.at{text-align:left}.agt td.nw{white-space:nowrap}.agt td.ac{white-space:nowrap;width:1%}.agt .nb{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#1F4E79;color:#fff;font:700 12px Inter,sans-serif;border:2px solid #0F2A44}.agt .ed{border:0;background:none;cursor:pointer;font-size:14px;padding:2px 4px}.agt .ed:hover{background:#EEF3FB;border-radius:6px}.agfb{background:#F4F6FA;border:1px solid #DCE3EA;border-radius:10px;padding:10px;margin:6px 0 10px}.agl.agfm{grid-template-columns:150px 210px minmax(0,1fr) minmax(0,1.4fr) 70px}@media(max-width:860px){.agl.agfm{grid-template-columns:1fr 1fr}.agl.agfm>label:nth-child(4){grid-column:1/-1}}
 .agl{display:grid;grid-template-columns:30px 150px 210px 1fr 1.4fr auto;gap:8px;align-items:end}
 .agl label{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5B6E;display:block}
 .agl input{display:block;width:100%;margin-top:3px;font:14.5px Inter,sans-serif;border:1px solid #C9D2DE;border-radius:6px;padding:6px 8px;color:#0F2A44;background:#fff}.agl input:disabled{background:#F4F6FA}
@@ -352,7 +353,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 <script>
 (function(){
   const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={},ABRE={},ABRE_SEL=-1;
+  let NIVEL='bom',SEL=0,PL=[],EUo={},PES=[],TODOS=[],ROT={},ABERTOS=[],CAT=[],EXT=[],NX=null,PRE={},ABRE={},ABRE_SEL=-1,AGF=null;
   // Livro oficial (09/12/2026): dados no Supabase. Cada mudança grava na hora (bg_livro_salva) e entra no logbook.
   const KEYS=['efetivo','nomes','trocas','extras','folgas','atest','obs','prog','recados','trein','agAt','real','inter','treinReal'];
   const z2=n=>String(n).padStart(2,'0');
@@ -523,8 +524,27 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   const fmt=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
   const hmTxt=x=>{const m=mins(x),n=+x.n||1;return m?fmt(m)+' × '+n+' bombeiro'+(n>1?'s':'')+' = '+fmt(m*n):'informe início e fim'};
   const totTxt=p=>{const t=p.real.reduce((s,x)=>s+mins(x)*(+x.n||1),0);return '<b>Total de atividades realizadas:</b> '+fmt(t)+' <small>(tempo × nº de bombeiros, somando todas as linhas)</small>'};
+  // 12/12/2026: 2.1 em grade (tabela) + formulário "Inserir"
+  const dBR2=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.split('-').reverse().join('/'):(d||'—');
+  const dISO=d=>/^\d{2}\/\d{2}\/\d{4}$/.test(d||'')?d.split('/').reverse().join('-'):'';
+  function agFormHtml(){const x=AGF,a=f=>' data-agf="'+f+'"';
+    return '<div class="agfb"><div class="agl agfm"><label>Data<input type="date"'+a('d')+' value="'+esc(x.d)+'"></label>'+
+      '<label>Hora início – fim<span class="hh"><input type="time"'+a('hi')+' value="'+esc(x.hi)+'"><i>–</i><input type="time"'+a('hf')+' value="'+esc(x.hf)+'"></span></label>'+
+      '<label>Local<input'+a('l')+' value="'+esc(x.l)+'" placeholder="Ex.: Ambulância"></label>'+
+      '<label>Atividade<input'+a('m')+' list="dlCatR" value="'+esc(x.m)+'" placeholder="Ex.: Troca do cilindro de oxigênio"></label>'+
+      '<label>Nº bomb.<input type="number" min="1" max="30"'+a('n')+' value="'+esc(x.n||1)+'"></label></div>'+
+      '<datalist id="dlCatR">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="agfOk">'+(x.i>=0?'💾 Salvar alteração':'＋ Inserir')+'</button><button type="button" class="btn sec" id="agfNo">Cancelar</button><small id="agfMsg" class="nota" style="margin:0;color:#B91C1C"></small></div></div>'}
+  function realGrade(p,edita){const L=p.real;
+    if(!L.length)return '<div class="caixa"><span class="ch nada">Nenhuma atividade realizada'+(edita?' · clique em ＋ Adicionar':'')+'</span></div>';
+    const nm=x=>esc(((x.por||'—').split(' ')[0]||'—').toUpperCase());
+    return '<div class="agtw"><table class="agt"><thead><tr><th>Nº</th><th>Adicionado</th><th>Data</th><th>Horário</th><th>Local</th><th>Atividade</th><th>Bomb.</th><th>Tempo</th>'+(edita?'<th></th>':'')+'</tr></thead><tbody>'+
+      L.map((x,i)=>'<tr><td><span class="nb">'+(i+1)+'</span></td><td title="'+esc(x.por||'')+(x.mat&&x.mat!=='—'?' · matrícula '+esc(x.mat):'')+(x.em?' · em '+esc(x.em):'')+'">'+nm(x)+'</td><td class="nw">'+dBR2(x.d)+'</td><td class="nw">'+esc(x.hi||'—')+' às '+esc(x.hf||'—')+'</td><td>'+esc(x.l||'—')+'</td><td class="at">'+esc(x.m||'—')+'</td><td>'+esc(x.n||1)+'</td><td class="nw">'+(mins(x)?fmt(mins(x)*(+x.n||1)):'—')+'</td>'+
+      (edita?'<td class="ac"><button type="button" class="ed" data-agedit="'+i+'" title="Editar" aria-label="Editar">✏️</button><button type="button" class="rdel" data-agdel="real" data-i="'+i+'" title="Apagar" aria-label="Apagar">✕</button></td>':'')+'</tr>').join('')+
+      '</tbody></table></div><div class="tot" id="realTot">'+totTxt(p)+'</div>'}
   function agHtml(p,k,edita){
     const T=k==='trein'||k==='treinReal',R=k==='real',L=p[k],D=edita?'':' disabled';
+    if(R)return (edita&&AGF?agFormHtml():'')+realGrade(p,edita);
     if(!L.length)return '<div class="caixa"><span class="ch nada">'+(k==='treinReal'?'Nenhum treinamento realizado':T?'Nenhum treinamento agendado':R?'Nenhuma atividade realizada':'Nenhuma atividade agendada')+'</span></div>';
     const dl=T?'':' list="dlCat"',a=(i,f)=>' data-ag="'+k+'" data-i="'+i+'" data-f="'+f+'"';
     return (T||R?'':'<datalist id="dlCat">'+CAT.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>')+'<div class="ags">'+L.map((x,i)=>'<div class="ag"><div class="agl'+(R?' agrr':'')+'"><span class="agn">'+String(i+1).padStart(2,'0')+'.</span>'+
@@ -560,7 +580,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const p=PL[SEL];if(!p){$('#folha').innerHTML='<p class="nota">Nenhum livro ainda. Use o botão <b>📖 Abrir o livro</b> ao lado (aparece 1 hora antes do turno).</p>';return}
     // 10/12/2026: intercorrências antigas (texto simples) num livro aberto viram item com destino "próximo turno" e entram na checagem
     if(p.edita&&proximoDe(p))p.inter=p.inter.map(x=>typeof x==='string'&&x.trim()?Object.assign(recObj(p,x),{id:novoId()}):x);
-    if(ABRE_SEL!==SEL){ABRE={};ABRE_SEL=SEL}
+    if(ABRE_SEL!==SEL){ABRE={};AGF=null;ABRE_SEL=SEL}
     sync(p);const adm=NIVEL==='adm',edita=p.edita,dis=edita?'':' disabled';
     let av='';
     if(p.st==='ab')av='<div class="aviso ab"><span><b>Status:</b> 🟢 Plantão em andamento. '+(edita?'O livro pode ser editado até <b>'+p.fim.replace('às ','')+'</b> (ou até as duas assinaturas). Depois disso, trava automática.':'Você pode ler este livro.')+'</span></div>';
@@ -625,9 +645,18 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       if(!bid||!sx){m.textContent='Escolha o bombeiro e digite a senha.';return}b.disabled=true;m.textContent='Conferindo…';sync(p);await SALVANDO;
       const r=await sb.rpc('bg_livro_assina',{p_id:p.id,p_papel:k,p_bombeiro:+bid,p_senha:sx});
       if(r.error||!r.data||!r.data.ok){m.textContent='🔴 '+((r.data&&r.data.msg)||(r.error&&r.error.message)||'Não assinou.');b.disabled=false;return}recarrega()});
-    document.querySelectorAll('[data-agadd]').forEach(b=>b.onclick=()=>{const u=EU();p[b.dataset.agadd].push({d:'',hi:'',hf:'',l:'',m:'',n:1,por:u.n,mat:u.m,em:agora()});folha()});
+    document.querySelectorAll('[data-agadd="real"]').forEach(b=>b.onclick=()=>{AGF={i:-1,d:dISO(p.data),hi:'',hf:'',l:'',m:'',n:1};folha();setTimeout(()=>{const i=document.querySelector('[data-agf="hi"]');if(i)i.focus()},50)});
+    document.querySelectorAll('[data-agf]').forEach(i=>i.oninput=()=>{if(AGF)AGF[i.dataset.agf]=i.value;const m=g('#agfMsg');if(m)m.textContent=''});
+    document.querySelectorAll('[data-agedit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.agedit,x=p.real[i];AGF={i,d:x.d||'',hi:x.hi||'',hf:x.hf||'',l:x.l||'',m:x.m||'',n:x.n||1};folha()});
+    if(g('#agfNo'))g('#agfNo').onclick=()=>{AGF=null;folha()};
+    if(g('#agfOk'))g('#agfOk').onclick=()=>{const x=AGF,ms=g('#agfMsg'),falta=[];if(!x.d)falta.push('data');if(!x.hi)falta.push('hora de início');if(!x.hf)falta.push('hora de fim');if(!(x.l||'').trim())falta.push('local');if(!(x.m||'').trim())falta.push('atividade');
+      if(falta.length){ms.textContent='Preencha: '+falta.join(', ')+'.';return}
+      const n=Math.max(1,Math.min(30,+x.n||1)),v={d:x.d,hi:x.hi,hf:x.hf,l:x.l.trim(),m:x.m.trim(),n};
+      if(x.i>=0)Object.assign(p.real[x.i],v);else{const u=EU();p.real.push(Object.assign(v,{por:u.n,mat:u.m,em:agora()}))}
+      p.real.sort((a,b)=>((a.d||'')+(a.hi||'')).localeCompare((b.d||'')+(b.hi||'')));AGF=null;folha()};
+    document.querySelectorAll('[data-agadd]:not([data-agadd="real"])').forEach(b=>b.onclick=()=>{const u=EU();p[b.dataset.agadd].push({d:'',hi:'',hf:'',l:'',m:'',n:1,por:u.n,mat:u.m,em:agora()});folha()});
     document.querySelectorAll('[data-ag]').forEach(i=>i.oninput=()=>{const x=p[i.dataset.ag][+i.dataset.i];x[i.dataset.f]=i.value;if(i.dataset.ag==='real'){const h=document.querySelector('[data-hm="'+i.dataset.i+'"]');if(h)h.textContent=hmTxt(x);const t=g('#realTot');if(t)t.innerHTML=totTxt(p)}});
-    document.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{p[b.dataset.agdel].splice(+b.dataset.i,1);folha()});
+    document.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{if(b.dataset.agdel==='real'){AGF=null;if(!confirm('Apagar esta atividade?'))return}p[b.dataset.agdel].splice(+b.dataset.i,1);folha()});
     const reabre=sel=>{const d=document.querySelector(sel);if(d)d.open=true};
     document.querySelectorAll('input[data-at]').forEach(c=>c.onchange=()=>{if(c.checked)p.prog.push({a:c.value,b:[]});else p.prog=p.prog.filter(x=>x.a!==c.value);folha();reabre('#ddAt')});
     if(g('#atAdd')){const add=()=>{const v=g('#atNova').value.trim().replace(/\s+/g,' ');if(!v)return;const ja=parecida(v);let nome=ja;
