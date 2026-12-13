@@ -306,7 +306,7 @@
         sb.from('bg_bombeiros').select('id,nome,matricula,equipe'),
         sb.from('bg_cert_cursos').select('id,nome,curto'),
         sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento'),
-        sb.from('bg_ead_progresso').select('bombeiro_id,ead_curso_id,progresso,concluido_em')]);
+        sb.from('bg_ead_progresso').select('bombeiro_id,ead_curso_id,progresso,concluido_em,atualizado_em')]);
       const er=a.error||f.error||b.error||k.error||c.error||e.error;if(er)throw er;
       const B=Object.fromEntries(b.data.map(x=>[x.id,x])),K=Object.fromEntries(k.data.map(x=>[x.id,x])),CE=Object.fromEntries(c.data.map(x=>[x.id,x]));
       const E=Object.fromEntries(e.data.map(x=>[x.bombeiro_id+'|'+x.ead_curso_id,x])),A=Object.fromEntries(a.data.map(x=>[x.id,x]));
@@ -331,6 +331,7 @@
   function convEad(r){
     if(!r.conf)return '—';
     const x=r.ead,env=r.conf.enviado_em;
+    if(x&&env&&x.atualizado_em&&x.atualizado_em<env)return st('#C9D2DE','#3B4656','0% · atualiza às 05:00');
     if(x&&x.concluido_em&&x.progresso>=100&&(!env||x.concluido_em>env))return st('#2FB344','#fff','Concluído '+dh(x.concluido_em).slice(0,10));
     if(x&&x.progresso>0)return st('#FFD43B','#3A2E00',x.progresso+'%');
     return st('#C9D2DE','#3B4656','0% · não começou');
