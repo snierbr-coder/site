@@ -415,7 +415,10 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     document.querySelectorAll('input[name=recPara]').forEach(r=>r.onchange=()=>{guarda();RED.para=r.value;folha()});
     if($$('#recEq'))$$('#recEq').onchange=()=>{guarda();RED.eq=$$('#recEq').value;RED.data=null;folha()};
     $$('#recCanc').onclick=()=>{RED=null;folha()};
-    $$('#recOk').onclick=()=>{guarda();const t=RED.t.trim();const K=RED.k||'recados';if(!t){$$('#recMsg').textContent=K==='inter'?'Descreva a intercorrência.':'Escreva o assunto.';return}
+    // 12/12/2026 (Magno): texto pede "demais/todos os turnos" mas o destino marcado é outro → avisa antes de salvar (o 2º toque em Salvar confirma)
+    const PEDE_TODOS=/\b(demais|todos\s+os|todas\s+as|outros)\s+(turnos|plant[õo]es|times|equipes)\b/i;
+    $$('#recOk').onclick=e=>{guarda();const t=RED.t.trim();const K=RED.k||'recados';if(!t){$$('#recMsg').textContent=K==='inter'?'Descreva a intercorrência.':'Escreva o assunto.';return}
+      if(e&&e.isTrusted&&RED.para!=='todos'&&PEDE_TODOS.test(t)&&RED.confTodos!==t){RED.confTodos=t;const m=$$('#recMsg');m.textContent='⚠️ Você escreveu "'+t.match(PEDE_TODOS)[0]+'", mas marcou "'+(RED.para==='outro'?'Para outro turno':'Para o próximo turno')+'". Para avisar todos os times, marque "Para todos os turnos". Se o destino está certo, toque em Salvar de novo.';m.style.color='#B45309';return}
       const velho=RED.i!=null?recObj(p,p[K][RED.i]):null,rid=(velho&&velho.id)||novoId();
       let o;if(RED.para==='todos'){o={id:rid,t,para:'todos'}}else if(RED.para==='outro'){const v=($$('#recPl')||{}).value;if(!v){$$('#recMsg').textContent='Escolha o time e o plantão.';return}const [d,tu]=v.split('|');o={id:rid,t,para:'outro',data:d,turno:tu,equipe:RED.eq}}
       else{const n=proximoDe(p);o={id:rid,t,para:'proximo',data:n&&n.data,turno:n&&n.turno,equipe:n&&n.equipe}}
