@@ -26,17 +26,27 @@ button:disabled{opacity:.6;cursor:default}
 <script>
 // Página pública do botão "Confirmo que recebi" do e-mail de aviso de certificado.
 // Só abre o aviso pelo código do link; a confirmação grava data e hora quando a pessoa toca no botão.
+// Com &ir=1 (botão "Abrir o curso", desde 13/12/2026): grava o recebimento e leva direto ao curso no EAD.
 (()=>{
   const URL_RPC='https://jesngbkgnrfeppnvtbtz.supabase.co/rest/v1/rpc/bg_cert_confirma';
   const KEY='sb_publishable_SZCXxZHKd4q7GwytuygGqg_u9dc_5GE';
   const cx=document.getElementById('cx');
   const t=new URLSearchParams(location.search).get('t')||'';
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const chama=(ver)=>fetch(URL_RPC,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
-    body:JSON.stringify({p_token:t,p_ver:ver,p_navegador:navigator.userAgent})}).then(r=>r.json());
+  const ir=new URLSearchParams(location.search).get('ir')==='1';
+  const chama=(ver,via)=>fetch(URL_RPC,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
+    body:JSON.stringify({p_token:t,p_ver:ver,p_navegador:navigator.userAgent,p_via:via||null})}).then(r=>r.json());
+  const linkOk=l=>/^https:\/\/(www\.)?escoladeherois\.net\//i.test(l||'');
   const feito=d=>`<h1>Obrigado, ${esc(d.nome)}!</h1><div class="ok"><b>Recebimento confirmado</b> em ${esc(d.confirmado_em)}.</div>
     <p>Curso: <b>${esc(d.curso)}</b> · vencimento ${esc(d.vencimento)}.</p><p>Agora é só refazer o curso na plataforma da Escola de Heróis.</p>`;
   if(!/^[0-9a-f-]{36}$/i.test(t)){cx.innerHTML='<div class="no">Link incompleto. Abra de novo pelo botão do e-mail.</div>';return;}
+  if(/^[0-9a-f-]{36}$/i.test(t)&&ir){
+    // Botão "Abrir o curso" do e-mail: grava o recebimento (data e hora) e segue para o curso no EAD.
+    cx.innerHTML='<h1>Abrindo o seu curso…</h1><p>Um instante.</p>';
+    const falha=()=>{cx.innerHTML='<div class="no">Não foi possível abrir o curso pelo link. Entre em <a href="https://escoladeherois.net">escoladeherois.net</a> com o seu login.</div>';};
+    chama(false,'abrir o curso').then(d=>{if(d&&d.ok&&linkOk(d.link))location.replace(d.link);else falha();}).catch(falha);
+    return;
+  }
   chama(true).then(d=>{
     if(!d||!d.ok){cx.innerHTML='<div class="no">Aviso não encontrado. Abra de novo pelo botão do e-mail.</div>';return;}
     if(d.confirmado_em){cx.innerHTML=feito(d);return;}

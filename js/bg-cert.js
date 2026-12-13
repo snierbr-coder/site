@@ -50,7 +50,10 @@
 .ctjan .av{background:#F3EEFF;border:1px solid #C9B6FF;border-radius:8px;padding:8px 10px;margin:0 0 10px;color:#4C1D95}
 .ctjan a.bx{display:inline-block;margin-right:10px;font-weight:600;color:#0F2A44}
 .ctjan iframe,.ctjan img.pv{width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px;margin-top:8px;object-fit:contain}
-@media(max-width:700px){#pCert td.nm,#pCert th.nm{min-width:140px}#pCert .cel{min-width:84px;font-size:12px}}`;
+@media(max-width:700px){#pCert td.nm,#pCert th.nm{min-width:140px}#pCert .cel{min-width:84px;font-size:12px}}
+#pCert .cvst{display:inline-block;border-radius:7px;padding:4px 8px;font-weight:600;font-size:12.5px;white-space:nowrap}
+#pCert #cvTab td{text-align:left;vertical-align:top}#pCert #cvTab td small{display:block;color:#7A8797;font-size:11.5px}
+#pCert #cvTab tbody tr{cursor:pointer}#pCert #cvTab tbody tr:hover td{background:#F7F9FB}`;
 
   function situ(c,curso){
     if(!c)return 'pend';
@@ -63,7 +66,7 @@
     if(montado)return;montado=true;
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     $('#pCert').innerHTML=`
-<div class="ctsub" role="tablist"><button type="button" data-cs="svv" class="on">Certificados SVV</button><button type="button" data-cs="ead">EAD</button></div>
+<div class="ctsub" role="tablist"><button type="button" data-cs="svv" class="on">Certificados SVV</button><button type="button" data-cs="ead">EAD</button><button type="button" data-cs="conv">Convocações</button></div>
 <div id="ctSvv">
 <div class="ctbar">
   <input type="search" id="ctBusca" placeholder="Buscar nome ou matrícula">
@@ -78,8 +81,9 @@
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
 <p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna mostra os certificados anexados (ver e baixar). O Excel e o PDF saem com os filtros aplicados.</p>
 </div>
-<div id="ctEad" hidden></div>`;
-    $('#pCert').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{$('#pCert').querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b));$('#ctSvv').hidden=b.dataset.cs!=='svv';$('#ctEad').hidden=b.dataset.cs!=='ead';if(b.dataset.cs==='ead')ead()});
+<div id="ctEad" hidden></div>
+<div id="ctConv" hidden></div>`;
+    $('#pCert').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{$('#pCert').querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b));$('#ctSvv').hidden=b.dataset.cs!=='svv';$('#ctEad').hidden=b.dataset.cs!=='ead';$('#ctConv').hidden=b.dataset.cs!=='conv';if(b.dataset.cs==='ead')ead();if(b.dataset.cs==='conv')conv()});
     ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
     $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
     $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
@@ -286,6 +290,84 @@
     aoa[3].forEach((_,ci)=>{const a=XLSX.utils.encode_cell({r:3,c:ci});ws[a].s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'0F2A44'}},alignment:{wrapText:true,horizontal:'center'}}});
     pes.forEach((p,ri)=>cur.forEach((c,k)=>{const a=XLSX.utils.encode_cell({r:4+ri,c:3+k});const v=ws[a]&&ws[a].v;if(!v)return;ws[a].s={fill:{fgColor:{rgb:/^Conclu/.test(v)?'2FB344':v==='0%'?'C9D2DE':'FFD43B'}},font:{bold:true,color:{rgb:/^Conclu/.test(v)?'FFFFFF':'1F273F'}},alignment:{horizontal:'center'}}}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'EAD');XLSX.writeFile(wb,'EAD Escola de Herois '+$('#eaGrupo').value+' '+new Date().toISOString().slice(0,10)+'.xlsx');
+  }
+  /* ===== Convocações (13/12/2026): registro de cada aviso de curso vencendo/vencido enviado ao funcionário — prova de ciência.
+     Fontes: bg_cert_avisos (identificado), bg_cert_confirmacoes (e-mail enviado, clique em "Abrir o curso"), bg_ead_progresso (andamento no EAD). */
+  const COPIAS=['magnororiz@gmail.com','liderbrasilgestao@gmail.com','guilherme.brasilgestao@gmail.com','sac@escoladeherois.com','escoladeherois.sac@gmail.com'];
+  let CV=null;
+  const dh=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const st=(bg,fg,tx)=>`<span class="cvst" style="background:${bg};color:${fg}">${tx}</span>`;
+  async function conv(){
+    const box=$('#ctConv');box.innerHTML='<p class="vazio">Carregando…</p>';
+    try{
+      const [a,f,b,k,c,e]=await Promise.all([
+        sb.from('bg_cert_avisos').select('id,certificado_id,tipo,criado_em,email_status,email_em').not('email_status','is',null).neq('email_status','ponto de partida'),
+        sb.from('bg_cert_confirmacoes').select('id,bombeiro_id,curso_id,vencimento,cor,email,ead_zerado_em,enviado_em,confirmado_em,confirmado_via,confirmado_navegador,criado_em,aviso_id,certificado_id,ead_curso_id,ead_situacao,erro'),
+        sb.from('bg_bombeiros').select('id,nome,matricula,equipe'),
+        sb.from('bg_cert_cursos').select('id,nome,curto'),
+        sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento'),
+        sb.from('bg_ead_progresso').select('bombeiro_id,ead_curso_id,progresso,concluido_em')]);
+      const er=a.error||f.error||b.error||k.error||c.error||e.error;if(er)throw er;
+      const B=Object.fromEntries(b.data.map(x=>[x.id,x])),K=Object.fromEntries(k.data.map(x=>[x.id,x])),CE=Object.fromEntries(c.data.map(x=>[x.id,x]));
+      const E=Object.fromEntries(e.data.map(x=>[x.bombeiro_id+'|'+x.ead_curso_id,x])),A=Object.fromEntries(a.data.map(x=>[x.id,x]));
+      const usados=new Set(f.data.map(x=>x.aviso_id).filter(Boolean));
+      const L=f.data.map(x=>({conf:x,av:A[x.aviso_id]||null,bid:x.bombeiro_id,cid:x.curso_id,venc:x.vencimento,cor:x.cor}));
+      a.data.filter(x=>!usados.has(x.id)).forEach(x=>{const ce=CE[x.certificado_id]||{};L.push({conf:null,av:x,bid:ce.bombeiro_id,cid:ce.curso_id,venc:ce.vencimento,cor:x.tipo==='vencido'?'vermelho':'amarelo'})});
+      L.forEach(r=>{r.b=B[r.bid]||{nome:'?'};r.k=K[r.cid]||{curto:r.cid,nome:r.cid};r.ead=r.conf&&r.conf.ead_curso_id?E[r.bid+'|'+r.conf.ead_curso_id]||null:null;
+        r.quando=(r.conf&&(r.conf.enviado_em||r.conf.criado_em))||(r.av&&(r.av.email_em||r.av.criado_em))||''});
+      L.sort((x,y)=>String(y.quando).localeCompare(String(x.quando)));
+      CV=L;
+    }catch(err){box.innerHTML='<p class="vazio">Não foi possível carregar as convocações. Tente de novo em instantes.</p>';console.error(err);return}
+    box.innerHTML=`<div class="ctinfo">Registro de cada convocação para renovar curso: quando o sistema identificou o vencimento, quando o e-mail saiu (com cópia para a liderança e o SAC) e as provas de que o funcionário recebeu. <b>Recebimento</b> = clique no botão "Abrir o curso" do e-mail (fica gravada a data e a hora). Toque numa linha para ver os detalhes.</div>
+<div class="ctbar"><input type="search" id="cvBusca" placeholder="Buscar nome ou curso"><select id="cvSit"><option value="">Todas</option><option value="sem">Sem recebimento</option><option value="rec">Recebidas</option><option value="fal">Não enviadas (falha)</option></select><span class="ctcont" id="cvCont"></span></div>
+<div class="ctwrap"><div id="cvTab"></div></div>`;
+    ['cvBusca','cvSit'].forEach(id=>$('#'+id).addEventListener('input',convDesenha));
+    convDesenha();
+  }
+  function convSit(r){
+    if(!r.conf||!r.conf.enviado_em)return 'fal';
+    return r.conf.confirmado_em?'rec':'sem';
+  }
+  function convEad(r){
+    if(!r.conf)return '—';
+    const x=r.ead,env=r.conf.enviado_em;
+    if(x&&x.concluido_em&&x.progresso>=100&&(!env||x.concluido_em>env))return st('#2FB344','#fff','Concluído '+dh(x.concluido_em).slice(0,10));
+    if(x&&x.progresso>0)return st('#FFD43B','#3A2E00',x.progresso+'%');
+    return st('#C9D2DE','#3B4656','0% · não começou');
+  }
+  function convDesenha(){
+    const q=$('#cvBusca').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),s=$('#cvSit').value;
+    const L=CV.filter(r=>(!s||convSit(r)===s)&&(!q||(r.b.nome+' '+r.k.curto+' '+r.k.nome).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+    const n={rec:0,sem:0,fal:0};CV.forEach(r=>n[convSit(r)]++);
+    $('#cvCont').textContent=CV.length+' convocação(ões) · '+n.rec+' recebida(s) · '+n.sem+' sem recebimento · '+n.fal+' não enviada(s)';
+    const cor=r=>r.cor==='vermelho'?COR.verm:COR.amar;
+    const lin=L.map((r,i)=>{const sit=convSit(r),c=r.conf;
+      const envio=c&&c.enviado_em?`<b>${dh(c.enviado_em)}</b><small>${esc(c.email||'')}</small>`:st('#FDE2E2','#7F1D1D',esc((r.av&&r.av.email_status)||'não enviado'));
+      const rec=sit==='rec'?`${st('#2FB344','#fff','✔ '+dh(c.confirmado_em))}<small>${esc(c.confirmado_via||'')}</small>`:sit==='sem'?st('#FFE8CC','#7A3E00','Aguardando'):'—';
+      return `<tr data-i="${CV.indexOf(r)}"><td class="nm"><b>${esc(r.b.nome)}</b><span>${esc(r.b.matricula||'')} · ${esc(r.b.equipe||'')}</span></td><td><b>${esc(r.k.curto)}</b></td><td>${st(cor(r)[0],cor(r)[1],BR(r.venc||''))}</td><td>${r.av?dh(r.av.criado_em):'<small>(envio manual)</small>'}</td><td>${envio}</td><td>${rec}</td><td>${convEad(r)}</td></tr>`}).join('');
+    $('#cvTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>Curso</th><th>Vencimento</th><th>Identificado em</th><th>E-mail enviado</th><th>Recebimento<small>clique em "Abrir o curso"</small></th><th>Andamento no EAD</th></tr></thead><tbody>${lin}</tbody></table>`:'<p class="vazio">Nenhuma convocação com esses filtros.</p>';
+    $('#cvTab').querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>convDetalhe(CV[+t.dataset.i]));
+  }
+  function convDetalhe(r){
+    const c=r.conf,a=r.av;
+    const li=(t,v)=>`<tr><th style="width:42%">${t}</th><td>${v}</td></tr>`;
+    let h='<table>';
+    h+=li('Funcionário',esc(r.b.nome)+' · '+esc(r.b.matricula||''));
+    h+=li('Curso',esc(r.k.nome||r.k.curto));
+    h+=li('Vencimento',BR(r.venc||'')+' ('+(r.cor==='vermelho'?'vencido':'vencendo')+')');
+    h+=li('Identificado pelo sistema',a?dh(a.criado_em):'— (envio manual)');
+    if(c){
+      h+=li('E-mail enviado',c.enviado_em?dh(c.enviado_em):'não enviado');
+      h+=li('Para',esc(c.email||''));
+      h+=li('Cópias',c.enviado_em&&a?COPIAS.map(esc).join('<br>'):'—');
+      h+=li('Curso no EAD na hora do envio',esc(c.ead_situacao||'—')+(c.ead_zerado_em?' · zerado em '+dh(c.ead_zerado_em):''));
+      h+=li('Recebimento',c.confirmado_em?'<b>'+dh(c.confirmado_em)+'</b> · '+esc(c.confirmado_via||'')+(c.confirmado_navegador?'<br><small>Aparelho: '+esc(c.confirmado_navegador.slice(0,120))+'</small>':''):'Aguardando o clique em "Abrir o curso"');
+      h+=li('Andamento no EAD (hoje)',convEad(r));
+      if(c.erro)h+=li('Erro',esc(c.erro));
+    }else h+=li('Situação do envio',esc((a&&a.email_status)||'')+(a&&a.email_em?' · '+dh(a.email_em):''));
+    h+=li('Pedido do certificado à Escola','<small>Entra quando o curso for concluído (etapa seguinte).</small>');
+    h+='</table>';
+    janela('Convocação · '+r.b.nome+' · '+r.k.curto,h);
   }
   window.snierCertCarrega=carrega;
 })();
