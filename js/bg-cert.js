@@ -33,7 +33,7 @@
 #pCert .cel{display:inline-block;min-width:96px;border-radius:7px;padding:6px 8px;font-weight:600;font-size:13px;cursor:pointer;border:0;font-family:Inter,sans-serif;position:relative}
 #pCert .cel .cf{position:absolute;top:-6px;right:-6px;background:#7C3AED;color:#fff;border-radius:99px;font-size:10.5px;width:17px;height:17px;line-height:17px}
 #pCert .arq{font-size:20px;background:none;border:0;cursor:pointer;opacity:.9}
-#pCert .arq.sem{opacity:.3}
+#pCert .arq.sem{opacity:.3;cursor:default}
 #pCert td.cpf{font-size:13px;color:#1F273F}
 #pCert .ctsub{display:flex;gap:4px;margin:-4px 0 14px;border-bottom:2px solid #DCE3EA}
 #pCert .ctsub button{font:600 14px Inter,sans-serif;border:0;background:none;padding:9px 16px;cursor:pointer;color:#4B5B6E;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:40px}
@@ -79,7 +79,7 @@
 </div>
 <div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
-<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna mostra os certificados anexados (ver e baixar). O Excel e o PDF saem com os filtros aplicados.</p>
+<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna abre a pasta de certificados do funcionário no Drive do SNIER (só leitura; é preciso estar logado numa conta Google com acesso). Apagado = sem pasta. O Excel e o PDF saem com os filtros aplicados.</p>
 </div>
 <div id="ctEad" hidden></div>
 <div id="ctConv" hidden></div>`;
@@ -93,7 +93,7 @@
     try{
       const [k,b,c]=await Promise.all([
         sb.from('bg_cert_cursos').select('*').eq('ativo',true).order('ordem'),
-        sb.from('bg_bombeiros').select('id,matricula,nome,equipe,ativo,cpf,classificacao,papel'),
+        sb.from('bg_bombeiros').select('id,matricula,nome,equipe,ativo,cpf,classificacao,papel,cert_pasta'),
         sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,obs,atual,origem,criado_em,substituido_em').order('vencimento',{ascending:false})
       ]);
       if(k.error||b.error||c.error)throw (k.error||b.error||c.error);
@@ -136,12 +136,12 @@
         const tt=i.atual?(i.s==='verm'?'Venceu há '+(-dias(i.atual.vencimento))+' dias':'Faltam '+dias(i.atual.vencimento)+' dias')+(i.atual.obs?' · '+i.atual.obs:''):'Sem certificado';
         return `<td><button type="button" class="cel" style="background:${bg};color:${fg}" data-p="${p.id}" data-c="${c.id}" title="${esc(tt)}">${tx}${i.atual&&i.atual.obs?' *':''}${i.conf.length?'<span class="cf">!</span>':''}</button></td>`}).join('');
       const nArq=C.reduce((n,c)=>n+((info(p,c).atual||{}).arquivo?1:0),0);
-      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td><button type="button" class="arq${nArq?'':' sem'}" data-arq="${p.id}" title="${nArq?nArq+' certificado(s) anexado(s)':'Nenhum certificado anexado'}">📄</button></td></tr>`;
+      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td>${p.cert_pasta?`<a class="arq" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.cert_pasta)}" target="_blank" rel="noopener" style="text-decoration:none" title="Abrir a pasta de certificados de ${esc(p.nome)} (Drive SNIER, só leitura)">📄</a>`:`<span class="arq sem" title="Sem pasta de certificados no Drive SNIER">📄</span>`}</td></tr>`;
     }).join('');
     $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>CPF</th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
     $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
     $('#ctTab').querySelectorAll('.cel').forEach(b=>b.onclick=()=>historico(+b.dataset.p,b.dataset.c));
-    $('#ctTab').querySelectorAll('.arq').forEach(b=>b.onclick=()=>arquivos(+b.dataset.arq));
+    $('#ctTab').querySelectorAll('button.arq').forEach(b=>b.onclick=()=>arquivos(+b.dataset.arq));
   }
   function janela(tit,html){
     const d=document.createElement('div');d.className='ctjan';
