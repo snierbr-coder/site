@@ -78,6 +78,7 @@
   <button type="button" class="ctbt sec" id="ctLimpa">Limpar filtros</button>
   <button type="button" class="ctbt" id="ctXls">⤓ Excel</button>
   <button type="button" class="ctbt" id="ctPdf">⤓ PDF</button>
+  <button type="button" class="ctbt" id="ctBaixa">⤓ Baixar certificados</button>
   <label class="ctbt sec" id="ctLote" title="Importar vários certificados de uma vez (nome no padrão: Curso - Nome completo - vence dd-mm-aaaa.pdf)" style="cursor:pointer">⤒ Importar em lote<input type="file" id="ctLoteArq" accept="application/pdf" multiple hidden></label>
 </div>
 <div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido (com certificado)</span><span><i style="background:${COR.azul[0]}"></i>Concluído no EAD, aguardando certificado</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
@@ -90,6 +91,7 @@
     ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
     $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
     $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
+    $('#ctBaixa').onclick=baixar;
     $('#ctLoteArq').onchange=e=>{const fs=e.target.files;if(fs&&fs.length)lote(fs);e.target.value=''};
   }
   async function carrega(){
@@ -207,21 +209,21 @@
     let t='';for(const im of imgs){const r=await Tesseract.recognize(im,'por');t+=' '+r.data.text}return t;
   }
 
-  /* Redução do arquivo (Magno, 15/12/2026): certificado acima de 800 KB (imagem/escaneado) vira PDF com as páginas em JPEG ~1700 px. Mantém o original se não diminuir ou se der erro. */
+  /* Redução do arquivo (Magno, 15/12/2026, revisto 20:49): até 3 MB fica como veio; acima disso as páginas viram JPEG a 300 dpi (boa impressão). Mantém o original se não diminuir ou se der erro. */
   const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
   async function encolhe(f){
-    if(f.size<=800*1024)return f;
+    if(f.size<=3*1024*1024)return f;
     try{
       const isPdf=/pdf/i.test(f.type)||/\.pdf$/i.test(f.name);
       await carregaJS(JSPDF);const {jsPDF}=window.jspdf;const pags=[];
       if(isPdf){await carregaJS(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
         const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
-        for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(3,1700/Math.max(v1.width,v1.height))});
+        for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:300/72});
           const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
           await pg.render({canvasContext:cx,viewport:vp}).promise;pags.push({cv,w:v1.width,h:v1.height})}
-      }else{const im=await createImageBitmap(f);const k=Math.min(1,1700/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-        const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);pags.push({cv,w:cv.width*.75,h:cv.height*.75})}
-      let doc2;pags.forEach((g,i)=>{const o=g.w>g.h?'l':'p';if(!i)doc2=new jsPDF({orientation:o,unit:'pt',format:[g.w,g.h]});else doc2.addPage([g.w,g.h],o);doc2.addImage(g.cv.toDataURL('image/jpeg',.72),'JPEG',0,0,g.w,g.h)});
+      }else{const im=await createImageBitmap(f);const k=Math.min(1,3508/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+        const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);pags.push({cv,w:cv.width>=cv.height?842:595,h:cv.width>=cv.height?595:842})}
+      let doc2;pags.forEach((g,i)=>{const o=g.w>g.h?'l':'p';if(!i)doc2=new jsPDF({orientation:o,unit:'pt',format:[g.w,g.h]});else doc2.addPage([g.w,g.h],o);doc2.addImage(g.cv.toDataURL('image/jpeg',.85),'JPEG',0,0,g.w,g.h)});
       const b=doc2.output('blob');if(b.size>=f.size)return f;
       return new File([b],f.name.replace(/\.[^.]+$/,'')+'.pdf',{type:'application/pdf'});
     }catch(e){console.warn('encolhe',e);return f}
@@ -235,27 +237,67 @@
     const fs=[...files].filter(f=>/\.pdf$/i.test(f.name));
     const d=janela('Importar certificados em lote',`<p>${fs.length} PDF(s) selecionado(s). Não feche esta janela até aparecer o resultado.</p><div id="ltLog" style="max-height:55vh;overflow:auto;font-size:13px;line-height:1.5"></div><p id="ltFim" style="margin-top:10px"></p>`);
     const log=(t,cor)=>{const x=document.createElement('div');x.innerHTML=t;if(cor)x.style.color=cor;const L=d.querySelector('#ltLog');L.appendChild(x);L.scrollTop=L.scrollHeight};
-    const {data:rows,error}=await sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo').not('arquivo','is',null);
+    const {data:rows,error}=await sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,origem').not('arquivo','is',null);
     if(error){log('Não consegui ler o banco: '+esc(error.message),'#C62828');return}
     let ok=0,so=0,ja=0,falha=0,antes=0,depois=0;
     for(const f of fs){
       const m=f.name.match(/^(.+?) - (.+) - vence (\d{2})-(\d{2})-(\d{4})\.pdf$/i);
       const cid=m&&CURLOTE[NORM(m[1])];const pes=m&&achaPessoa(m[2]);
       const doSite=cid&&pes?rows.filter(r=>r.bombeiro_id===pes.id&&r.curso_id===cid):[];
-      const reg=doSite.find(r=>/^gdrive:/.test(r.arquivo));
-      if(cid&&pes&&!reg&&doSite.length){ja++;log('• '+esc(f.name)+' · já estava no SNIER','#4B5B6E');continue}
+      const reg=doSite.find(r=>/^gdrive:/.test(r.arquivo))||doSite.find(r=>/fonte única/.test(r.origem||''))||null;
+      const troca=reg&&!/^gdrive:/.test(reg.arquivo);
       try{
         const f2=await encolhe(f);antes+=f.size;depois+=f2.size;
-        const path=reg?pes.id+'/'+cid+'/'+(reg.realizado_em||reg.vencimento)+'_'+Date.now()+'.pdf':'sem-vinculo/'+NORM(f.name).replace(/[^A-Z0-9.]+/g,'_');
-        const up=await sb.storage.from('bg-certificados').upload(path,f2,{contentType:'application/pdf'});
-        if(up.error){if(!reg&&/exist/i.test(up.error.message||'')){ja++;log('• '+esc(f.name)+' · já estava no SNIER','#4B5B6E');continue}throw up.error}
+        const path=troca?reg.arquivo:reg?pes.id+'/'+cid+'/'+(reg.realizado_em||reg.vencimento)+'_'+Date.now()+'.pdf':'sem-vinculo/'+NORM(f.name).replace(/[^A-Z0-9.]+/g,'_');
+        const up=await sb.storage.from('bg-certificados').upload(path,f2,{contentType:'application/pdf',upsert:true});
+        if(up.error)throw up.error;
         const kb=' · '+Math.round(f.size/1024)+' KB → '+Math.round(f2.size/1024)+' KB';
-        if(reg){const r=await sb.from('bg_certificados').update({arquivo:path}).eq('id',reg.id);if(r.error)throw r.error;ok++;log('✔ '+esc(f.name)+kb)}
+        if(troca){ja++;log('↻ '+esc(f.name)+kb+' · arquivo trocado')}
+        else if(reg){const r=await sb.from('bg_certificados').update({arquivo:path}).eq('id',reg.id);if(r.error)throw r.error;ok++;log('✔ '+esc(f.name)+kb)}
         else{so++;log('◻ '+esc(f.name)+kb+' · guardado, sem curso do site (outro curso ou sem cadastro ativo)','#8A5A00')}
       }catch(e){falha++;log('✖ '+esc(f.name)+' · '+esc(e.message||e),'#C62828')}
     }
-    d.querySelector('#ltFim').innerHTML=`<b>${ok} ligados ao site · ${so} guardados sem vínculo · ${ja} já estavam · ${falha} com erro.</b><br>Tamanho: ${(antes/1048576).toFixed(1)} MB → ${(depois/1048576).toFixed(1)} MB.`;
+    d.querySelector('#ltFim').innerHTML=`<b>${ok} ligados ao site · ${so} guardados sem vínculo · ${ja} trocados pela versão nova · ${falha} com erro.</b><br>Tamanho: ${(antes/1048576).toFixed(1)} MB → ${(depois/1048576).toFixed(1)} MB.`;
     carrega();
+  }
+
+  /* Baixar certificados (Magno, 15/12/2026): filtra por bombeiro e curso, marca 1 ou vários; 1 = PDF direto, vários = .zip. Nome: "Curso - Nome - vence dd-mm-aaaa.pdf". */
+  const JSZIPU='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  const nomeArq=(x)=>{const c=C.find(k=>k.id===x.curso_id)||{};const p=PA.find(k=>k.id===x.bombeiro_id)||{};const ext=((x.arquivo||'').match(/\.([a-z0-9]{2,4})$/i)||[,'pdf'])[1].toLowerCase();
+    return ((c.curto||x.curso_id)+' - '+(p.nome||'')+' - vence '+BR(x.vencimento).replace(/\//g,'-')+(x.atual?'':' (anterior)')+'.'+ext).replace(/[\/\\:*?"<>|]/g,'-')};
+  const salva=(blob,nome)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+  async function baixar(){
+    const {data,error}=await sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,arquivo,atual').not('arquivo','is',null).order('vencimento',{ascending:false});
+    if(error){alert('Não foi possível carregar os certificados.');return}
+    const L=data.filter(x=>!/^gdrive:/.test(x.arquivo));
+    const pes=[...new Set(L.map(x=>x.bombeiro_id))].map(id=>PA.find(p=>p.id===id)).filter(Boolean).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    const d=janela('Baixar certificados',`<div class="ctbar" style="margin-bottom:10px"><select id="bxPes"><option value="">Todos os bombeiros</option>${pes.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>
+      <select id="bxCur"><option value="">Todos os cursos</option>${C.map(c=>`<option value="${c.id}">${esc(c.curto)}</option>`).join('')}</select>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="bxAnt"> mostrar certificados anteriores</label></div>
+      <label style="font-size:13px;display:block;margin:4px 0 6px"><input type="checkbox" id="bxTodos"> <b>Marcar todos da lista</b></label>
+      <div id="bxLista" style="max-height:48vh;overflow:auto;border:1px solid #DCE3EA;border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.9"></div>
+      <div style="margin-top:10px"><button type="button" id="bxBaixa" style="font:600 14px Inter,sans-serif;border:0;border-radius:8px;padding:9px 14px;background:#0F2A44;color:#fff;cursor:pointer">⤓ Baixar marcados</button> <small id="bxMsg"></small></div>`);
+    const lista=()=>{const fp=+d.querySelector('#bxPes').value||0,fc=d.querySelector('#bxCur').value,an=d.querySelector('#bxAnt').checked;
+      const V=L.filter(x=>(!fp||x.bombeiro_id===fp)&&(!fc||x.curso_id===fc)&&(an||x.atual));
+      d.querySelector('#bxTodos').checked=false;
+      d.querySelector('#bxLista').innerHTML=V.length?V.map(x=>`<label style="display:block"><input type="checkbox" value="${x.id}"> ${esc(nomeArq(x))}</label>`).join(''):'<p class="vazio">Nenhum certificado com arquivo neste filtro.</p>'};
+    ['#bxPes','#bxCur','#bxAnt'].forEach(q=>d.querySelector(q).onchange=lista);
+    d.querySelector('#bxTodos').onchange=e=>d.querySelectorAll('#bxLista input').forEach(i=>i.checked=e.target.checked);
+    lista();
+    d.querySelector('#bxBaixa').onclick=async()=>{
+      const ids=[...d.querySelectorAll('#bxLista input:checked')].map(i=>+i.value);const m=d.querySelector('#bxMsg');
+      if(!ids.length){m.textContent='Marque pelo menos um certificado.';m.style.color='#C62828';return}
+      const S=L.filter(x=>ids.includes(x.id));m.style.color='#4B5B6E';d.querySelector('#bxBaixa').disabled=true;
+      try{
+        const pega=async x=>{const {data,error}=await sb.storage.from('bg-certificados').download(x.arquivo);if(error)throw error;return data};
+        if(S.length===1){m.textContent='Baixando…';salva(await pega(S[0]),nomeArq(S[0]))}
+        else{await carregaJS(JSZIPU);const z=new JSZip();let n=0;
+          for(const x of S){m.textContent='Juntando '+(++n)+' de '+S.length+'…';z.file(nomeArq(x),await pega(x))}
+          m.textContent='Gerando o .zip…';const fp=+d.querySelector('#bxPes').value||0;const pp=PA.find(p=>p.id===fp);
+          salva(await z.generateAsync({type:'blob'}),'Certificados'+(pp?' - '+pp.nome:'')+' - '+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.zip')}
+        m.textContent='Pronto: '+S.length+' certificado(s).';m.style.color='#1E8E4E';
+      }catch(e){console.error(e);m.textContent='Não foi possível baixar: '+(e.message||e);m.style.color='#C62828'}
+      d.querySelector('#bxBaixa').disabled=false};
   }
   const addMeses=(iso,m)=>{const d=dt(iso);d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   async function upConfere(d,p,c,i,f){
