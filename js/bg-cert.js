@@ -12,7 +12,7 @@
   const fcpf=c=>{const d=String(c).replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):c};
   const dias=s=>Math.round((dt(s)-hoje())/864e5);
   const COR={verm:['#E5484D','#fff','Vencido'],amar:['#FFD43B','#3A2E00','Vencendo'],verd:['#2FB344','#fff','Válido'],pend:['#C9D2DE','#3B4656','Pendente'],azul:['#2B6CDE','#fff','Aguardando certificado']};
-  let C=[],P=[],R={},carregado=false,montado=false;
+  let C=[],P=[],PA=[],R={},carregado=false,montado=false;
 
   const css=`
 #pCert .ctbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
@@ -78,6 +78,7 @@
   <button type="button" class="ctbt sec" id="ctLimpa">Limpar filtros</button>
   <button type="button" class="ctbt" id="ctXls">⤓ Excel</button>
   <button type="button" class="ctbt" id="ctPdf">⤓ PDF</button>
+  <label class="ctbt sec" id="ctLote" title="Importar vários certificados de uma vez (nome no padrão: Curso - Nome completo - vence dd-mm-aaaa.pdf)" style="cursor:pointer">⤒ Importar em lote<input type="file" id="ctLoteArq" accept="application/pdf" multiple hidden></label>
 </div>
 <div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido (com certificado)</span><span><i style="background:${COR.azul[0]}"></i>Concluído no EAD, aguardando certificado</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
@@ -89,6 +90,7 @@
     ['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).addEventListener('input',desenha));
     $('#ctLimpa').onclick=()=>{['ctBusca','ctTime','ctCurso','ctSit'].forEach(id=>$('#'+id).value='');desenha()};
     $('#ctXls').onclick=excel;$('#ctPdf').onclick=pdf;
+    $('#ctLoteArq').onchange=e=>{const fs=e.target.files;if(fs&&fs.length)lote(fs);e.target.value=''};
   }
   async function carrega(){
     monta();
@@ -99,7 +101,7 @@
         sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,obs,atual,origem,criado_em,substituido_em,aguarda_cert').order('vencimento',{ascending:false})
       ]);
       if(k.error||b.error||c.error)throw (k.error||b.error||c.error);
-      C=k.data;
+      C=k.data;PA=b.data;
       P=b.data.filter(p=>p.ativo&&p.equipe!=='ADMINISTRAÇÃO'&&p.classificacao!=='Teste'&&p.papel!=='Administrador').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
       R={};c.data.forEach(x=>{const k2=x.bombeiro_id+'|'+x.curso_id;(R[k2]=R[k2]||[]).push(x)});
       const tm=$('#ctTime');if(tm.options.length<2)[...new Set(P.map(p=>p.equipe).filter(Boolean))].sort().forEach(t=>tm.add(new Option(t,t)));
@@ -204,6 +206,57 @@
     msg('O arquivo é imagem: lendo a imagem (pode levar até 1 minuto)…');await carregaJS(TESS);
     let t='';for(const im of imgs){const r=await Tesseract.recognize(im,'por');t+=' '+r.data.text}return t;
   }
+
+  /* Redução do arquivo (Magno, 15/12/2026): certificado acima de 800 KB (imagem/escaneado) vira PDF com as páginas em JPEG ~1700 px. Mantém o original se não diminuir ou se der erro. */
+  const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  async function encolhe(f){
+    if(f.size<=800*1024)return f;
+    try{
+      const isPdf=/pdf/i.test(f.type)||/\.pdf$/i.test(f.name);
+      await carregaJS(JSPDF);const {jsPDF}=window.jspdf;const pags=[];
+      if(isPdf){await carregaJS(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+        const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(3,1700/Math.max(v1.width,v1.height))});
+          const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+          await pg.render({canvasContext:cx,viewport:vp}).promise;pags.push({cv,w:v1.width,h:v1.height})}
+      }else{const im=await createImageBitmap(f);const k=Math.min(1,1700/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+        const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);pags.push({cv,w:cv.width*.75,h:cv.height*.75})}
+      let doc2;pags.forEach((g,i)=>{const o=g.w>g.h?'l':'p';if(!i)doc2=new jsPDF({orientation:o,unit:'pt',format:[g.w,g.h]});else doc2.addPage([g.w,g.h],o);doc2.addImage(g.cv.toDataURL('image/jpeg',.72),'JPEG',0,0,g.w,g.h)});
+      const b=doc2.output('blob');if(b.size>=f.size)return f;
+      return new File([b],f.name.replace(/\.[^.]+$/,'')+'.pdf',{type:'application/pdf'});
+    }catch(e){console.warn('encolhe',e);return f}
+  }
+  /* Importação em lote (Magno, 15/12/2026): leva para o Storage os PDFs baixados da pasta do Drive. Reconhece pelo nome "Curso - Nome completo - vence dd-mm-aaaa.pdf", liga ao registro do site que aponta para o Drive (gdrive:) e troca o link. */
+  const CURLOTE={'BOMBEIRO CIVIL':'BPC','DEA':'DEA','NR-10':'NR10','NR-33':'NR33','NR-35':'NR35'};
+  const LEV=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+  /* nome da pasta do Drive pode ter grafia diferente do cadastro (ex.: Hebert × Herbert, Luis × Luiz): aceita até 2 letras de diferença */
+  function achaPessoa(n){const x=NORM(n).replace(/\s+/g,' ').trim();let best=null,bd=3;PA.forEach(p=>{const dd=LEV(x,NORM(p.nome).replace(/\s+/g,' ').trim());if(dd<bd){bd=dd;best=p}});return best}
+  async function lote(files){
+    const fs=[...files].filter(f=>/\.pdf$/i.test(f.name));
+    const d=janela('Importar certificados em lote',`<p>${fs.length} PDF(s) selecionado(s). Não feche esta janela até aparecer o resultado.</p><div id="ltLog" style="max-height:55vh;overflow:auto;font-size:13px;line-height:1.5"></div><p id="ltFim" style="margin-top:10px"></p>`);
+    const log=(t,cor)=>{const x=document.createElement('div');x.innerHTML=t;if(cor)x.style.color=cor;const L=d.querySelector('#ltLog');L.appendChild(x);L.scrollTop=L.scrollHeight};
+    const {data:rows,error}=await sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo').not('arquivo','is',null);
+    if(error){log('Não consegui ler o banco: '+esc(error.message),'#C62828');return}
+    let ok=0,so=0,ja=0,falha=0,antes=0,depois=0;
+    for(const f of fs){
+      const m=f.name.match(/^(.+?) - (.+) - vence (\d{2})-(\d{2})-(\d{4})\.pdf$/i);
+      const cid=m&&CURLOTE[NORM(m[1])];const pes=m&&achaPessoa(m[2]);
+      const doSite=cid&&pes?rows.filter(r=>r.bombeiro_id===pes.id&&r.curso_id===cid):[];
+      const reg=doSite.find(r=>/^gdrive:/.test(r.arquivo));
+      if(cid&&pes&&!reg&&doSite.length){ja++;log('• '+esc(f.name)+' · já estava no SNIER','#4B5B6E');continue}
+      try{
+        const f2=await encolhe(f);antes+=f.size;depois+=f2.size;
+        const path=reg?pes.id+'/'+cid+'/'+(reg.realizado_em||reg.vencimento)+'_'+Date.now()+'.pdf':'sem-vinculo/'+NORM(f.name).replace(/[^A-Z0-9.]+/g,'_');
+        const up=await sb.storage.from('bg-certificados').upload(path,f2,{contentType:'application/pdf'});
+        if(up.error){if(!reg&&/exist/i.test(up.error.message||'')){ja++;log('• '+esc(f.name)+' · já estava no SNIER','#4B5B6E');continue}throw up.error}
+        const kb=' · '+Math.round(f.size/1024)+' KB → '+Math.round(f2.size/1024)+' KB';
+        if(reg){const r=await sb.from('bg_certificados').update({arquivo:path}).eq('id',reg.id);if(r.error)throw r.error;ok++;log('✔ '+esc(f.name)+kb)}
+        else{so++;log('◻ '+esc(f.name)+kb+' · guardado, sem curso do site (outro curso ou sem cadastro ativo)','#8A5A00')}
+      }catch(e){falha++;log('✖ '+esc(f.name)+' · '+esc(e.message||e),'#C62828')}
+    }
+    d.querySelector('#ltFim').innerHTML=`<b>${ok} ligados ao site · ${so} guardados sem vínculo · ${ja} já estavam · ${falha} com erro.</b><br>Tamanho: ${(antes/1048576).toFixed(1)} MB → ${(depois/1048576).toFixed(1)} MB.`;
+    carrega();
+  }
   const addMeses=(iso,m)=>{const d=dt(iso);d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   async function upConfere(d,p,c,i,f){
     const box=d.querySelector('#upBox');const msg=t=>box.innerHTML='<p><small>'+esc(t)+'</small></p>';
@@ -237,9 +290,10 @@
       box.querySelector('#upSalva').disabled=true;m.style.color='#4B5B6E';m.textContent='Salvando…';
       try{
         const u=(await sb.auth.getUser()).data.user;const quem=(u&&u.email||'').split('@')[0];
-        const ext=(f.name.match(/\.([a-z0-9]{2,4})$/i)||[,'pdf'])[1].toLowerCase();
+        const f2=await encolhe(f);
+        const ext=(f2.name.match(/\.([a-z0-9]{2,4})$/i)||[,'pdf'])[1].toLowerCase();
         const path=p.id+'/'+c.id+'/'+ic.value+'_'+Date.now()+'.'+ext;
-        const up=await sb.storage.from('bg-certificados').upload(path,f,{contentType:f.type||'application/pdf'});if(up.error)throw up.error;
+        const up=await sb.storage.from('bg-certificados').upload(path,f2,{contentType:f2.type||'application/pdf'});if(up.error)throw up.error;
         const hoje=new Date().toLocaleDateString('pt-BR');
         const reg={arquivo:path,realizado_em:ic.value,vencimento:iv.value,aguarda_cert:false,
           origem:'SNIER · upload de '+quem+' em '+hoje+(ok?'':' (conferir)'),
