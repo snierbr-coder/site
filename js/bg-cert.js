@@ -167,7 +167,7 @@
     h+=li('Origem',a?esc(ORIG(a.origem)):'—');
     h+=li('Arquivo',a&&a.arquivo?`<a class="bx" href="#" data-v="${esc(a.arquivo)}">Ver o certificado</a>`+(a.aguarda_cert?'':'<br><small>'+esc(a.obs||'')+'</small>'):'<span style="color:#7A8797">Sem arquivo</span>');
     h+='</table>';
-    h+=`<div style="margin:12px 0 4px"><label class="ctbt" style="display:inline-block">⤒ Upload de certificado<input type="file" id="upArq" accept="application/pdf,image/*" hidden></label></div><div id="upBox"></div>`;
+    h+=`<div style="margin:12px 0 4px"><label style="display:inline-block;font:600 14px Inter,sans-serif;border-radius:8px;padding:9px 14px;background:#0F2A44;color:#fff;cursor:pointer">⤒ Upload de certificado<input type="file" id="upArq" accept="application/pdf,image/*" hidden></label></div><div id="upBox"></div>`;
     h+='<h4 style="margin:16px 0 6px;font-size:14px">Convocações</h4><div id="jConv"><small>Carregando…</small></div>';
     const d=janela(p.nome+' · '+c.curto,h);
     d.querySelectorAll('[data-v]').forEach(x=>x.onclick=async e=>{e.preventDefault();try{window.open(await urlArq(x.dataset.v),'_blank')}catch(er){alert('Não foi possível abrir o arquivo.')}});
@@ -226,7 +226,7 @@
       <table><tr><th style="width:38%">Data de conclusão</th><td><input type="date" id="upConc" value="${conc}"></td></tr>
       <tr><th>Data de vencimento</th><td><input type="date" id="upVenc" value="${venc}"><br><small>${c.validade_meses?'Calculado: conclusão + '+c.validade_meses+' meses. Confira com o certificado.':'Use a validade escrita no certificado.'}</small></td></tr></table>
       ${ok?'':'<label style="display:block;margin:8px 0"><input type="checkbox" id="upForca"> Conferi o arquivo e ele é deste funcionário e deste curso (fica marcado "conferir")</label>'}
-      <button type="button" class="ctbt" id="upSalva" style="margin-top:8px">Salvar certificado</button> <small id="upMsg"></small>`;
+      <button type="button" id="upSalva" style="margin-top:8px;font:600 14px Inter,sans-serif;border:0;border-radius:8px;padding:9px 14px;background:#1E8E4E;color:#fff;cursor:pointer">Salvar certificado</button> <small id="upMsg"></small>`;
     const ic=box.querySelector('#upConc'),iv=box.querySelector('#upVenc');
     ic.onchange=()=>{if(c.validade_meses&&ic.value)iv.value=addMeses(ic.value,c.validade_meses)};
     box.querySelector('#upSalva').onclick=async()=>{
