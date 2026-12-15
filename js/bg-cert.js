@@ -1,7 +1,8 @@
 /* SNIER · Gestão de certificados (BG · Shopping Vila Velha) — etapa 2: consulta, filtros, semáforo, histórico, exportação.
    Dados no Supabase (bg_cert_cursos, bg_certificados, bg_bombeiros); acesso só administrativo (RLS eh_bg).
    Regras do Magno (11/12/2026): Bombeiro Civil avisa 1 ano antes; os demais cursos 3 meses antes.
-   Vermelho = vencido · Amarelo = dentro do prazo de aviso · Verde = válido · Cinza = Pendente (sem certificado). */
+   Vermelho = vencido · Amarelo = dentro do prazo de aviso · Verde = válido · Cinza = Pendente (sem certificado).
+   Azul (Magno, 15/12/2026) = concluído no EAD, aguardando o certificado da Escola; vira verde com o upload do arquivo (janela da data). */
 (function(){
   const $=q=>document.querySelector(q);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -10,7 +11,7 @@
   const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
   const fcpf=c=>{const d=String(c).replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):c};
   const dias=s=>Math.round((dt(s)-hoje())/864e5);
-  const COR={verm:['#E5484D','#fff','Vencido'],amar:['#FFD43B','#3A2E00','Vencendo'],verd:['#2FB344','#fff','Válido'],pend:['#C9D2DE','#3B4656','Pendente']};
+  const COR={verm:['#E5484D','#fff','Vencido'],amar:['#FFD43B','#3A2E00','Vencendo'],verd:['#2FB344','#fff','Válido'],pend:['#C9D2DE','#3B4656','Pendente'],azul:['#2B6CDE','#fff','Aguardando certificado']};
   let C=[],P=[],R={},carregado=false,montado=false;
 
   const css=`
@@ -60,6 +61,7 @@
     const d=dias(c.vencimento);
     if(d<0)return 'verm';
     if(d<=curso.alerta_dias)return 'amar';
+    if(c.aguarda_cert)return 'azul';
     return 'verd';
   }
   function monta(){
@@ -72,14 +74,14 @@
   <input type="search" id="ctBusca" placeholder="Buscar nome ou matrícula">
   <select id="ctTime"><option value="">Todos os times</option></select>
   <select id="ctCurso"><option value="">Todos os cursos</option></select>
-  <select id="ctSit"><option value="">Qualquer situação</option><option value="verm">🔴 Vencido</option><option value="amar">🟡 Vencendo</option><option value="alerta">🔴🟡 Vencido ou vencendo</option><option value="pend">⚪ Pendente</option><option value="verd">🟢 Tudo válido</option><option value="conf">🟣 Com divergência</option></select>
+  <select id="ctSit"><option value="">Qualquer situação</option><option value="verm">🔴 Vencido</option><option value="amar">🟡 Vencendo</option><option value="alerta">🔴🟡 Vencido ou vencendo</option><option value="azul">🔵 Aguardando certificado</option><option value="pend">⚪ Pendente</option><option value="verd">🟢 Tudo válido</option><option value="conf">🟣 Com divergência</option></select>
   <button type="button" class="ctbt sec" id="ctLimpa">Limpar filtros</button>
   <button type="button" class="ctbt" id="ctXls">⤓ Excel</button>
   <button type="button" class="ctbt" id="ctPdf">⤓ PDF</button>
 </div>
-<div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
+<div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido (com certificado)</span><span><i style="background:${COR.azul[0]}"></i>Concluído no EAD, aguardando certificado</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
-<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver o histórico daquele curso. O ícone 📄 da última coluna abre a pasta de certificados do funcionário no Drive do SNIER (só leitura; é preciso estar logado numa conta Google com acesso). Apagado = sem pasta. O Excel e o PDF saem com os filtros aplicados.</p>
+<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver os detalhes do curso, as convocações e enviar o certificado (Upload de certificado). O ícone 📄 da última coluna abre a pasta de certificados do funcionário no Drive do SNIER (só leitura; é preciso estar logado numa conta Google com acesso). Apagado = sem pasta. O Excel e o PDF saem com os filtros aplicados.</p>
 </div>
 <div id="ctEad" hidden></div>
 <div id="ctConv" hidden></div>`;
@@ -94,7 +96,7 @@
       const [k,b,c]=await Promise.all([
         sb.from('bg_cert_cursos').select('*').eq('ativo',true).order('ordem'),
         sb.from('bg_bombeiros').select('id,matricula,nome,equipe,ativo,cpf,classificacao,papel,cert_pasta'),
-        sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,obs,atual,origem,criado_em,substituido_em').order('vencimento',{ascending:false})
+        sb.from('bg_certificados').select('id,bombeiro_id,curso_id,vencimento,realizado_em,arquivo,obs,atual,origem,criado_em,substituido_em,aguarda_cert').order('vencimento',{ascending:false})
       ]);
       if(k.error||b.error||c.error)throw (k.error||b.error||c.error);
       C=k.data;
@@ -129,7 +131,7 @@
   function desenha(){
     if(!carregado)return;
     const L=filtrados();
-    let tot={verm:0,amar:0,verd:0,pend:0};
+    let tot={verm:0,amar:0,verd:0,pend:0,azul:0};
     const linhas=L.map(p=>{
       const cels=C.map(c=>{const i=info(p,c);tot[i.s]++;const [bg,fg]=COR[i.s];
         const tx=i.atual?BR(i.atual.vencimento):'Pendente';
@@ -139,7 +141,7 @@
       return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td>${p.cert_pasta?`<a class="arq" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.cert_pasta)}" target="_blank" rel="noopener" style="text-decoration:none" title="Abrir a pasta de certificados de ${esc(p.nome)} (Drive SNIER, só leitura)">📄</a>`:`<span class="arq sem" title="Sem pasta de certificados no Drive SNIER">📄</span>`}</td></tr>`;
     }).join('');
     $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>CPF</th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
-    $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
+    $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🔵 '+tot.azul+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
     $('#ctTab').querySelectorAll('.cel').forEach(b=>b.onclick=()=>historico(+b.dataset.p,b.dataset.c));
     $('#ctTab').querySelectorAll('button.arq').forEach(b=>b.onclick=()=>arquivos(+b.dataset.arq));
   }
@@ -150,15 +152,111 @@
     document.body.appendChild(d);return d;
   }
   async function urlArq(path){const {data,error}=await sb.storage.from('bg-certificados').createSignedUrl(path,600);if(error)throw error;return data.signedUrl}
-  function historico(pid,cid){
-    const p=P.find(x=>x.id===pid),c=C.find(x=>x.id===cid),i=info(p,c);
-    const tag=(s)=>`<span class="tag" style="background:${COR[s][0]};color:${COR[s][1]}">${COR[s][2]}</span>`;
+  /* Janela da data (Magno, 15/12/2026): conclusão, vencimento, situação, origem, arquivo (Upload de certificado) e convocações. */
+  const ORIG=o=>{o=String(o||'');if(o==='EAD')return 'SNIER · concluído no EAD';if(/^planilha/.test(o))return 'SNIER · importado da planilha da BG ('+o.replace(/^planilha\s*/,'')+')';if(/^histórico planilha/.test(o))return 'SNIER · histórico da planilha da BG';return o||'—'};
+  const tagS=s=>`<span class="tag" style="background:${COR[s][0]};color:${COR[s][1]}">${COR[s][2]}</span>`;
+  async function historico(pid,cid){
+    const p=P.find(x=>x.id===pid),c=C.find(x=>x.id===cid),i=info(p,c),a=i.atual;
+    const li=(t,v)=>`<tr><th style="width:38%">${t}</th><td>${v}</td></tr>`;
     let h='';
-    if(i.conf.length)h+=`<div class="av"><b>Divergência na planilha:</b> o histórico tem vencimento mais novo (${i.conf.map(x=>BR(x.vencimento)).join(', ')}) do que o atual (${BR(i.atual.vencimento)}). Conferir com o Guilherme qual é o certo.</div>`;
-    if(!i.hist.length)h+='<p>Nenhum certificado lançado. Situação: <b>Pendente</b>.</p>';
-    else h+=`<table><thead><tr><th>Vencimento</th><th>Situação</th><th>Origem</th><th>Arquivo</th></tr></thead><tbody>${i.hist.map(x=>`<tr><td><b>${BR(x.vencimento)}</b>${x.obs?'<br><small>'+esc(x.obs)+'</small>':''}</td><td>${x.atual?tag(i.s):'<span class="tag" style="background:#EEF2F6;color:#4B5B6E">Histórico</span>'}</td><td><small>${esc(x.origem||'')}</small></td><td>${x.arquivo?`<a class="bx" href="#" data-v="${esc(x.arquivo)}">Ver</a>`:'—'}</td></tr>`).join('')}</tbody></table>`;
+    if(i.conf.length)h+=`<div class="av"><b>Divergência:</b> existe vencimento mais novo no histórico (${i.conf.map(x=>BR(x.vencimento)).join(', ')}) do que o atual (${BR(a.vencimento)}).</div>`;
+    h+='<table>';
+    h+=li('Data de conclusão',a&&a.realizado_em?'<b>'+BR(a.realizado_em)+'</b>':'—');
+    h+=li('Data de vencimento',a?'<b>'+BR(a.vencimento)+'</b>'+(a.aguarda_cert?' <small>(previsto: conclusão + validade do curso)</small>':''):'—');
+    h+=li('Situação',tagS(i.s));
+    h+=li('Origem',a?esc(ORIG(a.origem)):'—');
+    h+=li('Arquivo',a&&a.arquivo?`<a class="bx" href="#" data-v="${esc(a.arquivo)}">Ver o certificado</a>`+(a.aguarda_cert?'':'<br><small>'+esc(a.obs||'')+'</small>'):'<span style="color:#7A8797">Sem arquivo</span>');
+    h+='</table>';
+    h+=`<div style="margin:12px 0 4px"><label class="ctbt" style="display:inline-block">⤒ Upload de certificado<input type="file" id="upArq" accept="application/pdf,image/*" hidden></label></div><div id="upBox"></div>`;
+    h+='<h4 style="margin:16px 0 6px;font-size:14px">Convocações</h4><div id="jConv"><small>Carregando…</small></div>';
     const d=janela(p.nome+' · '+c.curto,h);
-    d.querySelectorAll('[data-v]').forEach(a=>a.onclick=async e=>{e.preventDefault();try{window.open(await urlArq(a.dataset.v),'_blank')}catch(er){alert('Não foi possível abrir o arquivo.')}});
+    d.querySelectorAll('[data-v]').forEach(x=>x.onclick=async e=>{e.preventDefault();try{window.open(await urlArq(x.dataset.v),'_blank')}catch(er){alert('Não foi possível abrir o arquivo.')}});
+    d.querySelector('#upArq').onchange=e=>{const f=e.target.files[0];if(f)upConfere(d,p,c,i,f)};
+    try{
+      const r=await sb.from('bg_cert_confirmacoes').select('enviado_em,lembrete_em,escalado_em,confirmado_em,vencimento,email').eq('bombeiro_id',pid).eq('curso_id',cid).order('enviado_em',{ascending:true});
+      if(r.error)throw r.error;
+      const L=(r.data||[]).filter(x=>x.enviado_em);
+      d.querySelector('#jConv').innerHTML=L.length?'<table>'+L.map((x,n)=>
+        li((n+1)+'ª convocação',dh(x.enviado_em)+' <small>· vencimento '+BR(x.vencimento)+'</small>')+
+        (x.confirmado_em?li('Recebimento','✔ '+dh(x.confirmado_em)):'')+
+        (x.lembrete_em?li('Lembrete (3 dias sem iniciar)',dh(x.lembrete_em)):'')+
+        (x.escalado_em?li('Aviso à gestão (6 dias sem iniciar)',dh(x.escalado_em)):'')).join('')+'</table>':'<small>Nenhuma convocação para este curso.</small>';
+    }catch(er){d.querySelector('#jConv').innerHTML='<small>Não foi possível carregar as convocações.</small>'}
+  }
+  /* Upload de certificado: o navegador lê o arquivo (texto do PDF; se for imagem/escaneado, leitura da imagem),
+     confere nome e curso, sugere as datas e só grava depois da confirmação. Arquivo no Storage privado bg-certificados. */
+  const carregaJS=u=>new Promise((ok,er)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=er;document.head.appendChild(s)});
+  const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  const NORM=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  const ISO=(d,m,y)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const MESES={JANEIRO:1,FEVEREIRO:2,MARCO:3,ABRIL:4,MAIO:5,JUNHO:6,JULHO:7,AGOSTO:8,SETEMBRO:9,OUTUBRO:10,NOVEMBRO:11,DEZEMBRO:12};
+  function datasDo(t){const r=new Set();let m;const a=/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/g;while((m=a.exec(t)))if(+m[1]<=31&&+m[2]<=12)r.add(ISO(+m[1],+m[2],+m[3]));
+    const b=/(\d{1,2})\s+DE\s+(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+DE\s+(\d{4})/g;while((m=b.exec(t)))r.add(ISO(+m[1],MESES[m[2]],+m[3]));return [...r].sort()}
+  async function textoDo(f,msg){
+    const imgs=[];
+    if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){
+      msg('Lendo o PDF…');await carregaJS(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+      const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+      for(let n=1;n<=Math.min(doc.numPages,3);n++){const pg=await doc.getPage(n);const tc=await pg.getTextContent();t+=' '+tc.items.map(x=>x.str).join(' ');
+        if(tc.items.length<5){const vp=pg.getViewport({scale:2.2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;imgs.push(cv)}}
+      if(t.replace(/\s/g,'').length>40)return t;
+    }else imgs.push(f);
+    msg('O arquivo é imagem: lendo a imagem (pode levar até 1 minuto)…');await carregaJS(TESS);
+    let t='';for(const im of imgs){const r=await Tesseract.recognize(im,'por');t+=' '+r.data.text}return t;
+  }
+  const addMeses=(iso,m)=>{const d=dt(iso);d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  async function upConfere(d,p,c,i,f){
+    const box=d.querySelector('#upBox');const msg=t=>box.innerHTML='<p><small>'+esc(t)+'</small></p>';
+    if(f.size>15e6){msg('Arquivo grande demais (máximo 15 MB).');return}
+    let t='';try{t=NORM(await textoDo(f,msg))}catch(e){console.error(e);t=''}
+    const partes=NORM(p.nome).split(/\s+/).filter(x=>x.length>2&&!['DOS','DAS','DES'].includes(x));
+    const achou=partes.filter(x=>t.includes(x));const okNome=achou.length>=Math.min(2,partes.length)&&t.includes(partes[0]);
+    const rx=c.ead_padrao?new RegExp(c.ead_padrao,'i'):(c.id==='BPC'?/BOMBEIRO/i:new RegExp(NORM(c.curto),'i'));
+    const okCurso=rx.test(t)||rx.test(NORM(t));
+    const D=datasDo(t),hj=new Date().toISOString().slice(0,10);
+    const passadas=D.filter(x=>x<=hj),futuras=D.filter(x=>x>hj);
+    let conc=passadas.length?passadas[passadas.length-1]:'';
+    let venc=c.validade_meses&&conc?addMeses(conc,c.validade_meses):(futuras[futuras.length-1]||'');
+    const ok=okNome&&okCurso,leu=t.replace(/\s/g,'').length>40;
+    const ck=(b,tx)=>`<div>${b?'✔':'✖'} ${tx}</div>`;
+    box.innerHTML=`<div class="av" style="background:${ok?'#E9F7EE':'#FFF4E5'};border-color:${ok?'#9AD9AE':'#F5C27A'};color:#1F273F">
+      <b>Conferência automática do arquivo</b>
+      ${leu?ck(okNome,'Nome: <b>'+esc(p.nome)+'</b>'+(okNome?'':' — não encontrei no arquivo'))+ck(okCurso,'Curso: <b>'+esc(c.nome||c.curto)+'</b>'+(okCurso?'':' — não encontrei no arquivo')):'<div>✖ Não consegui ler o arquivo. Confira você mesmo antes de salvar.</div>'}
+      <div style="margin-top:6px">Datas encontradas: ${D.length?D.map(BR).join(' · '):'nenhuma'}</div></div>
+      <table><tr><th style="width:38%">Data de conclusão</th><td><input type="date" id="upConc" value="${conc}"></td></tr>
+      <tr><th>Data de vencimento</th><td><input type="date" id="upVenc" value="${venc}"><br><small>${c.validade_meses?'Calculado: conclusão + '+c.validade_meses+' meses. Confira com o certificado.':'Use a validade escrita no certificado.'}</small></td></tr></table>
+      ${ok?'':'<label style="display:block;margin:8px 0"><input type="checkbox" id="upForca"> Conferi o arquivo e ele é deste funcionário e deste curso (fica marcado "conferir")</label>'}
+      <button type="button" class="ctbt" id="upSalva" style="margin-top:8px">Salvar certificado</button> <small id="upMsg"></small>`;
+    const ic=box.querySelector('#upConc'),iv=box.querySelector('#upVenc');
+    ic.onchange=()=>{if(c.validade_meses&&ic.value)iv.value=addMeses(ic.value,c.validade_meses)};
+    box.querySelector('#upSalva').onclick=async()=>{
+      const m=box.querySelector('#upMsg');const fz=box.querySelector('#upForca');
+      if(!ok&&!(fz&&fz.checked)){m.textContent='Marque a conferência acima ou escolha o arquivo certo.';m.style.color='#C62828';return}
+      if(!ic.value||!iv.value){m.textContent='Preencha as duas datas.';m.style.color='#C62828';return}
+      if(iv.value<=ic.value){m.textContent='O vencimento tem que ser depois da conclusão.';m.style.color='#C62828';return}
+      box.querySelector('#upSalva').disabled=true;m.style.color='#4B5B6E';m.textContent='Salvando…';
+      try{
+        const u=(await sb.auth.getUser()).data.user;const quem=(u&&u.email||'').split('@')[0];
+        const ext=(f.name.match(/\.([a-z0-9]{2,4})$/i)||[,'pdf'])[1].toLowerCase();
+        const path=p.id+'/'+c.id+'/'+ic.value+'_'+Date.now()+'.'+ext;
+        const up=await sb.storage.from('bg-certificados').upload(path,f,{contentType:f.type||'application/pdf'});if(up.error)throw up.error;
+        const hoje=new Date().toLocaleDateString('pt-BR');
+        const reg={arquivo:path,realizado_em:ic.value,vencimento:iv.value,aguarda_cert:false,
+          origem:'SNIER · upload de '+quem+' em '+hoje+(ok?'':' (conferir)'),
+          obs:'Conferência automática: nome '+(okNome?'✔':'✖')+' · curso '+(okCurso?'✔':'✖')+' · arquivo '+f.name};
+        const a=i.atual;let r;
+        if(a&&(a.aguarda_cert||!a.arquivo)&&Math.abs(dt(a.vencimento)-dt(iv.value))<=45*864e5){
+          r=await sb.from('bg_certificados').update(reg).eq('id',a.id);
+        }else if(!a||iv.value>=a.vencimento){
+          if(a){const x=await sb.from('bg_certificados').update({atual:false,substituido_em:new Date().toISOString()}).eq('id',a.id);if(x.error)throw x.error}
+          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:true},reg));
+        }else{
+          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:false},reg));
+        }
+        if(r.error)throw r.error;
+        m.textContent='Salvo ✓';d.remove();await carrega();
+      }catch(e){console.error(e);m.style.color='#C62828';m.textContent='Não salvou: '+(e.message||e);box.querySelector('#upSalva').disabled=false}
+    };
   }
   async function arquivos(pid){
     const p=P.find(x=>x.id===pid);
