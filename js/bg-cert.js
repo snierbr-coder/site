@@ -443,8 +443,8 @@
     const lin=L.map((r,i)=>{const sit=convSit(r),c=r.conf;
       const envio=c&&c.enviado_em?`<b>${dh(c.enviado_em)}</b><small>${esc(c.email||'')}</small>`:st('#FDE2E2','#7F1D1D',esc((r.av&&r.av.email_status)||'não enviado'));
       const rec=sit==='rec'?`${st('#2FB344','#fff','✔ '+dh(c.confirmado_em))}<small>${esc(c.confirmado_via||'')}</small>`:sit==='sem'?st('#FFE8CC','#7A3E00','Aguardando'):'—';
-      return `<tr data-i="${CV.indexOf(r)}"><td class="nm"><b>${esc(r.b.nome)}</b><span>${esc(r.b.matricula||'')} · ${esc(r.b.equipe||'')}</span></td><td><b>${esc(r.k.curto)}</b></td><td>${st(cor(r)[0],cor(r)[1],BR(r.venc||''))}</td><td>${r.av?dh(r.av.criado_em):'<small>(envio manual)</small>'}</td><td>${envio}</td><td>${c&&c.lembrete_em?'<b>'+dh(c.lembrete_em)+'</b><small>só para o funcionário</small>':'—'}</td><td>${c&&c.escalado_em?'<b>'+dh(c.escalado_em)+'</b><small>Guilherme, Maurício e Magno</small>':'—'}</td><td>${rec}</td><td>${convEad(r)}</td></tr>`}).join('');
-    $('#cvTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>Curso</th><th>Vencimento</th><th>Identificado em</th><th>1ª convocação<small>e-mail enviado</small></th><th>2ª convocação<small>lembrete · 3 dias em 0%</small></th><th>3ª convocação<small>aviso à gestão · 6 dias em 0%</small></th><th>Recebimento<small>clique em "Abrir o curso"</small></th><th>Andamento no EAD</th></tr></thead><tbody>${lin}</tbody></table>`:'<p class="vazio">Nenhuma convocação com esses filtros.</p>';
+      return `<tr data-i="${CV.indexOf(r)}"><td class="nm"><b>${esc(r.b.nome)}</b><span>${esc(r.b.matricula||'')} · ${esc(r.b.equipe||'')}</span></td><td><b>${esc(r.k.curto)}</b></td><td>${st(cor(r)[0],cor(r)[1],BR(r.venc||''))}</td><td>${r.av?dh(r.av.criado_em):'<small>(envio manual)</small>'}</td><td>${envio}</td><td>${c&&c.lembrete_em?'<b>'+dh(c.lembrete_em)+'</b><small>só para o funcionário</small>':'—'}</td><td>${c&&c.escalado_em?'<b>'+dh(c.escalado_em)+'</b><small>funcionário + aviso à gestão</small>':'—'}</td><td>${rec}</td><td>${convEad(r)}</td></tr>`}).join('');
+    $('#cvTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>Curso</th><th>Vencimento</th><th>Identificado em</th><th>1ª convocação<small>e-mail enviado</small></th><th>2ª convocação<small>lembrete · 3 dias em 0%</small></th><th>3ª convocação<small>funcionário + aviso à gestão · 6 dias em 0%</small></th><th>Recebimento<small>clique em "Abrir o curso"</small></th><th>Andamento no EAD</th></tr></thead><tbody>${lin}</tbody></table>`:'<p class="vazio">Nenhuma convocação com esses filtros.</p>';
     $('#cvTab').querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>convDetalhe(CV[+t.dataset.i]));
   }
   function convDetalhe(r){
@@ -461,7 +461,7 @@
       h+=li('Cópias',c.enviado_em&&a?COPIAS.map(esc).join('<br>'):'—');
       h+=li('Curso no EAD na hora do envio',esc(c.ead_situacao||'—')+(c.ead_zerado_em?' · zerado em '+dh(c.ead_zerado_em):''));
       h+=li('2ª convocação (lembrete, só para o funcionário)',c.lembrete_em?dh(c.lembrete_em):'—');
-      h+=li('3ª convocação (aviso à gestão)',c.escalado_em?dh(c.escalado_em):'—');
+      h+=li('3ª convocação (funcionário + aviso separado à gestão)',c.escalado_em?dh(c.escalado_em):'—');
       h+=li('Recebimento',c.confirmado_em?'<b>'+dh(c.confirmado_em)+'</b> · '+esc(c.confirmado_via||'')+(c.confirmado_navegador?'<br><small>Aparelho: '+esc(c.confirmado_navegador.slice(0,120))+'</small>':''):'Aguardando o clique em "Abrir o curso"');
       h+=li('Andamento no EAD (hoje)',convEad(r));
       if(c.erro)h+=li('Erro',esc(c.erro));
