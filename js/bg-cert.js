@@ -151,7 +151,7 @@
     d.onclick=e=>{if(e.target===d||e.target.closest('.tp button'))d.remove()};
     document.body.appendChild(d);return d;
   }
-  async function urlArq(path){const {data,error}=await sb.storage.from('bg-certificados').createSignedUrl(path,600);if(error)throw error;return data.signedUrl}
+  async function urlArq(path){if(/^gdrive:/.test(path))return 'https://drive.google.com/file/d/'+path.slice(7)+'/preview';/* fonte única 15/12/2026: PDFs do Drive do SNIER */const {data,error}=await sb.storage.from('bg-certificados').createSignedUrl(path,600);if(error)throw error;return data.signedUrl}
   /* Janela da data (Magno, 15/12/2026): conclusão, vencimento, situação, origem, arquivo (Upload de certificado) e convocações. */
   const ORIG=o=>{o=String(o||'');if(o==='EAD')return 'SNIER · concluído no EAD';if(/^planilha/.test(o))return 'SNIER · importado da planilha da BG ('+o.replace(/^planilha\s*/,'')+')';if(/^histórico planilha/.test(o))return 'SNIER · histórico da planilha da BG';return o||'—'};
   const tagS=s=>`<span class="tag" style="background:${COR[s][0]};color:${COR[s][1]}">${COR[s][2]}</span>`;
@@ -264,7 +264,7 @@
     if(!L.length){janela(p.nome+' · Certificados','<p>Nenhum certificado anexado ainda. O envio da foto ou do PDF do certificado entra na próxima etapa (edição).</p>');return}
     const d=janela(p.nome+' · Certificados',`<p>${L.map((x,n)=>`<a class="bx" href="#" data-n="${n}">${esc(x.c.curto)}</a>`).join('')}</p><div id="ctPrev"></div>`);
     const abre=async n=>{const x=L[n];const box=d.querySelector('#ctPrev');box.innerHTML='Carregando…';
-      try{const u=await urlArq(x.a.arquivo);const pdf=/\.pdf$/i.test(x.a.arquivo);
+      try{const u=await urlArq(x.a.arquivo);const pdf=/\.pdf$/i.test(x.a.arquivo)||/^gdrive:/.test(x.a.arquivo);
         box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)} · <a class="bx" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="bx" href="${u}&download=${encodeURIComponent(p.nome+' - '+x.c.curto+(pdf?'.pdf':'.jpg'))}">⤓ Baixar</a></p>`+(pdf?`<iframe src="${u}" title="Certificado"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}">`);
       }catch(e){box.textContent='Não foi possível abrir o arquivo.'}};
     d.querySelectorAll('[data-n]').forEach(a=>a.onclick=e=>{e.preventDefault();abre(+a.dataset.n)});abre(0);
