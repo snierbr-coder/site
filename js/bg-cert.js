@@ -370,7 +370,7 @@
     const abre=async n=>{const x=V[n];const box=d.querySelector('#ctPrev');box.innerHTML='Carregando…';
       d.querySelectorAll('#vcLista [data-n]').forEach(a=>a.style.outline=+a.dataset.n===n?'2px solid #0F2A44':'');
       try{const u=await urlArq(x.a.arquivo);const pdf=/\.pdf$/i.test(x.a.arquivo)||/^gdrive:/.test(x.a.arquivo);
-        box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)}${x.ant?' (anterior)':''} · <a class="bx" href="${u}" target="_blank" rel="noopener">Abrir em tela cheia</a></p>`+(pdf?`<iframe src="${u}" title="Certificado" style="width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}" style="max-width:100%">`);
+        box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)}${x.ant?' (anterior)':''} · <a href="${u}" target="_blank" rel="noopener" style="display:inline-block;margin-left:6px;padding:7px 14px;border-radius:8px;background:#FCE61A;border:1px solid #D9C400;color:#0F2A44;font-weight:700;text-decoration:none">⤢ Abrir em tela cheia</a></p>`+(pdf?`<iframe src="${u}" title="Certificado" style="width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}" style="max-width:100%">`);
       }catch(e){box.textContent='Não foi possível abrir o arquivo.'}};
     d.querySelector('#vcAnt').onchange=lista;
     lista();
