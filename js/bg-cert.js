@@ -74,16 +74,16 @@
   <input type="search" id="ctBusca" placeholder="Buscar nome ou matrícula">
   <select id="ctTime"><option value="">Todos os times</option></select>
   <select id="ctCurso"><option value="">Todos os cursos</option></select>
-  <select id="ctSit"><option value="">Qualquer situação</option><option value="verm">🔴 Vencido</option><option value="amar">🟡 Vencendo</option><option value="alerta">🔴🟡 Vencido ou vencendo</option><option value="azul">🔵 Aguardando certificado</option><option value="pend">⚪ Pendente</option><option value="verd">🟢 Tudo válido</option><option value="conf">🟣 Com divergência</option></select>
+  <select id="ctSit"><option value="">Qualquer situação</option><option value="verm">🔴 Vencido</option><option value="amar">🟡 Vencendo</option><option value="alerta">🔴🟡 Vencido ou vencendo</option><option value="azul">🔵 Aguardando certificado</option><option value="pend">⚪ Pendente</option><option value="verd">🟢 Tudo válido</option></select>
   <button type="button" class="ctbt sec" id="ctLimpa">Limpar filtros</button>
   <button type="button" class="ctbt" id="ctXls">⤓ Excel</button>
   <button type="button" class="ctbt" id="ctPdf">⤓ PDF</button>
   <button type="button" class="ctbt" id="ctBaixa">⤓ Baixar certificados</button>
   <label class="ctbt sec" id="ctLote" title="Importar vários certificados de uma vez (nome no padrão: Curso - Nome completo - vence dd-mm-aaaa.pdf)" style="cursor:pointer">⤒ Importar em lote<input type="file" id="ctLoteArq" accept="application/pdf" multiple hidden></label>
 </div>
-<div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido (com certificado)</span><span><i style="background:${COR.azul[0]}"></i>Concluído no EAD, aguardando certificado</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span><i style="background:#7C3AED"></i>Divergência na planilha</span><span class="ctcont" id="ctCont"></span></div>
+<div class="ctleg"><span><i style="background:${COR.verm[0]}"></i>Vencido</span><span><i style="background:${COR.amar[0]}"></i>Vencendo (Bombeiro Civil: 1 ano · demais: 3 meses)</span><span><i style="background:${COR.verd[0]}"></i>Válido (com certificado)</span><span><i style="background:${COR.azul[0]}"></i>Concluído no EAD, aguardando certificado</span><span><i style="background:${COR.pend[0]}"></i>Pendente</span><span class="ctcont" id="ctCont"></span></div>
 <div class="ctwrap"><div id="ctTab"><p class="vazio">Carregando…</p></div></div>
-<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver os detalhes do curso, as convocações e enviar o certificado (Upload de certificado). O ícone 📄 da última coluna abre a pasta de certificados do funcionário no Drive do SNIER (só leitura; é preciso estar logado numa conta Google com acesso). Apagado = sem pasta. O Excel e o PDF saem com os filtros aplicados.</p>
+<p style="font-size:12.5px;color:#4B5B6E;margin:8px 2px 0">Toque numa data para ver os detalhes do curso, as convocações e enviar o certificado (Upload de certificado). O ícone 📄 da última coluna mostra os certificados do funcionário aqui mesmo no site (escolha o curso; quando não houver arquivo, aparece "sem certificado"). O Excel e o PDF saem com os filtros aplicados.</p>
 </div>
 <div id="ctEad" hidden></div>
 <div id="ctConv" hidden></div>`;
@@ -114,7 +114,7 @@
   function info(p,curso){
     const L=R[p.id+'|'+curso.id]||[];
     const atual=L.find(x=>x.atual)||null;
-    const conf=atual?L.filter(x=>!x.atual&&x.vencimento>atual.vencimento):[];
+    const conf=[];/* 15/12/2026 (Magno): divergências tratadas; SNIER é a fonte única — sem bolinha roxa */
     return {atual,hist:L,conf,s:situ(atual,curso)};
   }
   function filtrados(){
@@ -142,7 +142,7 @@
         const tt=i.atual?(i.s==='verm'?'Venceu há '+(-dias(i.atual.vencimento))+' dias':'Faltam '+dias(i.atual.vencimento)+' dias')+(i.atual.obs?' · '+i.atual.obs:''):'Sem certificado';
         return `<td><button type="button" class="cel" style="background:${bg};color:${fg}" data-p="${p.id}" data-c="${c.id}" title="${esc(tt)}">${tx}${i.atual&&i.atual.obs?' *':''}${i.conf.length?'<span class="cf">!</span>':''}</button></td>`}).join('');
       const nArq=C.reduce((n,c)=>n+((info(p,c).atual||{}).arquivo?1:0),0);
-      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td>${p.cert_pasta?`<a class="arq" href="https://drive.google.com/drive/folders/${encodeURIComponent(p.cert_pasta)}" target="_blank" rel="noopener" style="text-decoration:none" title="Abrir a pasta de certificados de ${esc(p.nome)} (Drive SNIER, só leitura)">📄</a>`:`<span class="arq sem" title="Sem pasta de certificados no Drive SNIER">📄</span>`}</td></tr>`;
+      return `<tr><td class="nm"><b>${esc(p.nome)}</b><span>${esc(p.matricula)} · ${esc(p.equipe||'')}</span></td><td class="cpf">${p.cpf?esc(fcpf(p.cpf)):'<span style="color:#9AA6B4">—</span>'}</td>${cels}<td><button type="button" class="arq" data-arq="${p.id}" title="Ver os certificados de ${esc(p.nome)}">📄</button></td></tr>`;
     }).join('');
     $('#ctTab').innerHTML=L.length?`<table><thead><tr><th class="nm">Funcionário<small>matrícula · time</small></th><th>CPF</th>${C.map(c=>`<th>${esc(c.curto)}<small>aviso ${c.alerta_dias>=365?Math.round(c.alerta_dias/365)+' ano':Math.round(c.alerta_dias/30)+' meses'} antes</small></th>`).join('')}<th>Certificados</th></tr></thead><tbody>${linhas}</tbody></table>`:'<p class="vazio">Nenhum funcionário com esses filtros.</p>';
     $('#ctCont').textContent=L.length+' funcionário(s) · 🔴 '+tot.verm+' · 🟡 '+tot.amar+' · 🔵 '+tot.azul+' · 🟢 '+tot.verd+' · ⚪ '+tot.pend;
@@ -354,16 +354,30 @@
       }catch(e){console.error(e);m.style.color='#C62828';m.textContent='Não salvou: '+(e.message||e);box.querySelector('#upSalva').disabled=false}
     };
   }
-  async function arquivos(pid){
-    const p=P.find(x=>x.id===pid);
-    const L=C.map(c=>({c,a:(info(p,c).atual||{})})).filter(x=>x.a.arquivo);
-    if(!L.length){janela(p.nome+' · Certificados','<p>Nenhum certificado anexado ainda. O envio da foto ou do PDF do certificado entra na próxima etapa (edição).</p>');return}
-    const d=janela(p.nome+' · Certificados',`<p>${L.map((x,n)=>`<a class="bx" href="#" data-n="${n}">${esc(x.c.curto)}</a>`).join('')}</p><div id="ctPrev"></div>`);
-    const abre=async n=>{const x=L[n];const box=d.querySelector('#ctPrev');box.innerHTML='Carregando…';
+  async function arquivos(pid){ /* 15/12/2026 (Magno): ver certificados no próprio site, com o mesmo filtro do Baixar */
+    const pes=[...P].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    const d=janela('Ver certificados',`<div class="ctbar" style="margin-bottom:10px"><select id="vcPes">${pes.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.nome)}</option>`).join('')}</select>
+      <select id="vcCur"><option value="">Todos os cursos</option>${C.map(c=>`<option value="${c.id}">${esc(c.curto)}</option>`).join('')}</select>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="vcAnt"> mostrar certificados anteriores</label></div>
+      <div id="vcLista" style="max-height:26vh;overflow:auto;border:1px solid #DCE3EA;border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:2"></div><div id="ctPrev" style="margin-top:10px"></div>`);
+    let V=[];
+    const lista=()=>{const p=P.find(x=>x.id===+d.querySelector('#vcPes').value),fc=d.querySelector('#vcCur').value,an=d.querySelector('#vcAnt').checked;
+      V=[];C.filter(c=>!fc||c.id===fc).forEach(c=>{const I=info(p,c);
+        if(I.atual)V.push({c,a:I.atual,ant:false});else V.push({c,a:null,ant:false});
+        if(an)I.hist.filter(x=>!x.atual&&x.arquivo).sort((a,b)=>a.vencimento<b.vencimento?1:-1).forEach(x=>V.push({c,a:x,ant:true}))});
+      d.querySelector('#ctPrev').innerHTML='';
+      d.querySelector('#vcLista').innerHTML=V.map((x,n)=>{const t=esc(x.c.curto)+(x.a?' · vence '+BR(x.a.vencimento):'')+(x.ant?' (anterior)':'');
+        return x.a&&x.a.arquivo?`<a class="bx" href="#" data-n="${n}" style="display:inline-block;margin:2px 4px 2px 0">📄 ${t}</a>`:`<span style="display:inline-block;margin:2px 8px 2px 0;color:#9AA6B4">${t} — sem certificado</span>`}).join('')||'<p class="vazio">Nada neste filtro.</p>';
+      d.querySelectorAll('#vcLista [data-n]').forEach(a=>a.onclick=e=>{e.preventDefault();abre(+a.dataset.n)});
+      const um=V.filter(x=>x.a&&x.a.arquivo);if(fc&&um.length)abre(V.indexOf(um[0]));
+      else if(fc&&!um.length)d.querySelector('#ctPrev').innerHTML='<p class="vazio">Sem certificado deste curso.</p>'};
+    const abre=async n=>{const x=V[n],p=P.find(q=>q.id===x.a.bombeiro_id)||{};const box=d.querySelector('#ctPrev');box.innerHTML='Carregando…';
+      d.querySelectorAll('#vcLista [data-n]').forEach(a=>a.style.outline=+a.dataset.n===n?'2px solid #0F2A44':'');
       try{const u=await urlArq(x.a.arquivo);const pdf=/\.pdf$/i.test(x.a.arquivo)||/^gdrive:/.test(x.a.arquivo);
-        box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)} · <a class="bx" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="bx" href="${u}&download=${encodeURIComponent(p.nome+' - '+x.c.curto+(pdf?'.pdf':'.jpg'))}">⤓ Baixar</a></p>`+(pdf?`<iframe src="${u}" title="Certificado"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}">`);
+        box.innerHTML=`<p><b>${esc(x.c.curto)}</b> · vence ${BR(x.a.vencimento)}${x.ant?' (anterior)':''} · <a class="bx" href="${u}" target="_blank" rel="noopener">Abrir em tela cheia</a></p>`+(pdf?`<iframe src="${u}" title="Certificado" style="width:100%;height:60vh;border:1px solid #DCE3EA;border-radius:8px"></iframe>`:`<img class="pv" src="${u}" alt="Certificado ${esc(x.c.curto)}" style="max-width:100%">`);
       }catch(e){box.textContent='Não foi possível abrir o arquivo.'}};
-    d.querySelectorAll('[data-n]').forEach(a=>a.onclick=e=>{e.preventDefault();abre(+a.dataset.n)});abre(0);
+    ['#vcPes','#vcCur','#vcAnt'].forEach(q=>d.querySelector(q).onchange=lista);
+    lista();
   }
   function tabela(){ // linhas filtradas para Excel/PDF
     return filtrados().map(p=>({p,I:C.map(c=>info(p,c))}));
