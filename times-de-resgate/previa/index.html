@@ -834,11 +834,12 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const T={Alfa:0,Bravo:0,Charlie:0,Delta:0};let tot=0,nl=0;
     PL.filter(p=>(p.dataISO||'').slice(0,7)===mes).forEach(p=>{const eq=Object.keys(T).find(k=>k.toUpperCase()===String(p.time||'').toUpperCase());nl++;
       (p.real||[]).forEach(x=>{const m=mins(x)*(+x.n||1);tot+=m;if(eq)T[eq]+=m})});
+    const ext=m=>{const h=Math.floor(m/60),mi=m%60;return h+(h===1?' hora':' horas')+(mi?' e '+mi+(mi===1?' minuto':' minutos'):'')};const mx=Math.max(1,...Object.values(T));
     const old=document.getElementById('acumMod');if(old)old.remove();
     const d=document.createElement('div');d.className='omod';d.id='acumMod';
-    d.innerHTML='<div class="obox" role="dialog" aria-modal="true" style="width:min(420px,100%)"><div style="display:flex;justify-content:space-between;align-items:center"><b>Acumulado de '+NM+'</b><button type="button" class="addb" id="acumX" aria-label="Fechar" style="font-size:18px;padding:2px 10px">✕</button></div>'+
-      '<div style="font:15px Inter,sans-serif;color:#0F2A44">Total geral: <b style="font-size:20px">'+fmt(tot)+'</b></div>'+
-      '<table class="agt" style="table-layout:auto"><thead><tr><th>Time</th><th>Horas</th></tr></thead><tbody>'+Object.keys(T).map(k=>'<tr><td class="at">'+(EQV[k]?EQV[k].s+' ':'')+k+'</td><td><b>'+fmt(T[k])+'</b></td></tr>').join('')+'</tbody></table>'+
+    d.innerHTML='<div class="obox" role="dialog" aria-modal="true" style="width:min(480px,100%)"><div style="display:flex;justify-content:space-between;align-items:center"><b>Acumulado de '+NM+'</b><button type="button" class="addb" id="acumX" aria-label="Fechar" style="font-size:18px;padding:2px 10px">✕</button></div>'+
+      '<div style="background:#0F2A44;color:#fff;border-radius:10px;padding:12px 14px;text-align:center"><div style="font:600 13px Inter,sans-serif;opacity:.85;text-transform:uppercase;letter-spacing:.05em">Total geral</div><div style="font:800 26px Inter,sans-serif;margin-top:2px">'+ext(tot)+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:10px">'+Object.keys(T).map(k=>'<div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 16px Inter,sans-serif;color:#0F2A44"><span>'+(EQV[k]?EQV[k].s+' ':'')+'Time '+k+'</span><span style="font-size:18px">'+ext(T[k])+'</span></div><div style="height:10px;background:#E9EDF2;border-radius:6px;margin-top:4px;overflow:hidden"><div style="height:100%;width:'+Math.round(T[k]/mx*100)+'%;background:#E8590C;border-radius:6px"></div></div></div>').join('')+'</div>'+
       '<small style="color:#4B5B6E">Soma da 2.1 Atividades realizadas de '+nl+' livro(s) do mês: tempo × nº de bombeiros.</small></div>';
     document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.id==='acumX')d.remove()}};
   const EQV={Alfa:{c:'eqA',s:'●'},Bravo:{c:'eqB',s:'▲'},Charlie:{c:'eqC',s:'■'},Delta:{c:'eqD',s:'◆'}};
