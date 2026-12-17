@@ -120,6 +120,9 @@
     return L.sort((a,b)=>((a.a&&a.a.hi)||'00:00').localeCompare((b.a&&b.a.hi)||'00:00'))}
   const TIPO={treinamento:'Treinamento',atividade:'Atividade',recado:'Assunto / orientação',inter:'Intercorrência'};
   G.livroAgendaHtml=function(livro,ctx){ctx=ctx||{};
+    // 17/12/2026 (Magno): o e-mail do livro fechado sai SEM a seção 7 (agenda), igual ao PDF exportado no site. A montagem da agenda fica guardada abaixo (livroAgendaHtmlCompleto) caso volte a ser usada.
+    return '';};
+  G.livroAgendaHtmlCompleto=function(livro,ctx){ctx=ctx||{};
     const L=itensDo(livro,ctx);
     const sit=(r,tr)=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ '+(tr?'Passado':'Feito')+'</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
     let h='<h2>7 · AGENDA DO TURNO</h2><h3>7.1 O que estava na agenda deste plantão</h3><table class="t21" style="table-layout:fixed"><tr><th style="width:8mm">Nº</th><th style="width:22mm">Tipo</th><th>Item</th><th style="width:40mm">Quando / origem</th><th style="width:24mm">Situação</th><th style="width:36mm">Respondido por</th></tr>'+
