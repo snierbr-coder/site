@@ -1,6 +1,7 @@
 // SNIER – documento do Livro de passagem de plantão (PDF, página do QR Code e e-mail automático).
 // Usado por /times-de-resgate/previa/, /times-de-resgate/livro/ e pelo programa de envio por e-mail (Apps Script da conta SNIER).
 // Só tabelas (sem flex/grid) para o conversor de PDF do Google também desenhar certo.
+// 17/12/2026 (Magno): tabelas 7.1 e 7.2 (agenda) com larguras fixas, sem quebrar letra por letra.
 // 16/12/2026 (Magno): quadro vermelho "LOGIN DE FORA DO PLANTÃO" (alertas calculados no banco: bg_livro_alertas).
 // 16/12/2026 (Magno): quem passou e quem assumiu o plantão em destaque no topo, logo abaixo de Data/Turno/Time.
 // 16/12/2026 (Magno): tabela 2.1 igual à grade da tela (Adicionado, data curta, Horário numa linha só, Local mais estreito, Observações).
@@ -121,7 +122,7 @@
   G.livroAgendaHtml=function(livro,ctx){ctx=ctx||{};
     const L=itensDo(livro,ctx);
     const sit=(r,tr)=>!r?'<span class="st sem">SEM RESPOSTA</span>':r.resp==='sim'?'<span class="st sim">✔ '+(tr?'Passado':'Feito')+'</span>':r.resp==='cancelado'?'<span class="st can">⊘ Cancelado</span>':'<span class="st nao">✖ Não feito'+(r.reag?' · reagendado '+esc(r.reag):'')+'</span>'+(r.reag?'':'<br>'+VZ('SEM REAGENDAR'));
-    let h='<h2>7 · AGENDA DO TURNO</h2><h3>7.1 O que estava na agenda deste plantão</h3><table><tr><th style="width:8mm">Nº</th><th>Tipo</th><th>Item</th><th>Quando / origem</th><th>Situação</th><th>Respondido por</th></tr>'+
+    let h='<h2>7 · AGENDA DO TURNO</h2><h3>7.1 O que estava na agenda deste plantão</h3><table class="t21" style="table-layout:fixed"><tr><th style="width:8mm">Nº</th><th style="width:22mm">Tipo</th><th>Item</th><th style="width:40mm">Quando / origem</th><th style="width:24mm">Situação</th><th style="width:36mm">Respondido por</th></tr>'+
       (L.length?L.map((it,i)=>{const r=(ctx.resps||[]).find(z=>z.livro===livro.id&&z.item===it.key);
         const q=it.a?esc((it.a.hi||'?')+' – '+(it.a.hf||'?'))+(it.a.l?' · '+esc(it.a.l):'')+'<br><small>agendado por '+esc(it.a.por||'—')+'</small>':(it.para==='troca'?'Passado na troca de turno (item '+(it.tipo==='inter'?'4':'5')+' deste livro)':'de: Time '+esc(nmT(it.de.equipe))+' · livro de '+dBR(it.de.data).slice(0,5)+' '+it.de.turno+(it.para==='todos'?'<br><small>para todos os turnos</small>':''));
         return '<tr><td><b>'+z2(i+1)+'</b></td><td>'+TIPO[it.tipo]+'</td><td>'+esc(it.titulo)+'</td><td>'+q+'</td><td class="'+(r?'':'tdvz')+'">'+sit(r,it.para==='troca')+'</td><td>'+(r?esc(r.por||'')+(r.mat?' · mat. '+esc(r.mat):'')+'<br><small>'+dh(r.em)+'</small>':VZ('—'))+'</td></tr>'}).join(''):'<tr><td colspan="6">Nada agendado para este plantão.</td></tr>')+'</table>';
@@ -132,6 +133,6 @@
     const E=[];
     ag.forEach(x=>{const tu=turnoDe(x.d,x.hi);E.push([TIPO[x.tipo]||x.tipo,esc(x.m||'—'),(tu?TT[tu.t]+' de '+dBR(tu.d):dBR(x.d))+' · '+esc((x.hi||'?')+' – '+(x.hf||'?'))+(x.l?' · '+esc(x.l):''),esc(x.por||'—')])});
     rc.forEach(({r,tipo})=>E.push([TIPO[tipo],esc(r.t),r.para==='todos'?'Todos os turnos':(r.equipe?'Time '+esc(nmT(r.equipe))+' · ':'')+(r.data?dBR(r.data)+' · '+(TT[r.turno]||''):'Próximo turno'),tipo==='inter'?'item 4 do livro':'item 5 do livro']));
-    h+='<h3>7.2 O que este plantão agendou para outros plantões</h3><table><tr><th style="width:8mm">Nº</th><th>Tipo</th><th>Item</th><th>Para</th><th>Agendado por</th></tr>'+(E.length?E.map((e,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+e[0]+'</td><td>'+e[1]+'</td><td>'+e[2]+'</td><td>'+e[3]+'</td></tr>').join(''):'<tr><td colspan="5">Nada agendado para outros plantões.</td></tr>')+'</table>';
+    h+='<h3>7.2 O que este plantão agendou para outros plantões</h3><table class="t21" style="table-layout:fixed"><tr><th style="width:8mm">Nº</th><th style="width:22mm">Tipo</th><th>Item</th><th style="width:44mm">Para</th><th style="width:32mm">Agendado por</th></tr>'+(E.length?E.map((e,i)=>'<tr><td><b>'+z2(i+1)+'</b></td><td>'+e[0]+'</td><td>'+e[1]+'</td><td>'+e[2]+'</td><td>'+e[3]+'</td></tr>').join(''):'<tr><td colspan="5">Nada agendado para outros plantões.</td></tr>')+'</table>';
     return h};
 })(typeof window!=='undefined'?window:this);
