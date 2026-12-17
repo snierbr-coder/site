@@ -324,11 +324,29 @@
       <button type="button" id="upSalva" style="margin-top:8px;font:600 14px Inter,sans-serif;border:0;border-radius:8px;padding:9px 14px;background:#1E8E4E;color:#fff;cursor:pointer">Salvar certificado</button> <small id="upMsg"></small>`;
     const ic=box.querySelector('#upConc'),iv=box.querySelector('#upVenc');
     ic.onchange=()=>{if(c.validade_meses&&ic.value)iv.value=addMeses(ic.value,c.validade_meses)};
+    /* 17/12/2026 (Magno): certificado que vence ANTES da data atual do SNIER não vai mais calado para o histórico:
+       a janela pergunta qual vale. Antes mostrava "Salvo ✓" e o azul não mudava (caso Allan NR-33, 5 envios). */
+    let escolha=null;
+    const mesmo=a=>a&&(a.aguarda_cert||!a.arquivo)&&Math.abs(dt(a.vencimento)-dt(iv.value))<=45*864e5;
+    ic.addEventListener('change',()=>{escolha=null;const q=box.querySelector('#upPerg');if(q)q.remove()});
+    iv.addEventListener('change',()=>{escolha=null;const q=box.querySelector('#upPerg');if(q)q.remove()});
     box.querySelector('#upSalva').onclick=async()=>{
       const m=box.querySelector('#upMsg');const fz=box.querySelector('#upForca');
       if(!ok&&!(fz&&fz.checked)){m.textContent='Marque a conferência acima ou escolha o arquivo certo.';m.style.color='#C62828';return}
       if(!ic.value||!iv.value){m.textContent='Preencha as duas datas.';m.style.color='#C62828';return}
       if(iv.value<=ic.value){m.textContent='O vencimento tem que ser depois da conclusão.';m.style.color='#C62828';return}
+      const a0=i.atual;
+      if(a0&&!mesmo(a0)&&iv.value<a0.vencimento&&!escolha){
+        const comArq=a0.arquivo&&!a0.aguarda_cert;
+        const q=document.createElement('div');q.id='upPerg';q.className='av';
+        q.style.cssText='background:#FFF4E5;border-color:#F5C27A;color:#1F273F;margin-top:10px';
+        q.innerHTML=`<b>Qual data vale?</b><div style="margin:6px 0">O SNIER tem <b>${BR(a0.vencimento)}</b> ${comArq?'<b>com</b> certificado anexado':'<b>sem comprovação</b> (sem certificado anexado)'}. Este certificado vence em <b>${BR(iv.value)}</b>, antes.</div>
+          <button type="button" data-e="atual" style="font:600 13px Inter,sans-serif;border:0;border-radius:8px;padding:8px 12px;background:#1E8E4E;color:#fff;cursor:pointer;margin:4px 6px 0 0">Usar este certificado (vira o atual: ${BR(iv.value)})</button>
+          <button type="button" data-e="hist" style="font:600 13px Inter,sans-serif;border:1px solid #9AA8B8;border-radius:8px;padding:8px 12px;background:#fff;color:#1F273F;cursor:pointer;margin:4px 0 0">Guardar só no histórico (o atual continua ${BR(a0.vencimento)})</button>`;
+        const velho=box.querySelector('#upPerg');if(velho)velho.remove();
+        box.querySelector('#upSalva').insertAdjacentElement('beforebegin',q);
+        q.querySelectorAll('button').forEach(b=>b.onclick=()=>{escolha=b.dataset.e;q.remove();box.querySelector('#upSalva').click()});
+        m.textContent='Escolha uma das opções acima.';m.style.color='#B26A00';return}
       box.querySelector('#upSalva').disabled=true;m.style.color='#4B5B6E';m.textContent='Salvando…';
       try{
         const u=(await sb.auth.getUser()).data.user;const quem=(u&&u.email||'').split('@')[0];
@@ -340,17 +358,21 @@
         const reg={arquivo:path,realizado_em:ic.value,vencimento:iv.value,aguarda_cert:false,
           origem:'SNIER · upload de '+quem+' em '+hoje+(ok?'':' (conferir)'),
           obs:'Conferência automática: nome '+(okNome?'✔':'✖')+' · curso '+(okCurso?'✔':'✖')+' · arquivo '+f.name};
-        const a=i.atual;let r;
-        if(a&&(a.aguarda_cert||!a.arquivo)&&Math.abs(dt(a.vencimento)-dt(iv.value))<=45*864e5){
-          r=await sb.from('bg_certificados').update(reg).eq('id',a.id);
-        }else if(!a||iv.value>=a.vencimento){
+        const a=i.atual;let r,fim;
+        if(mesmo(a)){
+          r=await sb.from('bg_certificados').update(reg).eq('id',a.id);fim='atual';
+        }else if(!a||iv.value>=a.vencimento||escolha==='atual'){
+          if(escolha==='atual')reg.obs+=' · Vence antes da data que estava no SNIER ('+BR(a.vencimento)+'); '+quem+' escolheu usar este certificado';
           if(a){const x=await sb.from('bg_certificados').update({atual:false,substituido_em:new Date().toISOString()}).eq('id',a.id);if(x.error)throw x.error}
-          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:true},reg));
+          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:true},reg));fim='atual';
         }else{
-          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:false},reg));
+          reg.obs+=' · Guardado no histórico por escolha de '+quem+'; o atual continua '+BR(a.vencimento);
+          r=await sb.from('bg_certificados').insert(Object.assign({bombeiro_id:p.id,curso_id:c.id,atual:false},reg));fim='hist';
         }
         if(r.error)throw r.error;
-        m.textContent='Salvo ✓';d.remove();await carrega();
+        if(fim==='hist'){m.style.color='#B26A00';m.textContent='Guardado no histórico. O atual continua '+BR(a.vencimento)+'.';await carrega();return}
+        m.style.color='#1E8E4E';m.textContent='Salvo ✓ Agora é o certificado atual (vence '+BR(iv.value)+').';
+        await new Promise(z=>setTimeout(z,1500));d.remove();await carrega();
       }catch(e){console.error(e);m.style.color='#C62828';m.textContent='Não salvou: '+(e.message||e);box.querySelector('#upSalva').disabled=false}
     };
   }
