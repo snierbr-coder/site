@@ -485,3 +485,13 @@
 .bgx .etab th{background:#1F273F;color:#fff;font:700 12.5px Inter,sans-serif;letter-spacing:.02em;padding:10px 8px;border-bottom:3px solid #FCE61A;white-space:nowrap}
 .bgx .etab thead th:first-child{border-top-left-radius:8px}.bgx .etab thead th:last-child{border-top-right-radius:8px}
 .bgx thead{position:static}
+
+/* Aba Bombeiros (18/12/2026): títulos no meio, sem quebra em Nome, Time e Função; Situação em lista; Editar em ícone */
+.bgx #bTab th{text-align:center}
+.bgx #bTab td:nth-child(2),.bgx #bTab td:nth-child(3),.bgx #bTab td:nth-child(5),.bgx #bTab td:nth-child(6){white-space:nowrap}
+.bgx #bTab td:nth-child(5){min-width:90px}
+.bgx #bTab td.bcpf{font-variant-numeric:tabular-nums;text-align:center}
+.bgx #bTab select.bsit{width:auto;min-width:118px;font-weight:600;color:#1D7A3E;background:#E7F6EC;border-color:#BFE3CB}
+.bgx #bTab select.bsit.off{color:#6B7A8C;background:#EEF1F4;border-color:var(--line)}
+.bgx #bTab .bedit{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
+.bgx #bTab .bedit:hover{border-color:var(--cli,#1F273F);background:#F4F6FA}

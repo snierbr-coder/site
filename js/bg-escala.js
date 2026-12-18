@@ -32,6 +32,8 @@
   };
   const ehAdm=b=>String(b.papel||'').toLowerCase()==='administrador'?1:0;
   const so=v=>String(v||'').replace(/\D/g,'');
+  const cpfF=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):d};
+  const sitSel=b=>'<select class="bsit'+(b.ativo===false?' off':'')+'" data-a="sit" title="Situação"><option value="1"'+(b.ativo!==false?' selected':'')+'>Ativo</option><option value="0"'+(b.ativo===false?' selected':'')+'>Desativado</option></select>';
   const fone=v=>{let d=so(v);if(d.length===13&&d.startsWith('55'))d=d.slice(2);return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):(v||'')};
   const tipoTxt=b=>esc(b.tipo)+(ehAdm(b)?(b.tipo?' ':'')+'<span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'');
   async function carrega(){
@@ -46,7 +48,7 @@
   }
   function linhaEdit(b){
     const eqOp='<option value="">—</option>'+EQ.map(e=>'<option'+(eqNome(b.equipe)===e?' selected':'')+'>'+e+'</option>').join('');
-    return '<tr data-id="'+esc(b.id||'')+'"><td><input data-k="matricula" value="'+esc(b.matricula)+'" placeholder="sem"></td><td><input data-k="nome" value="'+esc(b.nome)+'" placeholder="Nome completo"></td><td><input data-k="primeiro_nome" value="'+esc(b.primeiro_nome)+'" placeholder="Como aparece"></td><td><select data-k="equipe">'+eqOp+'</select></td><td><input data-k="funcao" list="dlFun" value="'+esc(b.funcao)+'"></td><td><input data-k="tipo" list="dlTipo" value="'+esc(b.tipo)+'"></td><td><input data-k="celular" inputmode="tel" value="'+esc(fone(b.celular))+'" placeholder="(27) 99999-9999" style="min-width:130px"></td><td><input data-k="email" type="email" value="'+esc(b.email)+'" placeholder="nome@email.com" style="min-width:170px"></td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt mini" data-a="salvar">Salvar</button> <button type="button" class="ebt sec mini" data-a="cancelar">Cancelar</button></td></tr>';
+    return '<tr data-id="'+esc(b.id||'')+'"><td><input data-k="matricula" value="'+esc(b.matricula)+'" placeholder="sem"></td><td><input data-k="nome" value="'+esc(b.nome)+'" placeholder="Nome completo"></td><td><input data-k="cpf" inputmode="numeric" value="'+esc(cpfF(b.cpf))+'" placeholder="000.000.000-00" style="min-width:130px"></td><td><input data-k="primeiro_nome" value="'+esc(b.primeiro_nome)+'" placeholder="Como aparece"></td><td><select data-k="equipe">'+eqOp+'</select></td><td><input data-k="funcao" list="dlFun" value="'+esc(b.funcao)+'"></td><td><input data-k="celular" inputmode="tel" value="'+esc(fone(b.celular))+'" placeholder="(27) 99999-9999" style="min-width:130px"></td><td><input data-k="email" type="email" value="'+esc(b.email)+'" placeholder="nome@email.com" style="min-width:170px"></td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt mini" data-a="salvar">Salvar</button> <button type="button" class="ebt sec mini" data-a="cancelar">Cancelar</button></td></tr>';
   }
   function desenha(){
     const ver=$('bInat').checked;
@@ -55,13 +57,24 @@
     if(EDIT==='novo')h+=linhaEdit({ativo:true});
     lista.forEach(b=>{
       if(EDIT===b.id){h+=linhaEdit(b);return}
-      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td>'+tipoTxt(b)+'</td><td style="white-space:nowrap">'+(b.celular?esc(fone(b.celular)):'<em style="color:#B54708">sem</em>')+'</td><td>'+(b.email?esc(b.email):'<span style="color:#999">—</span>')+'</td><td>'+(b.ativo===false?'<span class="etag off">Desativado</span>':'<span class="etag">Ativo</span>')+'</td><td style="white-space:nowrap"><button type="button" class="ebt sec mini" data-a="editar">Editar</button> <button type="button" class="ebt sec mini" data-a="ativo">'+(b.ativo===false?'Reativar':'Desativar')+'</button></td></tr>';
+      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+(ehAdm(b)?' <span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'')+'</td><td class="bcpf">'+esc(cpfF(b.cpf))+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td style="white-space:nowrap">'+(b.celular?esc(fone(b.celular)):'<em style="color:#B54708">sem</em>')+'</td><td>'+(b.email?esc(b.email):'<span style="color:#999">—</span>')+'</td><td>'+sitSel(b)+'</td><td><button type="button" class="bedit" data-a="editar" title="Editar" aria-label="Editar">✎</button></td></tr>';
     });
     $('bTb').innerHTML=h||'<tr><td colspan="10" class="vazio">Nenhum bombeiro.</td></tr>';
     const at=BOMB.filter(b=>b.ativo!==false).length;
     $('bCont').textContent=at+' ativo'+(at===1?'':'s')+(BOMB.length>at?' · '+(BOMB.length-at)+' desativado'+(BOMB.length-at===1?'':'s'):'');
   }
   $('bInat').onchange=desenha;
+  $('bTb').onchange=async e=>{
+    const sel=e.target.closest('select[data-a=sit]');if(!sel)return;
+    const tr=sel.closest('tr'),b=BOMB.find(x=>String(x.id)===tr.dataset.id);if(!b)return;
+    const novo=sel.value==='1';
+    if(!novo&&!confirm('Desativar '+(b.primeiro_nome||b.nome)+'? Ele deixa de aparecer nas listas da escala (o histórico fica guardado).')){sel.value='1';return}
+    sel.disabled=true;
+    const {error}=await sb.from('bg_bombeiros').update({ativo:novo}).eq('id',b.id);
+    sel.disabled=false;
+    if(error){msg('Não salvou: '+error.message,true);sel.value=b.ativo===false?'0':'1';return}
+    b.ativo=novo;msg((b.primeiro_nome||b.nome)+(novo?' ativado.':' desativado.'));desenha();
+  };
   $('bNovo').onclick=()=>{EDIT='novo';msg('');desenha();const i=document.querySelector('#bTb input[data-k=nome]');if(i)i.focus()};
   $('bTb').onclick=async e=>{
     const bt=e.target.closest('button');if(!bt)return;
@@ -81,6 +94,7 @@
       if(!o.nome){msg('Preencha o nome completo.',true);return}
       if(!o.primeiro_nome)o.primeiro_nome=o.nome.split(/\s+/)[0];
       if(o.celular){o.celular=so(o.celular);if(o.celular.length===13&&o.celular.startsWith('55'))o.celular=o.celular.slice(2);if(o.celular.length<10||o.celular.length>11){msg('Celular incompleto: use DDD + número, ex.: (27) 99999-9999.',true);return}}
+      if(o.cpf){o.cpf=so(o.cpf);if(o.cpf.length!==11){msg('CPF incompleto: são 11 números.',true);return}}
       if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){msg('E-mail inválido.',true);return}
       if(EDIT==='novo'?o.celular:(b&&so(b.celular)!==so(o.celular)&&(!b.whatsapp||so(b.whatsapp)===so(b.celular))))o.whatsapp=o.celular;
       if(o.matricula&&BOMB.some(x=>x.matricula===o.matricula&&String(x.id)!==id)){msg('Já existe um bombeiro com a matrícula '+o.matricula+'.',true);return}

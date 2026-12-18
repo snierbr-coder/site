@@ -7,7 +7,7 @@
 <title>SNIER · Times de Resgate · Brasil Gestão</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/bg-escala.css?v=20261210a">
+<link rel="stylesheet" href="/css/bg-escala.css?v=20261218a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap">
 <style>
@@ -291,7 +291,7 @@ label.sub3{display:flex!important;align-items:center;gap:8px 10px;flex-wrap:wrap
 <script src="/js/ajuda-times.js?v=20261212c" defer></script>
 <script src="/js/snier-ajuda.js?v=20261212c" defer></script>
 <script>// colunas do cadastro que o site pode ler (o código da senha do app fica de fora)
-window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email';</script>
+window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,criado_em,data_admissao,funcao_publica,funcao_1,funcao_2,contrato,classificacao,papel,celular,telefone_ativacao,whatsapp,papel_whatsapp,senha_pessoal_criada,senha_criada_em,app_ativado,aparelhos_ativos,app_ativado_em,celular_da_base,termo_aceito_em,user_id,atualizado_em,email,cpf';</script>
 <script>
 // Só entra quem tem login do SNIER com acesso à Brasil Gestão (o mesmo login da Gestão de Recursos Materiais).
 (async()=>{
@@ -329,7 +329,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   <section class="pane" id="pBomb" hidden><div class="bgx">
 <section id="bombeiros" aria-label="Bombeiros">
       <div class="ebar"><button type="button" class="ebt" id="bNovo">+ Incluir bombeiro</button><button type="button" class="ebt sec" id="bLista" title="Lista dos funcionários ativos e, em seguida, os crachás">⤓ Lista de funcionários (PDF)</button><label style="font-size:13px;color:var(--mut)"><input type="checkbox" id="bInat"> Mostrar desativados</label><span class="dcont" id="bCont"></span></div>
-      <div style="overflow-x:auto"><table class="etab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Tipo</th><th>Celular</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
+      <div style="overflow-x:auto"><table class="etab" id="bTab"><thead><tr><th>Matrícula</th><th>Nome completo</th><th>CPF</th><th>Nome na escala</th><th>Time</th><th>Função</th><th>Celular</th><th>E-mail</th><th>Situação</th><th></th></tr></thead><tbody id="bTb"></tbody></table></div>
       <p class="emsg" id="bMsg" aria-live="polite"></p>
       <datalist id="dlFun"></datalist><datalist id="dlTipo"></datalist>
   </section>
@@ -963,7 +963,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   </div>
   <div class="base">© 2026 SNIER · snier.com.br</div>
 </footer>
-<script src="/js/bg-escala.js?v=20261210a"></script>
+<script src="/js/bg-escala.js?v=20261218a"></script>
 <script src="/js/bg-cert.js?v=20261217a"></script>
 <script>
 // O nível vem do login: administrador vê certificados, livro e agenda; bombeiro vê livro e agenda.
