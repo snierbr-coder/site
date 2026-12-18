@@ -32,6 +32,10 @@
   };
   const ehAdm=b=>String(b.papel||'').toLowerCase()==='administrador'?1:0;
   const so=v=>String(v||'').replace(/\D/g,'');
+  const PART=new Set(['da','de','do','das','dos','e','d']);
+  const nomeCurto=n=>{const w=String(n||'').trim().split(/\s+/);const idx=w.map((x,i)=>PART.has(x.toLowerCase())?-1:i).filter(i=>i>=0);if(idx.length<=3)return w.join(' ');const k=idx[idx.length-2];w[k]=w[k].charAt(0).toUpperCase()+'.';return w.join(' ')};
+  const timeTxt=b=>{const t=eqNome(b.equipe);return /^administra/i.test(t)?'ADM.':t};
+  const funTxt=f=>String(f||'').split(/\s*\/\s*/).map(esc).join('<br>');
   const cpfF=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9):d};
   const sitSel=b=>'<select class="bsit'+(b.ativo===false?' off':'')+'" data-a="sit" title="Situação"><option value="1"'+(b.ativo!==false?' selected':'')+'>Ativo</option><option value="0"'+(b.ativo===false?' selected':'')+'>Desativado</option></select>';
   const fone=v=>{let d=so(v);if(d.length===13&&d.startsWith('55'))d=d.slice(2);return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):(v||'')};
@@ -57,7 +61,7 @@
     if(EDIT==='novo')h+=linhaEdit({ativo:true});
     lista.forEach(b=>{
       if(EDIT===b.id){h+=linhaEdit(b);return}
-      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td>'+esc(b.nome)+(ehAdm(b)?' <span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'')+'</td><td class="bcpf">'+esc(cpfF(b.cpf))+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(eqNome(b.equipe))+'</td><td>'+esc(b.funcao)+'</td><td style="white-space:nowrap">'+(b.celular?esc(fone(b.celular)):'<em style="color:#B54708">sem</em>')+'</td><td>'+(b.email?esc(b.email):'<span style="color:#999">—</span>')+'</td><td>'+sitSel(b)+'</td><td><button type="button" class="bedit" data-a="editar" title="Editar" aria-label="Editar">✎</button></td></tr>';
+      h+='<tr data-id="'+esc(b.id)+'" class="'+(b.ativo===false?'inativo':'')+'"><td>'+(esc(b.matricula)||'<em style="color:#B54708">sem</em>')+'</td><td title="'+esc(b.nome)+'">'+esc(nomeCurto(b.nome))+(ehAdm(b)?'<br><span class="etag" style="background:#EEF0F6;color:#1F273F">Administrador</span>':'')+'</td><td class="bcpf">'+esc(cpfF(b.cpf))+'</td><td>'+esc(b.primeiro_nome)+'</td><td>'+esc(timeTxt(b))+'</td><td>'+funTxt(b.funcao)+'</td><td style="white-space:nowrap">'+(b.celular?esc(fone(b.celular)):'<em style="color:#B54708">sem</em>')+'</td><td>'+(b.email?esc(b.email):'<span style="color:#999">—</span>')+'</td><td>'+sitSel(b)+'</td><td><button type="button" class="bedit" data-a="editar" title="Editar" aria-label="Editar">✎</button></td></tr>';
     });
     $('bTb').innerHTML=h||'<tr><td colspan="10" class="vazio">Nenhum bombeiro.</td></tr>';
     const at=BOMB.filter(b=>b.ativo!==false).length;
