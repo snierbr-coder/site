@@ -497,3 +497,4 @@
 .bgx #bTab th,.bgx #bTab td{padding-left:6px;padding-right:6px}
 .bgx #bTab td{font-size:13px}
 .bgx #bTab td .etag{margin-top:3px}
+.bgx #bTab th{white-space:normal;line-height:1.2}
