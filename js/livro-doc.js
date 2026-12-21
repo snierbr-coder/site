@@ -3,7 +3,7 @@
 // Só tabelas (sem flex/grid) para o conversor de PDF do Google também desenhar certo.
 // 17/12/2026 (Magno): QR Code do código de verificação no bloco DOCUMENTO OFICIAL (PDF do site e do e-mail), apontando para snier.com.br/verificar/?c=CÓDIGO.
 // 17/12/2026 (Magno): tabelas 7.1 e 7.2 (agenda) com larguras fixas, sem quebrar letra por letra.
-// 16/12/2026 (Magno): quadro vermelho "LOGIN DE FORA DO PLANTÃO" (alertas calculados no banco: bg_livro_alertas).
+// 16/12/2026 (Magno): quadro (amarelo desde 20/12/2026) "LOGIN DE FORA DO PLANTÃO" (alertas calculados no banco: bg_livro_alertas).
 // 16/12/2026 (Magno): quem passou e quem assumiu o plantão em destaque no topo, logo abaixo de Data/Turno/Time.
 // 16/12/2026 (Magno): tabela 2.1 igual à grade da tela (Adicionado, data curta, Horário numa linha só, Local mais estreito, Observações).
 // 10/12/2026: item sem registro sai com frase neutra ("Não houve…"); vermelho com traço só para falha real (sem assinatura, sem nome, sem bombeiros, sem motivo, agenda sem resposta). Seção 7 com a Agenda do turno.
@@ -47,7 +47,7 @@ G.livroQr=function(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return
     const h='<table class="cab"><tr><td style="width:1%"><img src="'+(o.logo||'https://snier.com.br/img/bg-logo-branco.png')+'" alt=""></td><td><h1>Livro de passagem de plantão</h1></td><td class="dir">Brasil Gestão · Shopping Vila Velha'+(o.gerado?'<br>Gerado em '+dh(o.gerado):'')+'</td></tr></table>'+
       '<table style="margin-top:8px"><tr><td><b>DATA:</b> '+p.data+'</td><td><b>TURNO:</b> '+p.turno+'</td><td><b>TIME:</b> '+p.time+'</td></tr></table>'+
       '<table style="margin-top:6px"><tr>'+[['PASSOU O PLANTÃO',p.assP],['ASSUMIU O PLANTÃO',p.assA]].map(([t,x])=>'<td style="width:50%;font-size:13px;background:'+(x?'#FFFBE0':'#FFF1F1')+';border-left:5px solid '+(x?'#FCE61A':'#C62828')+'"><b>'+t+':</b><br>'+(x?'✍ <b>'+esc(x.nome)+'</b> · matrícula '+esc(x.matricula):VZ('NÃO ASSINADO'))+'</td>').join('')+'</tr></table>'+
-      ((p.alertas||[]).length?'<div style="margin-top:6px;padding:8px 12px;border:2px solid #C62828;background:#FFEBEE;color:#B71C1C;border-radius:6px;font-size:12.5px"><b>⚠ LOGIN DE FORA DO PLANTÃO</b>'+p.alertas.map(x=>'<div style="margin-top:3px">• '+esc(x)+'</div>').join('')+'</div>':'')+
+      ((p.alertas||[]).length?'<div style="margin-top:6px;padding:8px 12px;border:2px solid #E0A100;background:#FFF8E1;color:#7A4F00;border-radius:6px;font-size:12.5px"><b>⚠ LOGIN DE FORA DO PLANTÃO</b>'+p.alertas.map(x=>'<div style="margin-top:3px">• '+esc(x)+'</div>').join('')+'</div>':'')+
       (V?'<table class="vfx"><tr><td><b>CÓDIGO DE VERIFICAÇÃO: '+esc(V.codigo)+'</b> · versão '+(V.versao||1)+' · emitido em '+dh(V.criado_em)+'<br><small>Confira a autenticidade em snier.com.br/verificar</small></td></tr></table>':'')+
       '<h2>1 · EFETIVO E RECURSOS</h2><table><tr>'+efet+'</tr><tr>'+
         cel('1.1 Trocas',p.trocas.map(x=>esc(x.t)+' ⇄ '+esc(x.x)),'Não houve troca de plantão')+
