@@ -523,16 +523,19 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const R=(k,ops)=>'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:#0F2A44">'+ops.map(o=>'<label style="display:flex;gap:5px;align-items:center"><input type="radio" name="om_'+k+'" data-om="'+k+'" value="'+o+'"> '+o+'</label>').join('')+'</div>';
     const C=(k,ops)=>'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:#0F2A44">'+ops.map(o=>'<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-om="'+k+'" value="'+o+'"> '+o+'</label>').join('')+'</div>';
     const row=h=>'<div style="display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px">'+h+'</div>';
-    const sec=(t,h)=>'<div style="margin:12px 0 4px;padding:5px 9px;background:#FDECEC;color:#8E1B1B;font:700 13px Inter,sans-serif;border-radius:6px">'+t+'</div>'+h;
+    const secT=t=>'<div style="margin:12px 0 4px;padding:5px 9px;background:#FDECEC;color:#8E1B1B;font:700 13px Inter,sans-serif;border-radius:6px">'+t+'</div>';
+    const sec=(t,h,k)=>k===false?secT(t)+h:'<div data-ompasso="'+(k||'')+'">'+secT(t)+h+'</div>';
+    const hid=(k,h)=>'<div data-omsh="'+k+'" style="flex:1 1 260px;display:none">'+h+'</div>';
+    const P=(k,h)=>'<div data-ompasso="'+k+'">'+h+'</div>';
     const sub=t=>'<div style="font:700 12.5px Inter,sans-serif;color:#1F273F;margin:8px 0 4px">'+t+'</div>';
     const tab=(cols,n,pre)=>'<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;margin-bottom:8px"><tr>'+cols.map(c=>'<th style="background:#E9EDF2;padding:5px 6px;border:1px solid #DCE3EA;font:700 11px Inter,sans-serif;text-transform:uppercase">'+c[0]+'</th>').join('')+'</tr>'+Array.from({length:n},(_,i)=>'<tr>'+cols.map(c=>'<td style="border:1px solid #DCE3EA;padding:3px">'+(c[1]==='auto'?'<span data-omauto="'+pre+i+'" style="display:inline-block;min-width:44px;text-align:center;color:#4B5B6E">—</span>':'<input data-om="'+pre+i+'_'+c[1]+'" type="'+(c[2]||'number')+'" style="'+st+';width:'+(c[3]||'78px')+'">')+'</td>').join('')+'</tr>').join('')+'</table></div>';
     const gcs=(t,k,ops)=>L(t,S(k,ops.map((o,i)=>[(ops.length-i)+' · '+o,ops.length-i])),'1 1 230px');
     return '<div id="ocMed" style="border:1px solid #E7B4B4;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff">'+
       '<div style="font:700 15px Inter,sans-serif;color:#8E1B1B;margin-bottom:2px">Ficha de ocorrência · Emergência médica</div><p class="nota" style="margin:0 0 6px">Versão do Claude a partir da ficha 40.1.18 (12/05/2026). Prévia: ainda não grava.</p>'+
       sec('Estratégia de abordagem · fora da ambulância','')+
-      sec('01 · Cenário','<div data-ompasso="cen">'+row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+'<div data-omsh="cenmed" style="flex:1 1 260px;display:none">'+L('Medida de controle (cenário inseguro)',I('cenmed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="perigo">'+row(L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+'<div data-omsh="perimed" style="flex:1 1 260px;display:none">'+L('Medida de controle do perigo iminente',I('perimed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="nvit">'+row(L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px'))+'</div>'+row(L('1.3 · Auxílio adicional',C('auxt',['AMF','AMR','ATR','ATF']),'0 0 300px')+L('Outro auxílio',I('aux','text','Ex.: SAMU, Corpo de Bombeiros, polícia'),'1 1 260px')))+
-      sec('02 · Impressão geral da vítima',row(L('Impressão geral',T('impr'),'2 1 360px')+L('02.1 · Considerar CECC',R('cecc',['Sim','Não']),'0 0 170px')))+
-      sec('03 · Status mental',row(L('AVPU',R('avpu',['A','V','P','U']),'0 0 220px')+L('03.1 · SBV',C('sbv',['A','B','C']),'0 0 200px')+L('Observação SBV',I('sbvobs'))))+
+      sec('01 · Cenário',P('cen',row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+hid('cenmed',L('Medida de controle (cenário inseguro)',I('cenmed','text','Descreva e saia do campo para seguir'),'1 1 260px'))))+P('perigo',row(L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+hid('perimed',L('Medida de controle do perigo iminente',I('perimed','text','Descreva e saia do campo para seguir'),'1 1 260px'))))+P('nvit',row(L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px')))+P('aux',row(L('1.3 · Auxílio adicional',R('aux',['Sim','Não']),'0 0 170px')+hid('auxdesc',L('Descreva o auxílio adicional',T('auxdesc'),'1 1 300px')))),false)+
+      sec('02 · Impressão geral da vítima',P('impr',row(L('Impressão geral',T('impr'),'1 1 100%')))+P('cecc',row(L('02.1 · Considerar CECC',R('cecc',['Sim','Não']),'0 0 170px'))),false)+
+      sec('03 · Status mental',P('avpu',row(L('AVPU',R('avpu',['A','V','P','U']),'0 0 220px')+hid('pexpr',L('A vítima consegue se expressar?',R('pexpr',['Sim','Não']),'0 0 260px'))))+P('sbv','<div style="font:700 12.5px Inter,sans-serif;color:#1F273F;margin:8px 0 4px">03.1 · SBV</div>'+row([['A','Abrir vias aéreas'],['B','Respiração'],['C','Circulação']].map(x=>L(x[0]+': '+x[1],'<select data-om="sbv'+x[0]+'" style="'+st+'"><option value="">Escolha…</option></select>','0 0 200px')).join(''))),false)+
       sec('04 · Queixa principal (chief complaint)',row(L('Queixa principal',T('queixa'),'1 1 100%')))+
       sec('05 · Definir a prioridade da vítima',row(L('Prioridade',R('prior',['5.1 · Parada cardiorrespiratória','5.2 · Emergência clínica','5.3 · Trauma']),'1 1 100%'))+
         sub('5.1 · Parada cardiorrespiratória')+row(L('Instalar o AED / DEA',R('dea',['Instalado','Não instalado']),'0 0 240px')+L('5.1.1 · Choque(s) aplicado(s)',N('choq'),'0 0 190px')+L('5.1.2 · Choques NÃO indicados',N('nchoq'),'0 0 200px'))+row(L('5.1.3 · Equipamentos e acessórios utilizados',T('equip'),'1 1 100%'))+
@@ -565,23 +568,25 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       '</div>';
   }
   // 22/12/2026 (Magno): fluxo do item 01. Seguro → 1.1. Inseguro → abre medida de controle; preenchida → 1.1; vazia → fica no 01. 1.1 Sim → abre a 2ª medida de controle; preenchida → 1.2. 1.1 Não → 1.2.
-  function ocMedFluxo(foco){
+  // 22/12/2026 (Magno): a ficha anda passo a passo; cada passo só abre quando o anterior foi respondido.
+  function ocMedFluxo(alvo){
     const m=document.querySelector('#ocMed');if(!m)return;
-    const q=k=>m.querySelector('[data-om="'+k+'"]'),rv=k=>(m.querySelector('[data-om="'+k+'"]:checked')||{}).value||'';
+    const q=k=>m.querySelector('[data-om="'+k+'"]'),tv=k=>((q(k)||{}).value||'').trim(),rv=k=>(m.querySelector('[data-om="'+k+'"]:checked')||{}).value||'';
     const sh=(k,on)=>{const e=m.querySelector('[data-omsh="'+k+'"]');if(e)e.style.display=on?'flex':'none'};
-    const pas=(k,on)=>{const e=m.querySelector('[data-ompasso="'+k+'"]');if(e){e.style.opacity=on?'':'.35';e.style.pointerEvents=on?'':'none'}};
-    const cen=rv('cen'),cm=q('cenmed').value.trim(),per=rv('perigo'),pm=q('perimed').value.trim();
-    sh('cenmed',cen==='Inseguro');
-    const ok1=cen==='Seguro'||(cen==='Inseguro'&&cm);
-    sh('perimed',ok1&&per==='Sim');
-    const ok2=ok1&&(per==='Não'||(per==='Sim'&&pm));
-    pas('perigo',ok1);pas('nvit',ok2);
-    if(!foco)return;
+    const cen=rv('cen'),per=rv('perigo'),aux=rv('aux'),av=rv('avpu'),px=rv('pexpr');
+    sh('cenmed',cen==='Inseguro');sh('perimed',per==='Sim');sh('auxdesc',aux==='Sim');sh('pexpr',av==='P');
+    const modo=['A','V'].includes(av)||(av==='P'&&px==='Sim')?['OK','Alterado']:(av==='U'||(av==='P'&&px==='Não'))?['OK','Ausente']:null;
+    ['A','B','C'].forEach(x=>{const e=q('sbv'+x);const k=modo?modo.join('|'):'';if(e.dataset.modo===k)return;const old=e.value;e.dataset.modo=k;e.innerHTML='<option value="">Escolha…</option>'+(modo||[]).map(o=>'<option'+(o===old?' selected':'')+'>'+o+'</option>').join('')});
+    const FEITO={cen:()=>cen==='Seguro'||(cen==='Inseguro'&&tv('cenmed')),perigo:()=>per==='Não'||(per==='Sim'&&tv('perimed')),nvit:()=>tv('nvit')!=='',aux:()=>aux==='Não'||(aux==='Sim'&&tv('auxdesc')),impr:()=>!!tv('impr'),cecc:()=>!!rv('cecc'),avpu:()=>['A','V','U'].includes(av)||(av==='P'&&!!px),sbv:()=>['A','B','C'].every(x=>tv('sbv'+x))};
+    const ger=el=>{const fs=[...el.querySelectorAll('[data-om]')];if(!fs.length)return true;return fs.some(f=>f.type==='radio'||f.type==='checkbox'?f.checked:(f.value||'').trim()!=='')};
+    const passos=[...m.querySelectorAll('[data-ompasso]')];let livre=true,atual=null;
+    passos.forEach(el=>{el.style.opacity=livre?'':'.35';el.style.pointerEvents=livre?'':'none';const k=el.dataset.ompasso,ok=FEITO[k]?FEITO[k]():ger(el);el.dataset.ok=ok?'1':'';if(livre&&!ok&&!atual)atual=el;if(!ok)livre=false});
+    if(!alvo)return;
+    const pa=alvo.closest('[data-ompasso]');if(!pa||!FEITO[pa.dataset.ompasso])return;
     const vai=el=>{if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'smooth'})}};
-    if(foco==='cen')vai(cen==='Inseguro'?q('cenmed'):m.querySelector('[data-om="perigo"]'));
-    else if(foco==='cenmed'&&cm)vai(m.querySelector('[data-om="perigo"]'));
-    else if(foco==='perigo')vai(per==='Sim'?q('perimed'):q('nvit'));
-    else if(foco==='perimed'&&pm)vai(q('nvit'));
+    const vazio=[...pa.querySelectorAll('[data-om]')].find(f=>f.offsetParent&&f.type!=='radio'&&f.type!=='checkbox'&&!(f.value||'').trim()&&f!==alvo);
+    if(pa.dataset.ok!=='1'){if(vazio&&(alvo.type==='radio'||alvo.tagName==='SELECT'))vai(vazio);return}
+    const prox=passos[passos.indexOf(pa)+1];if(prox)vai(prox.querySelector('[data-om]'));
   }
   function ocMedCalc(){
     const v=k=>{const e=document.querySelector('#ocMed [data-om="'+k+'"]');return e&&e.value!==''?Number(e.value):null};
@@ -741,7 +746,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       const t=$('#ocTipo'),fa=$('#ocFalta');t.disabled=!!fl.length&&!t.value;fa.hidden=!fl.length;fa.textContent=fl.length?(t.value?'⚠ Falta preencher: ':'Para escolher o tipo, falta preencher: ')+fl.join(', ')+'.':''};
     if($('#ocForm')){const f=$('#ocForm');['input','change'].forEach(ev=>f.addEventListener(ev,e=>{if(!e.target.closest('#ocFicha'))ocLibera()}))}
     if($('#ocAdd')){const o=$('#ocAdd').onclick;$('#ocAdd').onclick=()=>{o();ocLibera()}}
-    if($('#ocTipo'))$('#ocTipo').onchange=e=>{const v=e.target.value;$('#ocFicha').innerHTML=v==='medica'?ocMedHtml():v==='incendio'?'<div style="border:1px solid #E8C77A;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff"><div style="font:700 15px Inter,sans-serif;color:#7A4F00">Ficha de ocorrência · Incêndio</div><p class="nota" style="margin:4px 0 0">Vazia: campos a definir.</p></div>':'';if(v==='medica'){const m=$('#ocMed');m.oninput=e=>{ocMedCalc();ocMedFluxo()};m.onchange=e=>{ocMedCalc();const k=e.target.dataset.om;ocMedFluxo(['cen','cenmed','perigo','perimed'].includes(k)?k:null)};ocMedFluxo()}$('#ocNota').textContent=v?'':'Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.'};
+    if($('#ocTipo'))$('#ocTipo').onchange=e=>{const v=e.target.value;$('#ocFicha').innerHTML=v==='medica'?ocMedHtml():v==='incendio'?'<div style="border:1px solid #E8C77A;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff"><div style="font:700 15px Inter,sans-serif;color:#7A4F00">Ficha de ocorrência · Incêndio</div><p class="nota" style="margin:4px 0 0">Vazia: campos a definir.</p></div>':'';if(v==='medica'){const m=$('#ocMed');m.oninput=e=>{ocMedCalc();ocMedFluxo()};m.onchange=e=>{ocMedCalc();ocMedFluxo(e.target.dataset.om?e.target:null)};ocMedFluxo()}$('#ocNota').textContent=v?'':'Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.'};
     recEventos(p);
     document.querySelectorAll('[data-irpostos]').forEach(b=>b.onclick=()=>{aba('postos');scrollTo({top:0,behavior:'smooth'})});
     const g=id=>$(id);
