@@ -530,7 +530,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     return '<div id="ocMed" style="border:1px solid #E7B4B4;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff">'+
       '<div style="font:700 15px Inter,sans-serif;color:#8E1B1B;margin-bottom:2px">Ficha de ocorrência · Emergência médica</div><p class="nota" style="margin:0 0 6px">Versão do Claude a partir da ficha 40.1.18 (12/05/2026). Prévia: ainda não grava.</p>'+
       sec('Estratégia de abordagem · fora da ambulância','')+
-      sec('01 · Cenário','<div data-ompasso="cen">'+row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+'<div data-omsh="cenmed" hidden style="flex:1 1 260px;display:flex">'+L('Medida de controle (cenário inseguro)',I('cenmed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="perigo">'+row(L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+'<div data-omsh="perimed" hidden style="flex:1 1 260px;display:flex">'+L('Medida de controle do perigo iminente',I('perimed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="nvit">'+row(L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px'))+'</div>'+row(L('1.3 · Auxílio adicional',C('auxt',['AMF','AMR','ATR','ATF']),'0 0 300px')+L('Outro auxílio',I('aux','text','Ex.: SAMU, Corpo de Bombeiros, polícia'),'1 1 260px')))+
+      sec('01 · Cenário','<div data-ompasso="cen">'+row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+'<div data-omsh="cenmed" style="flex:1 1 260px;display:none">'+L('Medida de controle (cenário inseguro)',I('cenmed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="perigo">'+row(L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+'<div data-omsh="perimed" style="flex:1 1 260px;display:none">'+L('Medida de controle do perigo iminente',I('perimed','text','Descreva e saia do campo para seguir'),'1 1 260px')+'</div>')+'</div><div data-ompasso="nvit">'+row(L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px'))+'</div>'+row(L('1.3 · Auxílio adicional',C('auxt',['AMF','AMR','ATR','ATF']),'0 0 300px')+L('Outro auxílio',I('aux','text','Ex.: SAMU, Corpo de Bombeiros, polícia'),'1 1 260px')))+
       sec('02 · Impressão geral da vítima',row(L('Impressão geral',T('impr'),'2 1 360px')+L('02.1 · Considerar CECC',R('cecc',['Sim','Não']),'0 0 170px')))+
       sec('03 · Status mental',row(L('AVPU',R('avpu',['A','V','P','U']),'0 0 220px')+L('03.1 · SBV',C('sbv',['A','B','C']),'0 0 200px')+L('Observação SBV',I('sbvobs'))))+
       sec('04 · Queixa principal (chief complaint)',row(L('Queixa principal',T('queixa'),'1 1 100%')))+
@@ -568,7 +568,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   function ocMedFluxo(foco){
     const m=document.querySelector('#ocMed');if(!m)return;
     const q=k=>m.querySelector('[data-om="'+k+'"]'),rv=k=>(m.querySelector('[data-om="'+k+'"]:checked')||{}).value||'';
-    const sh=(k,on)=>{const e=m.querySelector('[data-omsh="'+k+'"]');if(e)e.hidden=!on};
+    const sh=(k,on)=>{const e=m.querySelector('[data-omsh="'+k+'"]');if(e)e.style.display=on?'flex':'none'};
     const pas=(k,on)=>{const e=m.querySelector('[data-ompasso="'+k+'"]');if(e){e.style.opacity=on?'':'.35';e.style.pointerEvents=on?'':'none'}};
     const cen=rv('cen'),cm=q('cenmed').value.trim(),per=rv('perigo'),pm=q('perimed').value.trim();
     sh('cenmed',cen==='Inseguro');
