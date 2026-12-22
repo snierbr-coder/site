@@ -510,7 +510,71 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       tit('4 · Local da ocorrência')+row(lb('Referência 1',ip('ocRef1','text','Ex.: loja Tacco'))+lb('Referência 2',ip('ocRef2','text','Ex.: piso L1'))+lb('Referência 3',ip('ocRef3','text','Ex.: Alameda Sul')))+
       tit('5 · Bombeiros acionados')+(bomb.length?'<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px">'+bomb.map(n=>'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ocb value="'+esc(n)+'"> '+esc(n)+'</label>').join('')+'</div>':'<p class="nota">Sem bombeiros no efetivo deste livro.</p>')+
       tit('6 · Tipo de ocorrência')+'<select id="ocTipo" style="max-width:320px;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid #C9D2DE;border-radius:8px"><option value="">Escolha…</option><option value="medica">Emergência médica</option><option value="incendio">Incêndio</option></select>'+
-      '<p class="nota" id="ocNota" style="margin-top:8px">Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.</p></div>';
+      '<div id="ocFicha"></div><p class="nota" id="ocNota" style="margin-top:8px">Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.</p></div>';
+  }
+  // 22/12/2026 (Magno): ficha de Emergência médica — versão do Claude a partir da 40.1.18 (12/05/2026). Todos os itens, inclusive os que repetem o bloco comum (o Magno tira depois). Prévia: não grava.
+  function ocMedHtml(){
+    const st='font:14px Inter,sans-serif;padding:6px 8px;border:1px solid #C9D2DE;border-radius:8px;color:#0F2A44;text-transform:none;letter-spacing:0;font-weight:400';
+    const L=(t,h,w)=>'<label style="display:flex;flex-direction:column;gap:3px;font:600 11.5px Inter,sans-serif;color:#4B5B6E;text-transform:uppercase;letter-spacing:.03em;flex:'+(w||'1 1 160px')+'">'+t+h+'</label>';
+    const I=(k,tp,ph)=>'<input data-om="'+k+'" type="'+(tp||'text')+'"'+(ph?' placeholder="'+ph+'"':'')+' style="'+st+'">';
+    const N=(k,ph)=>I(k,'number',ph);
+    const T=(k,ph)=>'<textarea data-om="'+k+'" rows="2"'+(ph?' placeholder="'+ph+'"':'')+' style="'+st+';resize:vertical"></textarea>';
+    const S=(k,ops)=>'<select data-om="'+k+'" style="'+st+'"><option value="">Escolha…</option>'+ops.map(o=>Array.isArray(o)?'<option value="'+o[1]+'">'+o[0]+'</option>':'<option>'+o+'</option>').join('')+'</select>';
+    const R=(k,ops)=>'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:#0F2A44">'+ops.map(o=>'<label style="display:flex;gap:5px;align-items:center"><input type="radio" name="om_'+k+'" data-om="'+k+'" value="'+o+'"> '+o+'</label>').join('')+'</div>';
+    const C=(k,ops)=>'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:#0F2A44">'+ops.map(o=>'<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" data-om="'+k+'" value="'+o+'"> '+o+'</label>').join('')+'</div>';
+    const row=h=>'<div style="display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px">'+h+'</div>';
+    const sec=(t,h)=>'<div style="margin:12px 0 4px;padding:5px 9px;background:#FDECEC;color:#8E1B1B;font:700 13px Inter,sans-serif;border-radius:6px">'+t+'</div>'+h;
+    const sub=t=>'<div style="font:700 12.5px Inter,sans-serif;color:#1F273F;margin:8px 0 4px">'+t+'</div>';
+    const tab=(cols,n,pre)=>'<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;margin-bottom:8px"><tr>'+cols.map(c=>'<th style="background:#E9EDF2;padding:5px 6px;border:1px solid #DCE3EA;font:700 11px Inter,sans-serif;text-transform:uppercase">'+c[0]+'</th>').join('')+'</tr>'+Array.from({length:n},(_,i)=>'<tr>'+cols.map(c=>'<td style="border:1px solid #DCE3EA;padding:3px">'+(c[1]==='auto'?'<span data-omauto="'+pre+i+'" style="display:inline-block;min-width:44px;text-align:center;color:#4B5B6E">—</span>':'<input data-om="'+pre+i+'_'+c[1]+'" type="'+(c[2]||'number')+'" style="'+st+';width:'+(c[3]||'78px')+'">')+'</td>').join('')+'</tr>').join('')+'</table></div>';
+    const gcs=(t,k,ops)=>L(t,S(k,ops.map((o,i)=>[(ops.length-i)+' · '+o,ops.length-i])),'1 1 230px');
+    return '<div id="ocMed" style="border:1px solid #E7B4B4;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff">'+
+      '<div style="font:700 15px Inter,sans-serif;color:#8E1B1B;margin-bottom:2px">Ficha de ocorrência · Emergência médica</div><p class="nota" style="margin:0 0 6px">Versão do Claude a partir da ficha 40.1.18 (12/05/2026). Prévia: ainda não grava.</p>'+
+      sec('Dados da ocorrência',row(L('Data',I('data','date'),'0 0 150px')+L('Hora',I('hora','time'),'0 0 110px')+L('Cód. da ocorrência',I('cod'))+L('Cód. de despacho',I('desp'))+L('Local da ocorrência',I('local'))+L('Site',I('site')))+
+        sub('Vítima 01')+row(L('Nome da vítima',I('vnome'),'2 1 260px')+L('Matrícula',I('vmat'),'0 0 110px')+L('Idade',N('vidade'),'0 0 80px')+L('Gênero',S('vgen',['Masculino','Feminino']),'0 0 140px'))+
+        row(L('Contatos da vítima',I('vcont','tel'))+L('Função',I('vfun'))+L('Empresa',I('vemp'))+L('Gerência',I('vger'))+L('Sup./encarregado da vítima',I('vsup')))+
+        row(L('Acompanhante',I('acomp'))+L('Contato 01',I('cont1','tel'))+L('Contato 02',I('cont2','tel'))+L('Vítima 02',I('vit2')))+
+        row(L('Informações do despacho',T('dinfo'),'1 1 260px')+L('Cenário encontrado',T('dcen'),'1 1 260px'))+
+        row(L('Classificação do despacho',R('dclass',['Despacho correto','Erro de despacho']),'1 1 300px')+L('Observação',I('dobs'),'1 1 260px'))+
+        row(L('Consequências do erro de despacho (se for o caso)',T('derro'),'1 1 100%')))+
+      sec('Estratégia de abordagem · fora da ambulância','')+
+      sec('01 · Cenário',row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+L('Medida de controle',I('cenmed'))+L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px'))+row(L('1.3 · Auxílio adicional',I('aux','text','Ex.: SAMU, Corpo de Bombeiros, polícia'),'1 1 100%')))+
+      sec('02 · Impressão geral da vítima',row(L('Impressão geral',T('impr'),'2 1 360px')+L('02.1 · Considerar CECC',R('cecc',['Sim','Não']),'0 0 170px')))+
+      sec('03 · Status mental',row(L('AVPU',R('avpu',['A','V','P','U']),'0 0 220px')+L('03.1 · SBV',C('sbv',['A','B','C']),'0 0 200px')+L('Observação SBV',I('sbvobs'))))+
+      sec('04 · Queixa principal (chief complaint)',row(L('Queixa principal',T('queixa'),'1 1 100%')))+
+      sec('05 · Definir a prioridade da vítima',row(L('Prioridade',R('prior',['5.1 · Parada cardiorrespiratória','5.2 · Emergência clínica','5.3 · Trauma']),'1 1 100%'))+
+        sub('5.1 · Parada cardiorrespiratória')+row(L('Instalar o AED / DEA',R('dea',['Instalado','Não instalado']),'0 0 240px')+L('5.1.1 · Choque(s) aplicado(s)',N('choq'),'0 0 190px')+L('5.1.2 · Choques NÃO indicados',N('nchoq'),'0 0 200px'))+row(L('5.1.3 · Equipamentos e acessórios utilizados',T('equip'),'1 1 100%'))+
+        sub('5.2 · Emergência clínica')+row(L('5.2.1 · Status mental',I('cstat'))+L('5.2.2 · Métodos de avaliação',R('cmet',['OPQRST','SAMPLE']),'0 0 220px'))+
+        sub('5.3 · Trauma')+row(L('5.3.1 · Vítima',R('tvit',['Com nível de consciência','Com trauma significativo']),'1 1 360px')+L('5.3.2 · Método de avaliação',R('tmet',['"COM" · DFaFI','"SEM" · DCAPBTLS']),'1 1 300px'))+
+        sub('OPQRST')+row(['O · Origem / início','P · Provocação / piora','Q · Qualidade','R · Região / irradiação','S · Severidade (0 a 10)','T · Tempo'].map((t,i)=>L(t,I('opq'+i))).join(''))+
+        sub('SAMPLE')+row(['S · Sinais e sintomas','A · Alergias','M · Medicamentos','P · Passado médico','L · Última refeição','E · Eventos'].map((t,i)=>L(t,I('sam'+i))).join('')))+
+      sec('06 · Sinais vitais · trauma / clínico',row(L('PA sistólica',N('pas','mmHg'),'0 0 120px')+L('PA diastólica',N('pad','mmHg'),'0 0 120px')+L('F.R.',N('fr','rpm'),'0 0 100px')+L('F.C.',N('fc','bpm'),'0 0 100px')+L('Observações',I('svobs'))))+
+      sec('Estratégia de abordagem · dentro da ambulância','')+
+      sec('07 · Escala de coma de Glasgow · GCS/P',row(gcs('Abertura ocular','go',['Abrem espontaneamente','Abrem com comando verbal','Abrem por estímulo doloroso','Não abre os olhos'])+gcs('Resposta verbal','gv',['Conversa e está orientado','Conversa e está confuso','Conversa c/ palavras impróprias','Sons e gemidos','Nenhuma resposta'])+gcs('Resposta motora','gm',['Obedece ordens verbais','Estímulo doloroso · localiza','Estímulo doloroso · retirada','Padrão flexor à dor','Padrão extensor à dor','Sem resposta motora']))+
+        row(L('7.1 · Contratilidade pupilar (CP)',S('cp',[['Pupilas isocóricas · 0',0],['Anisocoria · 1',1],['Midríase · 2',2]]),'0 0 230px')+'<div style="flex:1 1 260px;font-size:14px;align-self:end;padding-bottom:6px">GCS: <b data-omauto="gcs">—</b> · 7.2 Total GCS − CP: <b data-omauto="gcsp">—</b></div>'))+
+      sec('08 · Trauma Score Revisado (RTS)','<div style="font-size:14px;margin-bottom:8px">Calculado com o Glasgow (07) e os sinais vitais (06): <b data-omauto="rts">—</b></div>'+row(L('8.2 · Definir código de remoção',R('crem',['Instável','Estável']),'0 0 240px')))+
+      sec('09 · Prescrição médica',tab([['Medicamento','med','text','200px'],['Dose','dose','text','110px'],['Via','via','text','110px']],3,'pm'))+
+      sec('10 · DCAPBTLS / PLUS',row(L('Achados',C('dcap',['D · Deformidades','C · Contusões','A · Abrasões','P · Perfurações / penetrações','B · Queimaduras','T · Sensibilidade','L · Lacerações','S · Inchaço']),'1 1 100%'))+row(L('Região do corpo e detalhes',T('dcapreg'),'1 1 100%')))+
+      sec('11 · Durante o transporte · sinais vitais (reavaliação)',tab([['Hora','h','time','96px'],['FC (bpm)','fc'],['PA sist.','pas'],['IC (FC÷PAS)','auto'],['FR (rpm)','fr'],['SpO₂ %','sat'],['AVPU','avpu','text','60px']],3,'tr'))+
+      sec('13 · Destino da vítima',row(L('Destino 01',I('dest1'))+L('Nome do responsável',I('dest1r'))+L('Data',I('dest1d','date'),'0 0 150px')+L('Hora',I('dest1h','time'),'0 0 110px'))+row(L('Destino 02',I('dest2'))+L('Nome do responsável',I('dest2r'))+L('Data',I('dest2d','date'),'0 0 150px')+L('Hora',I('dest2h','time'),'0 0 110px')))+
+      sec('Ambulância / tripulação · horários',row(['Acionamento','Chegada no local','Saída do local','Chegada ao hospital','QTP','Chegada na base'].map((t,i)=>L(t,I('amb'+i,'time'),'0 0 130px')).join('')+L('KM',N('ambkm'),'0 0 100px'))+row(L('QTO',I('ambqto'),'1 1 100%')))+
+      sec('C. Bombeiro / VAR / outro · horários',row(['Acionamento','Chegada no local','Saída do local','QTP','Chegada na base'].map((t,i)=>L(t,I('cb'+i,'time'),'0 0 130px')).join('')+L('KM',N('cbkm'),'0 0 100px'))+row(L('QTO',I('cbqto'),'1 1 100%')))+
+      sec('Classificação e procedimentos',row(L('Classificação',R('grav',['Baixa gravidade','Média gravidade','Alta gravidade']),'1 1 100%'))+row(L('Procedimentos realizados',T('proc'),'1 1 100%')))+
+      sec('Termo de recusa de atendimento',row(L('A vítima recusou o atendimento?',R('recusa',['Não','Sim']),'0 0 240px')+L('Nome de quem recusou',I('recnome'))+L('CPF',I('reccpf'),'0 0 160px'))+'<p class="nota" style="margin:0 0 8px">Texto da ficha: recusa o atendimento oferecido pelos Bombeiros, ciente de que a conduta pode trazer danos à saúde, e isenta a Brasil Gestão e seus profissionais de responsabilidade. Assinatura da vítima: a definir (no papel ou no aparelho).</p>')+
+      sec('Transferência de responsabilidade do paciente',row(L('Quem recebe o paciente',I('trnome'))+L('CPF',I('trcpf'),'0 0 160px')+L('Quadro apresentado',I('trquadro'),'2 1 260px')))+
+      sec('Responsável pelo registro dos dados','<div style="font-size:14px">Automático, pelo login de quem registra.</div>')+
+      '</div>';
+  }
+  function ocMedCalc(){
+    const v=k=>{const e=document.querySelector('#ocMed [data-om="'+k+'"]');return e&&e.value!==''?Number(e.value):null};
+    const set=(k,t)=>{const e=document.querySelector('#ocMed [data-omauto="'+k+'"]');if(e)e.textContent=t};
+    const go=v('go'),gv=v('gv'),gm=v('gm'),cp=v('cp');
+    const g=go&&gv&&gm?go+gv+gm:null;set('gcs',g??'—');set('gcsp',g!=null&&cp!=null?g-cp:'—');
+    const pas=v('pas'),fr=v('fr');
+    if(g!=null&&pas!=null&&fr!=null){
+      const cg=g>=13?4:g>=9?3:g>=6?2:g>=4?1:0,cpz=pas>89?4:pas>=76?3:pas>=50?2:pas>=1?1:0,cf=fr>29?3:fr>=10?4:fr>=6?2:fr>=1?1:0,t=cg+cpz+cf;
+      set('rts',t+' ('+cg+' + '+cpz+' + '+cf+') · '+(t===12?'tarja verde':t===11?'tarja amarela':t>=3?'tarja vermelha':'tarja preta'));
+    }else set('rts','—');
+    for(let i=0;i<3;i++){const fc=v('tr'+i+'_fc'),ps=v('tr'+i+'_pas');set('tr'+i,fc&&ps?(fc/ps).toFixed(2):'—')}
   }
   function ajustaNomes(p){if(!p.nomes)p.nomes=[];while(p.nomes.length<p.efetivo)p.nomes.push('');p.nomes.length=p.efetivo}
   function slotsHtml(p,edita){
@@ -651,7 +715,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       (adm?'<h4 class="sec">🕵️ Logbook deste livro <small>(só administrador)</small></h4><div id="lgb"><button type="button" class="btn sec" id="bLog">Ver quem mexeu, quando e o quê</button></div>':''));
     if($('#bLog'))$('#bLog').onclick=()=>logbook(p);
     if($('#ocAdd'))$('#ocAdd').onclick=()=>{const f=$('#ocForm');f.hidden=!f.hidden;if(f.hidden)return;const d=new Date(),z=n=>String(n).padStart(2,'0');if(!$('#ocData').value)$('#ocData').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());if(!$('#ocHAc').value)$('#ocHAc').value=z(d.getHours())+':'+z(d.getMinutes());f.scrollIntoView({block:'nearest'})};
-    if($('#ocTipo'))$('#ocTipo').onchange=e=>{const v=e.target.value;$('#ocNota').textContent=v==='medica'?'Emergência médica: os campos (comuns + remoção ao hospital) entram aqui conforme o Magno definir. Ainda não grava.':v==='incendio'?'Incêndio: os campos (comuns + os do combate) entram aqui conforme o Magno definir. Ainda não grava.':'Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Ainda não grava.'};
+    if($('#ocTipo'))$('#ocTipo').onchange=e=>{const v=e.target.value;$('#ocFicha').innerHTML=v==='medica'?ocMedHtml():v==='incendio'?'<div style="border:1px solid #E8C77A;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff"><div style="font:700 15px Inter,sans-serif;color:#7A4F00">Ficha de ocorrência · Incêndio</div><p class="nota" style="margin:4px 0 0">Vazia: campos a definir.</p></div>':'';if(v==='medica'){const m=$('#ocMed');m.oninput=ocMedCalc;m.onchange=ocMedCalc}$('#ocNota').textContent=v?'':'Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.'};
     recEventos(p);
     document.querySelectorAll('[data-irpostos]').forEach(b=>b.onclick=()=>{aba('postos');scrollTo({top:0,behavior:'smooth'})});
     const g=id=>$(id);
