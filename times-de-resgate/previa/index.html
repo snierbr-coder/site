@@ -505,9 +505,9 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const bomb=[...(p.nomes||[]).filter(Boolean),...(p.extras||[]).map(e=>e.n)];
     return '<div id="ocForm" class="agfb" hidden>'+
       tit('1 · Responsável pelo registro')+'<div style="font-size:14px">✍ <b>'+esc(eu.n)+'</b> · matrícula '+esc(eu.m)+' <small class="nota" style="margin:0">(automático, pelo login)</small></div>'+
-      tit('2 · Horários')+row(lb('Data',ip('ocData','date','',p.dataISO||''))+lb('Acionamento',ip('ocHAc','time'))+lb('Chegada ao local',ip('ocHCh','time'))+lb('Término',ip('ocHFim','time')))+
+      tit('2 · Data e hora do acionamento')+'<div style="display:flex;flex-wrap:wrap;gap:8px 12px">'+lb('Data',ip('ocData','date')).replace('flex:1 1 170px','flex:0 0 150px')+lb('Hora do acionamento',ip('ocHAc','time')).replace('flex:1 1 170px','flex:0 0 120px')+'</div>'+
       tit('3 · Forma de acionamento')+row(lb('Forma',sel('ocForma',['Rádio','Telefone','Presencial']))+lb('Quem acionou',ip('ocQuem','text','Nome e função / loja (ex.: Ana, gerente da Tacco)')))+
-      tit('4 · Local da ocorrência')+row(lb('Loja / estabelecimento',ip('ocLoja','text','Ex.: Tacco, Cinemark'))+lb('Piso',ip('ocPiso','text','Ex.: L1, L2, G1'))+lb('Área',ip('ocArea','text','Ex.: Alameda Sul, praça de alimentação')))+
+      tit('4 · Local da ocorrência')+row(lb('Referência 1',ip('ocRef1','text','Ex.: loja Tacco'))+lb('Referência 2',ip('ocRef2','text','Ex.: piso L1'))+lb('Referência 3',ip('ocRef3','text','Ex.: Alameda Sul')))+
       tit('5 · Bombeiros acionados')+(bomb.length?'<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px">'+bomb.map(n=>'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ocb value="'+esc(n)+'"> '+esc(n)+'</label>').join('')+'</div>':'<p class="nota">Sem bombeiros no efetivo deste livro.</p>')+
       tit('6 · Tipo de ocorrência')+'<select id="ocTipo" style="max-width:320px;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid #C9D2DE;border-radius:8px"><option value="">Escolha…</option><option value="medica">Emergência médica</option><option value="incendio">Incêndio</option></select>'+
       '<p class="nota" id="ocNota" style="margin-top:8px">Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Prévia: ainda não grava.</p></div>';
@@ -650,7 +650,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
       '<h4 class="sec">'+(6+NS)+' · Assinatura eletrônica <small>(senha do app)</small></h4>'+assHtml(p,edita)+
       (adm?'<h4 class="sec">🕵️ Logbook deste livro <small>(só administrador)</small></h4><div id="lgb"><button type="button" class="btn sec" id="bLog">Ver quem mexeu, quando e o quê</button></div>':''));
     if($('#bLog'))$('#bLog').onclick=()=>logbook(p);
-    if($('#ocAdd'))$('#ocAdd').onclick=()=>{const f=$('#ocForm');f.hidden=!f.hidden;if(!f.hidden)$('#ocTipo').focus()};
+    if($('#ocAdd'))$('#ocAdd').onclick=()=>{const f=$('#ocForm');f.hidden=!f.hidden;if(f.hidden)return;const d=new Date(),z=n=>String(n).padStart(2,'0');if(!$('#ocData').value)$('#ocData').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());if(!$('#ocHAc').value)$('#ocHAc').value=z(d.getHours())+':'+z(d.getMinutes());f.scrollIntoView({block:'nearest'})};
     if($('#ocTipo'))$('#ocTipo').onchange=e=>{const v=e.target.value;$('#ocNota').textContent=v==='medica'?'Emergência médica: os campos (comuns + remoção ao hospital) entram aqui conforme o Magno definir. Ainda não grava.':v==='incendio'?'Incêndio: os campos (comuns + os do combate) entram aqui conforme o Magno definir. Ainda não grava.':'Os campos de cada tipo entram aqui, um a um, conforme o Magno definir. Ainda não grava.'};
     recEventos(p);
     document.querySelectorAll('[data-irpostos]').forEach(b=>b.onclick=()=>{aba('postos');scrollTo({top:0,behavior:'smooth'})});
