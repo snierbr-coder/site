@@ -532,7 +532,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     const tab=(cols,n,pre)=>'<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;margin-bottom:8px"><tr>'+cols.map(c=>'<th style="background:#E9EDF2;padding:5px 6px;border:1px solid #DCE3EA;font:700 11px Inter,sans-serif;text-transform:uppercase">'+c[0]+'</th>').join('')+'</tr>'+Array.from({length:n},(_,i)=>'<tr>'+cols.map(c=>'<td style="border:1px solid #DCE3EA;padding:3px">'+(c[1]==='auto'?'<span data-omauto="'+pre+i+'" style="display:inline-block;min-width:44px;text-align:center;color:#4B5B6E">—</span>':'<input data-om="'+pre+i+'_'+c[1]+'" type="'+(c[2]||'text')+'" inputmode="'+(c[2]?'text':'numeric')+'" style="'+st+';width:'+(c[3]||'78px')+'">')+'</td>').join('')+'</tr>').join('')+'</table></div>';
     const gcs=(t,k,ops)=>L(t,S(k,ops.map((o,i)=>[(ops.length-i)+' · '+o,ops.length-i])),'1 1 230px');
     return '<div id="ocMed" style="border:1px solid #E7B4B4;border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff">'+
-      '<div style="font:700 15px Inter,sans-serif;color:#8E1B1B;margin-bottom:2px">Ficha de ocorrência · Emergência médica</div><p class="nota" style="margin:0 0 6px">Versão do Claude a partir da ficha 40.1.18 (12/05/2026). Prévia: ainda não grava.</p>'+row(L('Faixa etária da vítima',S('faixa',['Adulto (acima de 12 anos)','Criança (1 a 12 anos)','Bebê (nascimento a 1 ano)']),'0 0 280px'))+
+      '<div style="font:700 15px Inter,sans-serif;color:#8E1B1B;margin-bottom:2px">Ficha de ocorrência · Emergência médica</div><p class="nota" style="margin:0 0 6px">Versão do Claude a partir da ficha 40.1.18 (12/05/2026). Prévia: ainda não grava.</p>'+row(L('Faixa etária da vítima',S('faixa',['Adulto (acima de 12 anos)','Criança (1 a 12 anos)','Bebê (nascimento a 1 ano)']),'0 0 280px')+'<div data-omsh="idadecr" style="display:none;flex:0 0 140px">'+L('Idade (anos)',N('idadeanos'),'1 1 auto')+'</div>')+
       sec('Estratégia de abordagem · fora da ambulância','')+
       sec('01 · Cenário',P('cen',row(L('Cenário',R('cen',['Seguro','Inseguro']),'0 0 220px')+hid('cenmed',L('Medida de controle (cenário inseguro)',I('cenmed','text','Descreva e saia do campo para seguir'),'1 1 260px'))))+P('perigo',row(L('1.1 · Perigo iminente',R('perigo',['Sim','Não']),'0 0 170px')+hid('perimed',L('Medida de controle do perigo iminente',I('perimed','text','Descreva e saia do campo para seguir'),'1 1 260px'))))+P('nvit',row(L('1.2 · Nº de vítimas',N('nvit'),'0 0 120px')))+P('aux',row(L('1.3 · Auxílio adicional',R('aux',['Sim','Não']),'0 0 170px')+hid('auxdesc',L('Descreva o auxílio adicional',T('auxdesc'),'1 1 300px')))),false)+
       sec('02 · Impressão geral da vítima',P('impr',row(L('Impressão geral da vítima: identifique os sinais relevantes do que está vendo',T('impr'),'1 1 100%')))+P('cecc',row(L('02.1 · Considerar CECC',R('cecc',['Sim','Não']),'0 0 170px'))),false)+
@@ -653,14 +653,28 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     else{set('rts','—');set('crem','—');if(bx)bx.style.display='none'}
     {const b=mm&&mm.querySelector('[data-omsh="svtransp"]');if(b)b.style.display=String(v('fc')??'').length>=2?'flex':'none'}
     // 23/12/2026 (Magno): faixas normais do EAD EMS 2026 (slides 308 e 313): FC adulto 60–100, criança 100–120, bebê 100–150; FR adulto 12–20, criança 15–30, bebê 25–50.
-    // IC (slides 378–383): 0,5 a 0,7 verde (normal); 0,8 amarelo (alerta); 0,9 ou mais vermelho (choque instalado).
+    // IC (decisão do Magno, 23/12, com base nos slides 378–383): abaixo de 0,80 verde; 0,80 a 0,89 amarelo (alerta); 0,90 ou mais vermelho; sem PAS (vazia ou 0) fica neutro.
     const fx=(document.querySelector('#ocMed [data-om="faixa"]')||{}).value||'',REF=fx.startsWith('Adulto')?{fc:[60,100],fr:[12,20]}:fx.startsWith('Criança')?{fc:[100,120],fr:[15,30]}:fx.startsWith('Bebê')?{fc:[100,150],fr:[25,50]}:null;
-    const seta=(val,k,rot)=>{if(val==null||!REF)return '';const[a,b]=REF[k];return val<a?'<span style="color:#C62828">▼ '+rot+'</span>':val>b?'<span style="color:#C62828">▲ '+rot+'</span>':'<span style="color:#1D7A3E">▲ '+rot+'</span>'};
-    const inds=(fc,fr)=>[seta(fc,'fc','FC'),seta(fr,'fr','FR')].filter(Boolean).join(' &nbsp; ');
-    {const e=document.querySelector('#ocMed [data-omauto="svind"]');if(e)e.innerHTML=REF?inds(v('fc'),v('fr')):(v('fc')!=null||v('fr')!=null?'<span style="color:#7A4F00">Escolha a faixa etária da vítima (no topo da ficha) para comparar os sinais vitais.</span>':'')}
+    // 23/12/2026 (Magno): só aparecem setas de alerta (sem verde). Vermelho ▲/▼ = fora do normal; amarelo = atenção.
+    // PA (decisão do Magno, 23/12): hipotensão pela PALS: bebê PAS < 70; criança PAS < 70 + 2 × idade (1 a 10 anos), < 90 acima de 10 anos; adulto PAS < 90.
+    // Adulto acima: Diretriz Brasileira de Hipertensão 2025 (SBC/SBN/SBH): PAS ≥ 140 ou PAD ≥ 90 = hipertensão (▲ vermelho). Pré-hipertensão (120–139/80–89) não gera seta, para não alarmar no APH.
+    // Pediatria acima: depende de percentil; sem seta. SpO2: 97–100 sem seta; 94–96 ▼ amarelo; < 94 ▼ vermelho.
+    const idc=Number((document.querySelector('#ocMed [data-om="idadeanos"]')||{}).value||0);
+    {const e=document.querySelector('#ocMed [data-omsh="idadecr"]');if(e)e.style.display=fx.startsWith('Criança')?'flex':'none'}
+    const PASmin=fx.startsWith('Adulto')?90:fx.startsWith('Bebê')?70:fx.startsWith('Criança')?(idc>10?90:idc>=1?70+2*idc:null):null;
+    const S_=(cor,dir,rot)=>'<span style="color:'+(cor==='r'?'#C62828':'#B07D00')+';margin-right:10px">'+(dir==='up'?'▲':'▼')+' '+rot+'</span>';
+    const alertas=(fc,pas,pad,fr,sat)=>{if(!REF)return '';const o=[];
+      if(fc!=null){if(fc<REF.fc[0])o.push(S_('r','dn','FC'));else if(fc>REF.fc[1])o.push(S_('r','up','FC'))}
+      if(pas!=null){if(PASmin!=null&&pas<PASmin)o.push(S_('r','dn','PA sistólica'));else if(fx.startsWith('Adulto')&&pas>=140)o.push(S_('r','up','PA sistólica'))}
+      if(pad!=null&&fx.startsWith('Adulto')&&pad>=90)o.push(S_('r','up','PA diastólica'));
+      if(fr!=null){if(fr<REF.fr[0])o.push(S_('r','dn','FR'));else if(fr>REF.fr[1])o.push(S_('r','up','FR'))}
+      if(sat!=null){if(sat<94)o.push(S_('r','dn','SpO₂'));else if(sat<=96)o.push(S_('y','dn','SpO₂'))}
+      return o.join('')};
+    const inds=(fc,fr)=>alertas(fc,null,null,fr,null);
+    {const e=document.querySelector('#ocMed [data-omauto="svind"]');if(e)e.innerHTML=REF?alertas(v('fc'),v('pas'),v('pad'),v('fr'),null)+(fx.startsWith('Criança')&&!idc&&v('pas')!=null?'<span style="color:#7A4F00">Informe a idade da criança para avaliar a PA.</span>':''):(v('fc')!=null||v('fr')!=null?'<span style="color:#7A4F00">Escolha a faixa etária da vítima (no topo da ficha) para comparar os sinais vitais.</span>':'')}
     for(let i=0;i<20;i++){if(!document.querySelector('#ocMed [data-om="tr'+i+'_fc"]'))break;const fc=v('tr'+i+'_fc'),ps=v('tr'+i+'_pas'),e=document.querySelector('#ocMed [data-omauto="tr'+i+'"]');
-      if(e){if(fc&&ps){const ic=fc/ps,r=Math.round(ic*10)/10,c=r>=0.9?['#C62828','#FDECEC']:r>=0.8?['#E0A100','#FFF8E1']:r>=0.5?['#1D7A3E','#E7F6EC']:['#C9D2DE','transparent'];e.textContent=ic.toFixed(2);e.style.borderColor=c[0];e.style.background=c[1]}else{e.textContent='—';e.style.borderColor='#C9D2DE';e.style.background='transparent'}}
-      const ie=document.querySelector('#ocMed [data-omauto="tr'+i+'ind"]');if(ie)ie.innerHTML=inds(fc,v('tr'+i+'_fr'))}
+      if(e){if(fc&&ps){const ic=fc/ps,c=ic>=0.9?['#C62828','#FDECEC']:ic>=0.8?['#E0A100','#FFF8E1']:['#1D7A3E','#E7F6EC'];e.textContent=ic.toFixed(2);e.style.borderColor=c[0];e.style.background=c[1]}else{e.textContent='—';e.style.borderColor='#C9D2DE';e.style.background='transparent'}}
+      const ie=document.querySelector('#ocMed [data-omauto="tr'+i+'ind"]');if(ie)ie.innerHTML=alertas(fc,ps,v('tr'+i+'_pad'),v('tr'+i+'_fr'),v('tr'+i+'_sat'))}
   }
   function ajustaNomes(p){if(!p.nomes)p.nomes=[];while(p.nomes.length<p.efetivo)p.nomes.push('');p.nomes.length=p.efetivo}
   function slotsHtml(p,edita){
