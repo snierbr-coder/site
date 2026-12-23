@@ -625,7 +625,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
   function ocPmLinha(m){const box=m.querySelector('[data-ompm]');if(!box)return;const n=box.children.length;const st='font:14px Inter,sans-serif;padding:6px 8px;border:1px solid #C9D2DE;border-radius:8px;color:#0F2A44';
     const old=box.querySelector('[data-pmadd]');if(old)old.remove();
     const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 6px';
-    d.innerHTML=[['Medicamento','med','220px'],['Dose','dose','120px'],['Via','via','120px']].map(c=>'<label style="display:flex;flex-direction:column;gap:3px;font:600 11.5px Inter,sans-serif;color:#4B5B6E;text-transform:uppercase">'+c[0]+'<input data-om="pm'+n+'_'+c[1]+'" style="'+st+';width:'+c[2]+'"></label>').join('')+'<button type="button" data-pmadd class="addb" style="margin-bottom:2px">＋ Adicionar</button>';
+    d.innerHTML=[['Medicamento','med','220px'],['Dose','dose','120px'],['Via','via','120px']].map(c=>'<label style="display:flex;flex-direction:column;gap:3px;font:600 11.5px Inter,sans-serif;color:#4B5B6E;text-transform:uppercase">'+c[0]+'<input data-om="pm'+n+'_'+c[1]+'" style="'+st+';width:'+c[2]+'"></label>').join('')+'<button type="button" data-pmadd class="addb" style="margin:0 0 2px 0">＋ Adicionar</button>';
     box.appendChild(d);d.querySelector('[data-pmadd]').onclick=()=>ocPmLinha(m)}
   function ocMedCalc(){
     const v=k=>{const e=document.querySelector('#ocMed [data-om="'+k+'"]');return e&&e.value!==''?Number(e.value):null};
