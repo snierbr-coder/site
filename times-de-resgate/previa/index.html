@@ -1032,7 +1032,7 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     PES=pe.data||[];ROT={};PES.forEach(x=>ROT[x.rotulo]=x);TODOS=PES.filter(x=>!x.adm).map(x=>x.rotulo);
     CAT=(ca.data||[]).map(x=>x.atividade);
     await recarrega();aba('agenda');
-    setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED||NX)return;sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
+    setInterval(()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('#folha')&&f.matches('input,textarea,select'))return;if(document.querySelector('#folha details[open]')||ED||NX)return;const oc=document.getElementById('ocForm');if(oc&&!oc.hidden)return;/* 22/12/2026: não recarrega com o registro de ocorrência aberto (apagava o que estava sendo preenchido) */sync(PL[SEL]);SALVANDO.then(()=>recarrega())},60000);
     let tm;document.getElementById('folha').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>sync(PL[SEL]),1200)});
     // Edição sem salvar: lembrete depois de 3 min parado e pergunta antes de fechar a página.
     let ULT=Date.now(),AVISADO=false;['input','keydown','click'].forEach(ev=>addEventListener(ev,()=>{ULT=Date.now();AVISADO=false;const b=document.getElementById('lembSalvar');if(b&&!pendente())b.remove()},true));
