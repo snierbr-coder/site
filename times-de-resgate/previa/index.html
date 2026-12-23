@@ -345,18 +345,17 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
 
   <section class="pane" id="pOcor" hidden>
     <!-- 23/12/2026 (Magno): lista das fichas de ocorrência com filtros (só administrativo). Começa vazia: a ficha ainda não grava. -->
-    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:6px 0 10px">
-      <label class="ocf">Time<select id="ofTime"><option value="">Todos</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></label>
-      <label class="ocf">Quem registrou<input id="ofQuem" placeholder="Nome ou matrícula"></label>
-      <label class="ocf">Código<input id="ofCod" placeholder="Ex.: SVV26-0001"></label>
-      <label class="ocf">De<input id="ofDe" type="date"></label>
-      <label class="ocf">Até<input id="ofAte" type="date"></label>
-      <label class="ocf">Tipo<select id="ofTipo"><option value="">Todos</option><option>Emergência médica</option><option>Incêndio</option></select></label>
-      <label class="ocf">Prioridade<select id="ofPri"><option value="">Todas</option><option>Parada cardiorrespiratória</option><option>Emergência clínica</option><option>Trauma</option></select></label>
-      <label class="ocf">Nome da vítima<input id="ofVit" placeholder="Nome"></label>
+    <!-- 23/12/2026 (Magno): filtros numa linha só: Data, Tipo, Time, Quem registrou, Código, Nome da vítima (saíram "Até" e "Prioridade"). -->
+    <div style="display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-end;margin:6px 0 10px;overflow-x:auto">
+      <label class="ocf" style="flex:0 0 150px">Data<input id="ofDe" type="date"></label>
+      <label class="ocf" style="flex:0 0 170px">Tipo<select id="ofTipo"><option value="">Todos</option><option>Emergência médica</option><option>Incêndio</option></select></label>
+      <label class="ocf" style="flex:0 0 120px">Time<select id="ofTime"><option value="">Todos</option><option>Alfa</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></label>
+      <label class="ocf" style="flex:1 1 150px">Quem registrou<input id="ofQuem" placeholder="Nome ou matrícula"></label>
+      <label class="ocf" style="flex:0 0 140px">Código<input id="ofCod" placeholder="SVV26-0001"></label>
+      <label class="ocf" style="flex:1 1 170px">Nome da vítima<input id="ofVit" placeholder="Nome"></label>
     </div>
     <div style="overflow-x:auto"><table class="etab" id="ocTab"><thead><tr><th>Código</th><th>Data e hora</th><th>Time</th><th>Tipo</th><th>Prioridade</th><th>Vítima</th><th>Registrado por</th><th></th></tr></thead><tbody><tr><td colspan="8" style="text-align:center;padding:18px;color:#4B5B6E">Carregando…</td></tr></tbody></table></div>
-    <style>.ocf{display:flex;flex-direction:column;gap:3px;font:600 11.5px Inter,sans-serif;color:#4B5B6E;text-transform:uppercase}.ocf input,.ocf select{font:14px Inter,sans-serif;padding:6px 8px;border:1px solid #C9D2DE;border-radius:8px;text-transform:none;min-width:130px}</style>
+    <style>.ocf{display:flex;flex-direction:column;gap:3px;font:600 11.5px Inter,sans-serif;color:#4B5B6E;text-transform:uppercase}.ocf input,.ocf select{font:14px Inter,sans-serif;padding:6px 8px;border:1px solid #C9D2DE;border-radius:8px;text-transform:none;min-width:0;width:100%;box-sizing:border-box}</style>
   </section>
   <section class="pane" id="pPostos" hidden><iframe id="frPostos" title="Programação de atividades" style="width:100%;height:2400px;border:0;display:block"></iframe></section>
   <section class="pane" id="pLivro">
@@ -791,10 +790,10 @@ window.SNIER_BCOLS='id,matricula,nome,primeiro_nome,equipe,funcao,tipo,ativo,cri
     OC_TODAS=r.data||[];OC_TODAS.forEach(x=>OC_CACHE[x.id]=x);ocFiltra()}
   function ocFiltra(){const tb=document.querySelector('#ocTab tbody');if(!tb||!OC_TODAS)return;const g=id=>(($('#'+id)||{}).value||'').trim(),n=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const L=OC_TODAS.filter(x=>{const d=x.dados||{},dt=(d.comum||{}).data||'';
-      return (!g('ofTime')||x.time===g('ofTime'))&&(!g('ofQuem')||n(x.criado_nome).includes(n(g('ofQuem'))))&&(!g('ofCod')||n(x.codigo).includes(n(g('ofCod'))))&&(!g('ofDe')||dt>=g('ofDe'))&&(!g('ofAte')||dt<=g('ofAte'))&&(!g('ofTipo')||d.tipo===g('ofTipo'))&&(!g('ofPri')||n(d.prioridade).includes(n(g('ofPri'))))&&(!g('ofVit')||n(d.vitima).includes(n(g('ofVit'))))});
+      return (!g('ofTime')||x.time===g('ofTime'))&&(!g('ofQuem')||n(x.criado_nome).includes(n(g('ofQuem'))))&&(!g('ofCod')||n(x.codigo).includes(n(g('ofCod'))))&&(!g('ofDe')||dt===g('ofDe'))&&(!g('ofTipo')||d.tipo===g('ofTipo'))&&(!g('ofVit')||n(d.vitima).includes(n(g('ofVit'))))});
     tb.innerHTML=L.length?L.map(x=>{const d=x.dados||{},cm=d.comum||{};return '<tr><td><b>'+esc(x.codigo||'')+'</b><br><small>'+OC_ST(x)+'</small></td><td>'+esc((cm.data||'').split('-').reverse().join('/'))+' '+esc(cm.hora||'')+'</td><td>'+esc(x.time||'')+'</td><td>'+esc(d.tipo||'')+'</td><td>'+esc((d.prioridade||'').replace(/^5\.\d · /,''))+'</td><td>'+esc(d.vitima||'– – – –')+'</td><td>'+esc(x.criado_nome||'')+'</td><td style="white-space:nowrap"><button type="button" class="addb" data-ocver="'+x.id+'">👁 Visualizar</button> <button type="button" class="addb" data-ocpdf="'+x.id+'">🖨 PDF</button> <button type="button" class="addb" data-ocdel="'+x.id+'" style="color:#B91C1C">🗑 Excluir</button></td></tr>'}).join(''):'<tr><td colspan="8" style="text-align:center;padding:18px;color:#4B5B6E">Nenhuma ocorrência encontrada.</td></tr>';
     tb.querySelectorAll('[data-ocver]').forEach(b=>b.onclick=()=>ocVer(OC_CACHE[b.dataset.ocver]));tb.querySelectorAll('[data-ocpdf]').forEach(b=>b.onclick=()=>ocPdf(OC_CACHE[b.dataset.ocpdf]));tb.querySelectorAll('[data-ocdel]').forEach(b=>b.onclick=()=>ocExclui(OC_CACHE[b.dataset.ocdel],ocFiltra))}
-  ['ofTime','ofQuem','ofCod','ofDe','ofAte','ofTipo','ofPri','ofVit'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('input',ocFiltra);e.addEventListener('change',ocFiltra)}});
+  ['ofTime','ofQuem','ofCod','ofDe','ofTipo','ofVit'].forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('input',ocFiltra);e.addEventListener('change',ocFiltra)}});
   function ocPmLinha(m){const box=m.querySelector('[data-ompm]');if(!box)return;const n=box.children.length;const st='font:14px Inter,sans-serif;padding:6px 8px;border:1px solid #C9D2DE;border-radius:8px;color:#0F2A44';
     const old=box.querySelector('[data-pmadd]');if(old)old.remove();
     const d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 6px';
